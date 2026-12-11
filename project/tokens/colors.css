@@ -1,0 +1,26 @@
+:root{
+  /* Colori fissi */
+  --acm-avorio:#F2EBDD;
+  --acm-inchiostro:#1C1C1C;
+  --acm-rosso:#C8102E;
+  /* Derivati (solo per superfici di servizio, mai nelle tavole) */
+  --acm-avorio-scuro:#E6DECF;
+  --acm-inchiostro-60:rgba(28,28,28,0.6);
+  --acm-inchiostro-25:rgba(28,28,28,0.25);
+  --acm-inchiostro-12:rgba(28,28,28,0.12);
+  /* Accento collezione — un solo colore di piazza per città, sovrascrivibile */
+  --acm-piazza:#1F3A93;
+
+  /* Semantici */
+  --bg-page:var(--acm-avorio);
+  --bg-desk:var(--acm-avorio-scuro);
+  --bg-inverse:var(--acm-inchiostro);
+  --fg-1:var(--acm-inchiostro);
+  --fg-2:var(--acm-inchiostro-60);
+  --fg-inverse:var(--acm-avorio);
+  --fg-accent:var(--acm-rosso);
+  --border-strong:var(--acm-inchiostro);
+  --border-hair:var(--acm-inchiostro-25);
+  --accent-collection:var(--acm-piazza);
+  --focus-ring:var(--acm-rosso);
+}

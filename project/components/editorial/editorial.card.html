@@ -1,0 +1,24 @@
+<!-- @dsCard group="Components" viewport="700x640" name="Editoriale" -->
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{margin:0;padding:24px;background:var(--bg-page)}</style>
+</head><body><div id="root"></div>
+<script type="text/babel">
+const NS = (() => { for (const k of Object.keys(window)) { try { const v = window[k]; if (v && typeof v === 'object' && v.Timbro && v.Cartolina) return v; } catch (e) {} } return {}; })();
+const { Tavola, Cartolina, FasciaDidascalica, TitoloSezione, Trama, Mockup } = NS;
+ReactDOM.createRoot(document.getElementById('root')).render(
+<div style={{display:'flex',flexDirection:'column',gap:20}}>
+<div style={{display:'flex',gap:20,alignItems:'flex-start'}}>
+ <Tavola tipo="A" width={170} citta="Nome città" motto="Frase d'archivio"/>
+ <Tavola tipo="B" width={170} citta="Nome città"/>
+ <Cartolina width={130} numero="01"/>
+ <Cartolina width={130} lato="retro" numero="01"/>
+</div>
+<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12}}>{['righe','bande','gessato','quadri'].map(m=><div key={m} style={{display:'flex',flexDirection:'column',gap:6}}><div style={{position:'relative',height:64,border:'1px solid var(--acm-inchiostro)',overflow:'hidden'}}><Trama motivo={m}/></div><span style={{fontFamily:'var(--font-mono)',fontSize:10,letterSpacing:'.08em',textTransform:'uppercase'}}>Trama · {m}</span></div>)}</div>
+<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12}}><Mockup scena="parete" ratio="1/1" didascalia="Città · Dittico"/><Mockup scena="tavolo" ratio="1/1" didascalia="Maglie di Carta"/><Mockup scena="mano" ratio="1/1"/><Mockup scena="dettaglio" ratio="1/1"/></div>
+</div>);
+</script></body></html>

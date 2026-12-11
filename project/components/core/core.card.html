@@ -1,0 +1,22 @@
+<!-- @dsCard group="Components" viewport="700x260" name="Core" -->
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{margin:0;padding:24px;background:var(--bg-page)}</style>
+</head><body><div id="root"></div>
+<script type="text/babel">
+const NS = (() => { for (const k of Object.keys(window)) { try { const v = window[k]; if (v && typeof v === 'object' && v.Timbro && v.Cartolina) return v; } catch (e) {} } return {}; })();
+const { Button, Tag, Input, Card } = NS;
+ReactDOM.createRoot(document.getElementById('root')).render(
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:24}}>
+ <div style={{display:'flex',flexDirection:'column',gap:16}}>
+  <div style={{display:'flex',gap:12,flexWrap:'wrap'}}><Button>Acquista</Button><Button variant="secondary">Collezione</Button><Button variant="ghost">Scheda</Button><Button disabled>Esaurito</Button></div>
+  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><Tag>1977/78</Tag><Tag>Serie C</Tag><Tag tone="rosso">N. 01</Tag><Tag tone="piazza">Piazza</Tag></div>
+  <Input label="Email" placeholder="nome@esempio.it"/>
+ </div>
+ <Card kicker="Collezione 01" title="Nome città" meta="3 DITTICI · 6 CARTOLINE">Frase d'archivio della collezione, in Libre Baskerville.</Card>
+</div>);
+</script></body></html>

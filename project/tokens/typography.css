@@ -1,0 +1,22 @@
+:root{
+  --font-display:'Archivo Black','Arial Black',sans-serif;
+  --font-text:'Libre Baskerville',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+
+  --lh-display:0.95; /* @kind font */
+  --lh-text:1.65;
+  --lh-mono:1.5; /* @kind font */
+  --tracking-mono:0.08em;
+  --tracking-kicker:0.1em;
+
+  --fs-display-xl:92px;
+  --fs-display-l:56px;
+  --fs-display-m:32px;
+  --fs-display-s:20px;
+  --fs-text-l:17px;
+  --fs-text:15px;
+  --fs-text-s:13.5px;
+  --fs-mono:13px;
+  --fs-mono-s:11px;
+  --fs-mono-xs:9px;
+}

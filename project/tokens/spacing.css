@@ -1,0 +1,23 @@
+:root{
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+  --space-7:48px;
+  --space-8:64px;
+  --space-9:96px;
+
+  --rule-hair:1px;
+  --rule-strong:2px;
+  --radius-0:0;
+  --shadow-plate:0 1px 0 var(--acm-inchiostro),0 8px 24px var(--acm-inchiostro-12);
+
+  /* Griglia del dittico (proporzioni fisse) */
+  --dittico-ratio:3/4; /* @kind other */
+  --dittico-margin:5%;
+  --dittico-campo:86; /* @kind other */
+  --dittico-fascia:14; /* @kind other */
+  --cartolina-ratio:105/148; /* @kind other */
+}

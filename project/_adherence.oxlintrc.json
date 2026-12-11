@@ -1,0 +1,348 @@
+{
+  "plugins": [
+    "react",
+    "import"
+  ],
+  "rules": {
+    "react/forbid-elements": [
+      "warn",
+      {
+        "forbid": []
+      }
+    ],
+    "no-restricted-imports": [
+      "warn",
+      {
+        "patterns": [
+          {
+            "group": [
+              "components/brand/**",
+              "components/core/**",
+              "components/editorial/**",
+              "components/icons/**",
+              "components/navigation/**",
+              "ui_kits/sito/**"
+            ],
+            "message": "Import design-system components from 'index.js', not component internals."
+          }
+        ]
+      }
+    ],
+    "no-restricted-syntax": [
+      "warn",
+      {
+        "selector": "Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
+        "message": "Raw hex color — use a design-system color token via var()."
+      },
+      {
+        "selector": "Literal[value=/\\b\\d+px\\b/]",
+        "message": "Raw px value — use a design-system spacing token via var()."
+      },
+      {
+        "selector": "Literal[value=/font-family\\s*:\\s*(?!['\\\"]?(?:Libre Baskerville|Archivo Black|IBM Plex Mono))/i]",
+        "message": "Font not provided by the design system. Available: Libre Baskerville, Archivo Black, IBM Plex Mono."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|key|ref|className|style|children)$/]",
+        "message": "<Button> doesn't accept that prop. Declared props: variant."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:primary|secondary|ghost)$/]",
+        "message": "<Button> variant must be one of 'primary' | 'secondary' | 'ghost'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Card'] > JSXAttribute > JSXIdentifier[name!=/^(?:kicker|title|meta|children|style|key|ref|className|style|children)$/]",
+        "message": "<Card> doesn't accept that prop. Declared props: kicker, title, meta, children, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Cartolina'] > JSXAttribute > JSXIdentifier[name!=/^(?:lato|numero|citta|dati|motto|dettaglio|children|width|style|key|ref|className|style|children)$/]",
+        "message": "<Cartolina> doesn't accept that prop. Declared props: lato, numero, citta, dati, motto, dettaglio, children, width, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Cartolina'] > JSXAttribute[name.name='lato'] > Literal[value!=/^(?:fronte|retro)$/]",
+        "message": "<Cartolina> lato must be one of 'fronte' | 'retro'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Dicitura'] > JSXAttribute > JSXIdentifier[name!=/^(?:estesa|tone|size|align|style|key|ref|className|style|children)$/]",
+        "message": "<Dicitura> doesn't accept that prop. Declared props: estesa, tone, size, align, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Dicitura'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:positivo|negativo)$/]",
+        "message": "<Dicitura> tone must be one of 'positivo' | 'negativo'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Dicitura'] > JSXAttribute[name.name='align'] > Literal[value!=/^(?:left|center|right)$/]",
+        "message": "<Dicitura> align must be one of 'left' | 'center' | 'right'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FasciaDidascalica'] > JSXAttribute > JSXIdentifier[name!=/^(?:citta|dati|motto|scale|style|key|ref|className|style|children)$/]",
+        "message": "<FasciaDidascalica> doesn't accept that prop. Declared props: citta, dati, motto, scale, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Icon'] > JSXAttribute > JSXIdentifier[name!=/^(?:name|size|strokeWidth|color|label|style|key|ref|className|style|children)$/]",
+        "message": "<Icon> doesn't accept that prop. Declared props: name, size, strokeWidth, color, label, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Input'] > JSXAttribute > JSXIdentifier[name!=/^(?:label|hint|key|ref|className|style|children)$/]",
+        "message": "<Input> doesn't accept that prop. Declared props: label, hint."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Logotipo'] > JSXAttribute > JSXIdentifier[name!=/^(?:layout|size|tone|style|key|ref|className|style|children)$/]",
+        "message": "<Logotipo> doesn't accept that prop. Declared props: layout, size, tone, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Logotipo'] > JSXAttribute[name.name='layout'] > Literal[value!=/^(?:orizzontale|completo)$/]",
+        "message": "<Logotipo> layout must be one of 'orizzontale' | 'completo'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Logotipo'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:positivo|negativo|monocromia)$/]",
+        "message": "<Logotipo> tone must be one of 'positivo' | 'negativo' | 'monocromia'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Mockup'] > JSXAttribute > JSXIdentifier[name!=/^(?:src|alt|scena|ratio|didascalia|fit|style|key|ref|className|style|children)$/]",
+        "message": "<Mockup> doesn't accept that prop. Declared props: src, alt, scena, ratio, didascalia, fit, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Mockup'] > JSXAttribute[name.name='scena'] > Literal[value!=/^(?:parete|tavolo|mano|packaging|dettaglio)$/]",
+        "message": "<Mockup> scena must be one of 'parete' | 'tavolo' | 'mano' | 'packaging' | 'dettaglio'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Mockup'] > JSXAttribute[name.name='fit'] > Literal[value!=/^(?:cover|contain)$/]",
+        "message": "<Mockup> fit must be one of 'cover' | 'contain'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='SiteFooter'] > JSXAttribute > JSXIdentifier[name!=/^(?:note|style|key|ref|className|style|children)$/]",
+        "message": "<SiteFooter> doesn't accept that prop. Declared props: note, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='SiteHeader'] > JSXAttribute > JSXIdentifier[name!=/^(?:links|active|style|key|ref|className|style|children)$/]",
+        "message": "<SiteHeader> doesn't accept that prop. Declared props: links, active, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Tag'] > JSXAttribute > JSXIdentifier[name!=/^(?:tone|children|style|key|ref|className|style|children)$/]",
+        "message": "<Tag> doesn't accept that prop. Declared props: tone, children, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Tag'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:inchiostro|rosso|piazza)$/]",
+        "message": "<Tag> tone must be one of 'inchiostro' | 'rosso' | 'piazza'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Tavola'] > JSXAttribute > JSXIdentifier[name!=/^(?:tipo|citta|dati|motto|children|width|style|key|ref|className|style|children)$/]",
+        "message": "<Tavola> doesn't accept that prop. Declared props: tipo, citta, dati, motto, children, width, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Tavola'] > JSXAttribute[name.name='tipo'] > Literal[value!=/^(?:A|B)$/]",
+        "message": "<Tavola> tipo must be one of 'A' | 'B'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Timbro'] > JSXAttribute > JSXIdentifier[name!=/^(?:size|tone|variant|key|ref|className|style|children)$/]",
+        "message": "<Timbro> doesn't accept that prop. Declared props: size, tone, variant."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Timbro'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:positivo|negativo|monocromia)$/]",
+        "message": "<Timbro> tone must be one of 'positivo' | 'negativo' | 'monocromia'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Timbro'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:timbro|simbolo)$/]",
+        "message": "<Timbro> variant must be one of 'timbro' | 'simbolo'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='TitoloSezione'] > JSXAttribute > JSXIdentifier[name!=/^(?:numero|size|children|style|key|ref|className|style|children)$/]",
+        "message": "<TitoloSezione> doesn't accept that prop. Declared props: numero, size, children, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='TitoloSezione'] > JSXAttribute[name.name='size'] > Literal[value!=/^(?:m|l|xl)$/]",
+        "message": "<TitoloSezione> size must be one of 'm' | 'l' | 'xl'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Trama'] > JSXAttribute > JSXIdentifier[name!=/^(?:motivo|colore|fondo|passo|armatura|style|key|ref|className|style|children)$/]",
+        "message": "<Trama> doesn't accept that prop. Declared props: motivo, colore, fondo, passo, armatura, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Trama'] > JSXAttribute[name.name='motivo'] > Literal[value!=/^(?:righe|bande|gessato|quadri)$/]",
+        "message": "<Trama> motivo must be one of 'righe' | 'bande' | 'gessato' | 'quadri'."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/index.js"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
+  "x-omelette": {
+    "components": {
+      "Button": {
+        "replaces": []
+      },
+      "Card": {
+        "replaces": []
+      },
+      "Cartolina": {
+        "replaces": []
+      },
+      "Dicitura": {
+        "replaces": []
+      },
+      "FasciaDidascalica": {
+        "replaces": []
+      },
+      "Icon": {
+        "replaces": []
+      },
+      "Input": {
+        "replaces": []
+      },
+      "Logotipo": {
+        "replaces": []
+      },
+      "Mockup": {
+        "replaces": []
+      },
+      "SiteFooter": {
+        "replaces": []
+      },
+      "SiteHeader": {
+        "replaces": []
+      },
+      "Tag": {
+        "replaces": []
+      },
+      "Tavola": {
+        "replaces": []
+      },
+      "Timbro": {
+        "replaces": []
+      },
+      "TitoloSezione": {
+        "replaces": []
+      },
+      "Trama": {
+        "replaces": []
+      }
+    },
+    "tokens": [
+      "--accent-collection",
+      "--acm-avorio",
+      "--acm-avorio-scuro",
+      "--acm-inchiostro",
+      "--acm-inchiostro-12",
+      "--acm-inchiostro-25",
+      "--acm-inchiostro-60",
+      "--acm-piazza",
+      "--acm-rosso",
+      "--bg-desk",
+      "--bg-inverse",
+      "--bg-page",
+      "--border-hair",
+      "--border-strong",
+      "--cartolina-ratio",
+      "--dittico-campo",
+      "--dittico-fascia",
+      "--dittico-margin",
+      "--dittico-ratio",
+      "--fg-1",
+      "--fg-2",
+      "--fg-accent",
+      "--fg-inverse",
+      "--focus-ring",
+      "--font-display",
+      "--font-mono",
+      "--font-text",
+      "--fs-display-l",
+      "--fs-display-m",
+      "--fs-display-s",
+      "--fs-display-xl",
+      "--fs-mono",
+      "--fs-mono-s",
+      "--fs-mono-xs",
+      "--fs-text",
+      "--fs-text-l",
+      "--fs-text-s",
+      "--lh-display",
+      "--lh-mono",
+      "--lh-text",
+      "--radius-0",
+      "--rule-hair",
+      "--rule-strong",
+      "--shadow-plate",
+      "--space-1",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--space-7",
+      "--space-8",
+      "--space-9",
+      "--tracking-kicker",
+      "--tracking-mono"
+    ],
+    "tokenKinds": {
+      "--acm-avorio": "color",
+      "--acm-inchiostro": "color",
+      "--acm-rosso": "color",
+      "--acm-avorio-scuro": "color",
+      "--acm-inchiostro-60": "color",
+      "--acm-inchiostro-25": "color",
+      "--acm-inchiostro-12": "color",
+      "--acm-piazza": "color",
+      "--bg-page": "color",
+      "--bg-desk": "color",
+      "--bg-inverse": "color",
+      "--fg-1": "color",
+      "--fg-2": "color",
+      "--fg-inverse": "color",
+      "--fg-accent": "color",
+      "--border-strong": "color",
+      "--border-hair": "color",
+      "--accent-collection": "color",
+      "--focus-ring": "color",
+      "--font-display": "font",
+      "--font-text": "font",
+      "--font-mono": "font",
+      "--lh-display": "font",
+      "--lh-text": "font",
+      "--lh-mono": "font",
+      "--tracking-mono": "font",
+      "--tracking-kicker": "font",
+      "--fs-display-xl": "spacing",
+      "--fs-display-l": "spacing",
+      "--fs-display-m": "spacing",
+      "--fs-display-s": "spacing",
+      "--fs-text-l": "font",
+      "--fs-text": "font",
+      "--fs-text-s": "font",
+      "--fs-mono": "spacing",
+      "--fs-mono-s": "spacing",
+      "--fs-mono-xs": "spacing",
+      "--space-1": "spacing",
+      "--space-2": "spacing",
+      "--space-3": "spacing",
+      "--space-4": "spacing",
+      "--space-5": "spacing",
+      "--space-6": "spacing",
+      "--space-7": "spacing",
+      "--space-8": "spacing",
+      "--space-9": "spacing",
+      "--rule-hair": "spacing",
+      "--rule-strong": "spacing",
+      "--radius-0": "radius",
+      "--shadow-plate": "shadow",
+      "--dittico-ratio": "other",
+      "--dittico-margin": "spacing",
+      "--dittico-campo": "other",
+      "--dittico-fascia": "other",
+      "--cartolina-ratio": "other"
+    },
+    "fontFamilies": [
+      "Archivo Black",
+      "IBM Plex Mono",
+      "Libre Baskerville"
+    ]
+  }
+}

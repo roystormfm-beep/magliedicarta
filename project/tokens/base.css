@@ -1,0 +1,5 @@
+html,body{background:var(--bg-page);color:var(--fg-1);font-family:var(--font-text);-webkit-font-smoothing:antialiased}
+a{color:var(--fg-accent);text-underline-offset:3px}
+a:hover{color:var(--fg-1)}
+::selection{background:var(--acm-rosso);color:var(--acm-avorio)}
+:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
