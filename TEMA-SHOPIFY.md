@@ -1,18 +1,20 @@
 # Tema Shopify · Archivio Calcio Minore
 
-Tema Online Store 2.0 in `shopify-theme/`, costruito sul design system in `project/` (token, componenti, kit `ui_kits/sito`). Carrello e checkout sono quelli nativi di Shopify; nessuna integrazione esterna.
+Tema Online Store 2.0 nella radice di questo repository (cartelle `assets`, `config`, `layout`, `locales`, `sections`, `snippets`, `templates`), costruito sul design system in `project/` (token, componenti, kit `ui_kits/sito`). Carrello e checkout sono quelli nativi di Shopify; nessuna integrazione esterna.
 
 ## Pubblicazione
 
-**Shopify CLI** (consigliato):
+**Collegamento GitHub** (consigliato): *Negozio online → Temi → Aggiungi tema → Collega da GitHub*, repository `magliedicarta`, branch `main`. Le modifiche fatte dall'editor del tema tornano su GitHub come commit. Le cartelle `project/` e `chats/` e i file `.md` non fanno parte del tema.
+
+**Shopify CLI**, per l'anteprima in locale:
 
 ```bash
-cd shopify-theme
+cd magliedicarta
 shopify theme dev --store <negozio>.myshopify.com    # anteprima locale
 shopify theme push --unpublished                     # carica come tema non pubblicato
 ```
 
-**Senza CLI:** comprimi il *contenuto* di `shopify-theme/` (le cartelle `assets`, `config`, `layout`, `locales`, `sections`, `snippets`, `templates` alla radice dello zip) e caricalo da *Negozio online → Temi → Aggiungi tema → Carica file zip*.
+**Senza CLI:** comprimi le cartelle del tema (`assets`, `config`, `layout`, `locales`, `sections`, `snippets`, `templates` alla radice dello zip) e caricalo da *Negozio online → Temi → Aggiungi tema → Carica file zip*.
 
 ## Configurazione del negozio
 
