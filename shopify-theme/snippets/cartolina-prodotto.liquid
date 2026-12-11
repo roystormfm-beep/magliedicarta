@@ -1,0 +1,33 @@
+{%- comment -%}
+  Cartolina costruita dai dati di un prodotto (serie Maglie di Carta).
+  Parametri: product, width, numero (fallback se manca il metafield custom.numero).
+  Metafield letti: custom.citta, custom.annata, custom.serie, custom.dettaglio, custom.numero, custom.fronte, custom.piazza.
+{%- endcomment -%}
+{%- liquid
+  assign citta = product.metafields.custom.citta.value
+  if citta == blank
+    for col in product.collections
+      if col.handle != 'frontpage' and col.handle != 'all'
+        assign citta = col.title
+        break
+      endif
+    endfor
+  endif
+  if citta == blank
+    assign citta = product.title
+  endif
+  assign annata = product.metafields.custom.annata.value
+  assign seconda = product.metafields.custom.dettaglio.value | default: product.metafields.custom.serie.value
+  assign dati = annata
+  if seconda != blank
+    if dati != blank
+      assign dati = dati | append: ' · ' | append: seconda
+    else
+      assign dati = seconda
+    endif
+  endif
+  assign num = product.metafields.custom.numero.value | default: numero
+-%}
+<div style="{% render 'piazza-style', product: product %}">
+  {%- render 'cartolina', width: width, numero: num, citta: citta, dati: dati, image: product.metafields.custom.fronte.value -%}
+</div>

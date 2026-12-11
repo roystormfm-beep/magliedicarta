@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#F2EBDD">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="icon" type="image/svg+xml" href="{{ 'acm-favicon.svg' | asset_url }}">
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} · {{ current_tags | join: ', ' }}{% endif -%}
+      {%- if current_page != 1 %} · {{ 'acm.generale.pagina' | t: page: current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} · {{ shop.name }}{% endunless -%}
+    </title>
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {{ 'ArchivoBlack-Regular.ttf' | asset_url | preload_tag: as: 'font', type: 'font/ttf', crossorigin: 'anonymous' }}
+    {{ 'LibreBaskerville-Regular.ttf' | asset_url | preload_tag: as: 'font', type: 'font/ttf', crossorigin: 'anonymous' }}
+    {{ 'IBMPlexMono-Regular.ttf' | asset_url | preload_tag: as: 'font', type: 'font/ttf', crossorigin: 'anonymous' }}
+    <style>
+      /* Webfont locali (licenza OFL, file OFL-*.txt negli asset) */
+      @font-face{font-family:'Libre Baskerville';src:url('{{ 'LibreBaskerville-Regular.ttf' | asset_url }}') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+      @font-face{font-family:'Libre Baskerville';src:url('{{ 'LibreBaskerville-Italic.ttf' | asset_url }}') format('truetype');font-weight:400;font-style:italic;font-display:swap}
+      @font-face{font-family:'Libre Baskerville';src:url('{{ 'LibreBaskerville-Bold.ttf' | asset_url }}') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+      @font-face{font-family:'Libre Baskerville';src:url('{{ 'LibreBaskerville-BoldItalic.ttf' | asset_url }}') format('truetype');font-weight:700;font-style:italic;font-display:swap}
+      @font-face{font-family:'Archivo Black';src:url('{{ 'ArchivoBlack-Regular.ttf' | asset_url }}') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+      @font-face{font-family:'IBM Plex Mono';src:url('{{ 'IBMPlexMono-Regular.ttf' | asset_url }}') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+      @font-face{font-family:'IBM Plex Mono';src:url('{{ 'IBMPlexMono-Italic.ttf' | asset_url }}') format('truetype');font-weight:400;font-style:italic;font-display:swap}
+      @font-face{font-family:'IBM Plex Mono';src:url('{{ 'IBMPlexMono-Medium.ttf' | asset_url }}') format('truetype');font-weight:500;font-style:normal;font-display:swap}
+      @font-face{font-family:'IBM Plex Mono';src:url('{{ 'IBMPlexMono-MediumItalic.ttf' | asset_url }}') format('truetype');font-weight:500;font-style:italic;font-display:swap}
+      @font-face{font-family:'IBM Plex Mono';src:url('{{ 'IBMPlexMono-SemiBold.ttf' | asset_url }}') format('truetype');font-weight:600;font-style:normal;font-display:swap}
+      @font-face{font-family:'IBM Plex Mono';src:url('{{ 'IBMPlexMono-Bold.ttf' | asset_url }}') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+      @font-face{font-family:'IBM Plex Mono';src:url('{{ 'IBMPlexMono-BoldItalic.ttf' | asset_url }}') format('truetype');font-weight:700;font-style:italic;font-display:swap}
+      {%- if settings.piazza_default != blank %}
+      :root{--acm-piazza:{{ settings.piazza_default }}}
+      {%- endif %}
+    </style>
+    {{ 'acm.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'acm.js' | asset_url }}" defer></script>
+
+    {{ content_for_header }}
+  </head>
+  <body class="template-{{ template.name }}">
+    <a class="skip-link acm-mono acm-mono--s" href="#contenuto">{{ 'acm.generale.salta' | t }}</a>
+    <div class="acm-page">
+      {% sections 'header-group' %}
+      <main id="contenuto" tabindex="-1">
+        {{ content_for_layout }}
+      </main>
+      {% sections 'footer-group' %}
+    </div>
+  </body>
+</html>

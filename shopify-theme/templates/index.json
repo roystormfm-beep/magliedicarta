@@ -1,0 +1,8 @@
+{
+  "sections": {
+    "apertura": { "type": "hero-dittico", "settings": {} },
+    "collezioni": { "type": "collezioni-griglia", "settings": {} },
+    "maglie": { "type": "maglie-di-carta", "settings": {} }
+  },
+  "order": ["apertura", "collezioni", "maglie"]
+}

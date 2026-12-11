@@ -1,0 +1,35 @@
+{%- comment -%}
+  Riquadro di una collezione cittadina nella griglia «Collezioni».
+  Parametri: collection, n (numero d'ordine, da 1).
+{%- endcomment -%}
+{%- liquid
+  assign motivi = 'righe,bande,gessato,quadri' | split: ','
+  assign idx = n | minus: 1 | modulo: 4
+  assign motivo = collection.metafields.custom.motivo.value | default: motivi[idx]
+  assign dittici = 0
+  assign cartoline = 0
+  for p in collection.products
+    assign tipo = p.type | downcase
+    if tipo contains 'cartolina'
+      assign cartoline = cartoline | plus: 1
+    else
+      assign dittici = dittici | plus: 1
+    endif
+  endfor
+  assign annata = collection.metafields.custom.annata.value
+-%}
+<a class="acm-tile" href="{{ collection.url }}" style="{% render 'piazza-style', collection: collection %}">
+  <span class="acm-tile__frame">
+    {%- if collection.image -%}
+      {{ collection.image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 260px, 45vw', alt: '' }}
+    {%- else -%}
+      {%- render 'trama', motivo: motivo -%}
+    {%- endif -%}
+  </span>
+  <span class="acm-mono acm-mono--s acm-rosso">N. {% if n < 10 %}0{% endif %}{{ n }}</span>
+  <span class="acm-tile__citta">{{ collection.title }}</span>
+  <span class="acm-mono acm-mono--s acm-tile__meta">
+    {%- if annata != blank -%}{{ annata }} · {% endif -%}
+    {{ 'acm.collezione.conteggio' | t: dittici: dittici, cartoline: cartoline }}
+  </span>
+</a>

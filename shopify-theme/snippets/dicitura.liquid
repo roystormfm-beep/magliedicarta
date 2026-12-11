@@ -1,0 +1,7 @@
+{%- comment -%}
+  Dicitura legale obbligatoria. Sempre fuori dal marchio.
+  Parametri: estesa (true per la versione lunga).
+{%- endcomment -%}
+<span class="acm-dicitura">
+  {%- if estesa -%}{{ 'acm.dicitura.estesa' | t }}{%- else -%}{{ 'acm.dicitura.breve' | t }}{%- endif -%}
+</span>

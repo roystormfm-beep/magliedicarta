@@ -1,0 +1,9 @@
+{%- comment -%}
+  Trama tessile segnaposto (righe nel colore di piazza su avorio), finché non arriva l'illustrazione vera.
+  Parametri: motivo ('righe' | 'bande' | 'gessato' | 'quadri', default 'righe'), passo (px, default 24).
+{%- endcomment -%}
+{%- liquid
+  assign m = motivo | default: 'righe'
+  assign p = passo | default: 24
+-%}
+<span class="acm-trama acm-trama--{{ m }}" style="--p:{{ p }}px" aria-hidden="true"></span>

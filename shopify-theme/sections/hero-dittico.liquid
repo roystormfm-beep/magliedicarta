@@ -1,0 +1,53 @@
+{%- liquid
+  assign col = section.settings.collection
+  assign citta = col.title | default: 'Taranto'
+  assign annata = col.metafields.custom.annata.value
+  assign kicker = section.settings.kicker
+  if col != blank and annata != blank
+    assign kicker = kicker | append: ' · ' | append: citta | append: ' · ' | append: annata
+  elsif col != blank
+    assign kicker = kicker | append: ' · ' | append: citta
+  endif
+  assign didascalia = section.settings.didascalia
+  if didascalia == blank and col != blank
+    assign didascalia = citta
+    if annata != blank
+      assign didascalia = didascalia | append: ' · ' | append: annata
+    endif
+    assign didascalia = didascalia | append: ' · Dittico'
+  endif
+  assign url_primario = col.url | default: routes.collections_url
+-%}
+<section class="acm-hero" style="{% render 'piazza-style', collection: col %}">
+  <div class="acm-hero__testo">
+    {%- if kicker != blank -%}<span class="acm-mono acm-mono--s acm-rosso">{{ kicker }}</span>{%- endif -%}
+    {%- render 'titolo-sezione', testo: section.settings.titolo, size: 'l', heading: 'h1' -%}
+    {%- if section.settings.testo != blank -%}<p class="acm-hero__lead">{{ section.settings.testo }}</p>{%- endif -%}
+    <div class="acm-hero__azioni">
+      <a class="acm-btn acm-btn--primary" href="{{ url_primario }}">{{ section.settings.cta_primaria }}</a>
+      {%- if section.settings.cta_secondaria != blank -%}
+        <a class="acm-btn acm-btn--secondary" href="{{ section.settings.cta_secondaria_url | default: routes.collections_url }}">{{ section.settings.cta_secondaria }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+  {%- render 'mockup', image: section.settings.mockup, scena: 'parete', ratio: '4/5', didascalia: didascalia, class: 'acm-hero__mockup' -%}
+</section>
+
+{% schema %}
+{
+  "name": "Apertura · dittico",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collezione in evidenza" },
+    { "type": "text", "id": "kicker", "label": "Occhiello", "default": "Collezione 01", "info": "Città e annata della collezione vengono aggiunte in automatico." },
+    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Dittici del calcio minore" },
+    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Trame di maglie storiche e gradinate di provincia, stampate su carta avorio. Una collezione per città, una tavola per annata." },
+    { "type": "text", "id": "cta_primaria", "label": "Pulsante principale", "default": "Scopri la collezione" },
+    { "type": "text", "id": "cta_secondaria", "label": "Pulsante secondario", "default": "Maglie di Carta" },
+    { "type": "url", "id": "cta_secondaria_url", "label": "Link pulsante secondario" },
+    { "type": "header", "content": "Mockup" },
+    { "type": "image_picker", "id": "mockup", "label": "Foto di mockup (scena parete, 4:5)", "info": "Dittico incorniciato su parete. Senza foto compare il segnaposto." },
+    { "type": "text", "id": "didascalia", "label": "Didascalia", "info": "Vuota: «Città · Annata · Dittico»." }
+  ],
+  "presets": [{ "name": "Apertura · dittico" }]
+}
+{% endschema %}

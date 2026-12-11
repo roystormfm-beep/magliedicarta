@@ -1,0 +1,27 @@
+{%- comment -%}
+  Cartolina A6 della serie «Maglie di Carta» (fronte).
+  Parametri: width (px, default 300), numero ('01'), citta, dati, image (fronte illustrato, facoltativo), motivo.
+{%- endcomment -%}
+{%- assign w = width | default: 300 -%}
+<div class="acm-cartolina" style="--w:{{ w }}px">
+  <div class="acm-cartolina__in">
+    <div class="acm-cartolina__campo">
+      {%- if image != blank -%}
+        {{ image | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '300px', alt: citta }}
+      {%- else -%}
+        {%- render 'trama', passo: 20, motivo: motivo -%}
+      {%- endif -%}
+    </div>
+    <div class="acm-cartolina__fascia">
+      <div class="acm-cartolina__dati">
+        <span class="acm-cartolina__kicker">{{ 'acm.maglie.nome' | t }} · N. {{ numero | default: '01' }}</span>
+        <span class="acm-cartolina__citta">{{ citta }}</span>
+        <span class="acm-cartolina__riga">{{ dati }}</span>
+      </div>
+      <div class="acm-cartolina__marchio">
+        {%- render 'timbro', decorative: true -%}
+        {%- render 'dicitura' -%}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,149 @@
+{%- liquid
+  assign serie = collection.metafields.custom.serie.value
+  assign motto = collection.metafields.custom.motto.value | default: collection.description | strip_html | strip
+  assign motivo = collection.metafields.custom.motivo.value
+-%}
+<div style="{% render 'piazza-style', collection: collection %}">
+  <nav class="acm-breadcrumb acm-mono acm-mono--s" aria-label="{{ 'acm.generale.percorso' | t }}">
+    <a href="{{ routes.collections_url }}">{{ 'acm.collezione.collezioni' | t }}</a>
+    <span aria-hidden="true">·</span>
+    <span aria-current="page">{{ collection.title }}</span>
+  </nav>
+
+  {%- paginate collection.products by 48 -%}
+    {%- liquid
+      assign n_dittici = 0
+      assign n_cartoline = 0
+      for p in collection.products
+        assign tipo = p.type | downcase
+        if tipo contains 'cartolina'
+          assign n_cartoline = n_cartoline | plus: 1
+        else
+          assign n_dittici = n_dittici | plus: 1
+        endif
+      endfor
+    -%}
+    <section class="acm-coll-testa">
+      <div class="acm-coll-testa__a">
+        <div class="acm-tags">
+          <span class="acm-tag acm-tag--rosso">{{ 'acm.collezione.collezione' | t }}</span>
+          {%- if serie != blank -%}<span class="acm-tag">{{ serie }}</span>{%- endif -%}
+          <span class="acm-tag acm-tag--piazza">{{ 'acm.collezione.colore_piazza' | t }}</span>
+        </div>
+        {%- render 'titolo-sezione', testo: collection.title, size: 'l', heading: 'h1' -%}
+      </div>
+      <div class="acm-coll-testa__b">
+        {%- if motto != blank -%}<p class="acm-motto">«{{ motto }}»</p>{%- endif -%}
+        <span class="acm-mono acm-mono--s">{{ 'acm.collezione.conteggio' | t: dittici: n_dittici, cartoline: n_cartoline }} · {{ section.settings.nota_stampa }}</span>
+      </div>
+    </section>
+
+    {%- if n_dittici > 0 -%}
+      <section class="acm-dittici">
+        {%- render 'titolo-sezione', numero: '01', testo: section.settings.titolo_dittici, size: 'm' -%}
+        {%- assign i = 0 -%}
+        {%- for p in collection.products -%}
+          {%- assign tipo = p.type | downcase -%}
+          {%- if tipo contains 'cartolina' -%}{%- continue -%}{%- endif -%}
+          {%- liquid
+            assign i = i | plus: 1
+            assign annata = p.metafields.custom.annata.value | default: p.title
+            assign p_serie = p.metafields.custom.serie.value | default: serie
+            assign citta = p.metafields.custom.citta.value | default: collection.title
+            assign base = annata
+            if p_serie != blank
+              assign base = base | append: ' · ' | append: p_serie
+            endif
+            assign dati_a = base | append: ' · Tavola A'
+            assign dati_b = base | append: ' · Tavola B'
+            assign p_motivo = p.metafields.custom.motivo.value | default: motivo
+          -%}
+          <div class="acm-dittico" style="{% render 'piazza-style', product: p %}">
+            <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+              {%- render 'tavola', tipo: 'A', width: 250, citta: citta, dati: dati_a, image: p.metafields.custom.tavola_a.value, motivo: p_motivo -%}
+            </a>
+            <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+              {%- render 'tavola', tipo: 'B', width: 250, citta: citta, dati: dati_b, image: p.metafields.custom.tavola_b.value -%}
+            </a>
+            <div class="acm-dittico__info">
+              <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.collezione.dittico_n' | t }} {% if i < 10 %}0{% endif %}{{ i }}</span>
+              <span class="acm-dittico__annata">{{ annata }}</span>
+              {%- liquid
+                # «Da» parte dal formato tavola più economico: le varianti cartolina sono escluse.
+                assign da = nil
+                assign varia = false
+                for v in p.variants
+                  assign vt = v.title | downcase
+                  if vt contains 'cartolina'
+                    continue
+                  endif
+                  if da == nil
+                    assign da = v.price
+                  elsif v.price != da
+                    assign varia = true
+                    if v.price < da
+                      assign da = v.price
+                    endif
+                  endif
+                endfor
+                if da == nil
+                  assign da = p.price_min
+                endif
+              -%}
+              <span class="acm-mono acm-mono--s">
+                {%- if varia -%}{{ 'acm.prodotto.da' | t }} {% endif -%}
+                {{ da | money }}
+              </span>
+              <a class="acm-btn acm-btn--secondary" href="{{ p.url }}">{{ 'acm.collezione.scheda' | t }}<span class="visually-hidden"> {{ p.title }}</span></a>
+            </div>
+          </div>
+        {%- endfor -%}
+      </section>
+    {%- endif -%}
+
+    {%- if n_cartoline > 0 -%}
+      <section class="acm-coll-maglie">
+        {%- capture num_maglie %}{% if n_dittici > 0 %}02{% else %}01{% endif %}{% endcapture -%}
+        {%- render 'titolo-sezione', numero: num_maglie, testo: section.settings.titolo_maglie, size: 'm' -%}
+        <div class="acm-coll-maglie__fila">
+          {%- assign j = 0 -%}
+          {%- for p in collection.products -%}
+            {%- assign tipo = p.type | downcase -%}
+            {%- unless tipo contains 'cartolina' -%}{%- continue -%}{%- endunless -%}
+            {%- assign j = j | plus: 1 -%}
+            {%- capture num %}{% if j < 10 %}0{% endif %}{{ j }}{% endcapture -%}
+            <a href="{{ p.url }}" aria-label="{{ p.title | escape }}">
+              {%- render 'cartolina-prodotto', product: p, width: 200, numero: num -%}
+            </a>
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if collection.products_count == 0 -%}
+      <p class="acm-vuoto">{{ 'acm.collezione.vuota' | t }} <a href="{{ routes.collections_url }}">{{ 'acm.carrello.torna' | t }}</a></p>
+    {%- endif -%}
+
+    {%- if paginate.pages > 1 -%}
+      <nav class="acm-paginazione acm-mono acm-mono--s" aria-label="{{ 'acm.generale.paginazione' | t }}">
+        {%- for part in paginate.parts -%}
+          {%- if part.is_link -%}<a href="{{ part.url }}">{{ part.title }}</a>
+          {%- elsif part.title == paginate.current_page -%}<span class="current" aria-current="page">{{ part.title }}</span>
+          {%- else -%}<span>{{ part.title }}</span>{%- endif -%}
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+  {%- endpaginate -%}
+</div>
+
+{% schema %}
+{
+  "name": "Collezione",
+  "settings": [
+    { "type": "text", "id": "titolo_dittici", "label": "Titolo dittici", "default": "Dittici" },
+    { "type": "text", "id": "titolo_maglie", "label": "Titolo cartoline", "default": "Maglie di Carta" },
+    { "type": "text", "id": "nota_stampa", "label": "Nota sulla stampa", "default": "Stampa su carta avorio" },
+    { "type": "paragraph", "content": "I prodotti con tipo «Cartolina» compaiono tra le Maglie di Carta, tutti gli altri tra i dittici." }
+  ]
+}
+{% endschema %}

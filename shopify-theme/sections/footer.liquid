@@ -1,0 +1,35 @@
+{%- assign menu = linklists[section.settings.menu] -%}
+<footer class="acm-footer">
+  {%- render 'logotipo', size: 28, url: routes.root_url -%}
+  {%- if section.settings.nota != blank -%}
+    <span class="acm-footer__nota">{{ section.settings.nota }}</span>
+  {%- endif -%}
+  {%- if menu.links.size > 0 -%}
+    <ul class="acm-footer__links">
+      {%- for link in menu.links -%}
+        <li><a class="acm-mono acm-mono--s" href="{{ link.url }}">{{ link.title }}</a></li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+  {%- render 'dicitura' -%}
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "nota",
+      "label": "Nota",
+      "default": "Progetto editoriale indipendente"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu (facoltativo)",
+      "info": "Per esempio: Spedizioni, Contatti, Privacy."
+    }
+  ]
+}
+{% endschema %}

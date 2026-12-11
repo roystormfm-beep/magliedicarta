@@ -1,0 +1,22 @@
+{%- comment -%}
+  Scrive «--acm-piazza:#xxxxxx;» per un prodotto o una collezione, da usare in un attributo style.
+  Ordine: metafield custom.piazza del prodotto → della prima collezione che lo definisce → nulla (resta il default del tema).
+  Parametri: product oppure collection.
+{%- endcomment -%}
+{%- liquid
+  assign c = blank
+  if product
+    assign c = product.metafields.custom.piazza.value
+    if c == blank
+      for col in product.collections
+        if col.metafields.custom.piazza.value != blank
+          assign c = col.metafields.custom.piazza.value
+          break
+        endif
+      endfor
+    endif
+  elsif collection
+    assign c = collection.metafields.custom.piazza.value
+  endif
+-%}
+{%- if c != blank -%}--acm-piazza:{{ c }};{%- endif -%}

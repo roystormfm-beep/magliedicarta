@@ -1,0 +1,30 @@
+{%- comment -%}
+  Tavola del dittico 3:4: campo illustrato 86% + fascia didascalica 14%.
+  Parametri:
+  - tipo: 'A' (trama tessile) | 'B' (stadio/curva a tinte piatte e retino). Default 'A'.
+  - width: larghezza in px (default 360). La tavola non supera mai il contenitore.
+  - citta, dati, motto
+  - image: illustrazione vera (metafield file). Senza, Tavola A usa la Trama e Tavola B il retino.
+  - motivo: motivo della Trama segnaposto.
+{%- endcomment -%}
+{%- liquid
+  assign t = tipo | default: 'A'
+  assign w = width | default: 360
+  if dati == blank
+    assign dati = 'Annata · Categoria · Tavola ' | append: t
+  endif
+-%}
+<div class="acm-tavola" style="--w:{{ w }}px">
+  <div class="acm-tavola__in">
+    <div class="acm-tavola__campo{% if image == blank and t == 'B' %} acm-tavola__campo--B{% endif %}">
+      {%- if image != blank -%}
+        {{ image | image_url: width: 1000 | image_tag: loading: 'lazy', sizes: '(min-width: 760px) 360px, 90vw', alt: citta }}
+      {%- elsif t == 'A' -%}
+        {%- render 'trama', motivo: motivo -%}
+      {%- endif -%}
+    </div>
+    <div class="acm-tavola__fascia">
+      {%- render 'fascia-didascalica', citta: citta, dati: dati, motto: motto -%}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+{%- liquid
+  assign lista = section.settings.collections
+  if lista == blank
+    assign lista = collections
+  endif
+  assign totale = 0
+  for c in lista
+    if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0
+      continue
+    endif
+    assign totale = totale | plus: 1
+  endfor
+  assign n = 0
+-%}
+<section class="acm-collezioni">
+  <div class="acm-collezioni__testa">
+    {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: 'm' -%}
+    <span class="acm-mono acm-mono--s">{{ 'acm.collezione.citta' | t: count: totale }}</span>
+  </div>
+  <div class="acm-collezioni__griglia">
+    {%- for c in lista -%}
+      {%- if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
+      {%- assign n = n | plus: 1 -%}
+      {%- render 'collezione-tile', collection: c, n: n -%}
+    {%- else -%}
+      <p class="acm-vuoto">{{ 'acm.collezione.nessuna' | t }}</p>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collezioni",
+  "settings": [
+    { "type": "text", "id": "numero", "label": "Numero", "default": "01" },
+    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Collezioni" },
+    { "type": "collection_list", "id": "collections", "label": "Collezioni cittadine", "info": "Vuoto: tutte le collezioni del negozio." }
+  ],
+  "presets": [{ "name": "Collezioni" }]
+}
+{% endschema %}

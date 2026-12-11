@@ -1,0 +1,10 @@
+<article class="acm-pagina">
+  <span class="acm-mono acm-mono--s acm-rosso">{{ article.published_at | date: '%d.%m.%Y' }}</span>
+  {%- render 'titolo-sezione', testo: article.title, size: 'l', heading: 'h1' -%}
+  <div class="acm-pagina__corpo acm-rte">{{ article.content }}</div>
+  <a class="acm-btn acm-btn--ghost" href="{{ blog.url }}">{{ blog.title }}</a>
+</article>
+
+{% schema %}
+{ "name": "Articolo", "settings": [] }
+{% endschema %}

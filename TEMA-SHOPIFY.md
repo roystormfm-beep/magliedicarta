@@ -1,0 +1,76 @@
+# Tema Shopify · Archivio Calcio Minore
+
+Tema Online Store 2.0 in `shopify-theme/`, costruito sul design system in `project/` (token, componenti, kit `ui_kits/sito`). Carrello e checkout sono quelli nativi di Shopify; nessuna integrazione esterna.
+
+## Pubblicazione
+
+**Shopify CLI** (consigliato):
+
+```bash
+cd shopify-theme
+shopify theme dev --store <negozio>.myshopify.com    # anteprima locale
+shopify theme push --unpublished                     # carica come tema non pubblicato
+```
+
+**Senza CLI:** comprimi il *contenuto* di `shopify-theme/` (le cartelle `assets`, `config`, `layout`, `locales`, `sections`, `snippets`, `templates` alla radice dello zip) e caricalo da *Negozio online → Temi → Aggiungi tema → Carica file zip*.
+
+## Configurazione del negozio
+
+1. **Lingua:** italiano come lingua predefinita.
+2. **Formato valuta** (*Impostazioni → Generali → Valuta → Formattazione*): `€ {{amount_with_comma_separator}}` per ottenere «€ 90,00» come nel design.
+3. **Menu `main-menu`:** Collezioni (`/collections`), Maglie di Carta, Chi siamo.
+4. **Collezioni:** una per città (Taranto, Avellino…).
+5. **Prodotti:**
+   - un prodotto per dittico (città + annata), **tipo prodotto `Dittico`**, opzione **Formato** con le varianti `Dittico A + B`, `Tavola singola`, `Cartolina A6`;
+   - le cartoline della serie Maglie di Carta come prodotti a sé, **tipo prodotto `Cartolina`**.
+   Nella pagina collezione i prodotti `Cartolina` vanno sotto «Maglie di Carta», tutti gli altri sotto «Dittici».
+
+## Metafield (Impostazioni → Dati personalizzati)
+
+Tutti nel namespace `custom`. Nessuno è obbligatorio: se mancano, il tema usa i segnaposto.
+
+**Collezione**
+
+| Chiave | Tipo | Uso |
+|---|---|---|
+| `piazza` | Colore | Colore di piazza della città (trame, tag, Tavola B) |
+| `annata` | Testo a riga singola | «1977/78» nei riquadri e nell'apertura |
+| `serie` | Testo a riga singola | «Serie C» |
+| `motto` | Testo a riga singola | Frase d'archivio, tra caporali |
+| `motivo` | Testo a riga singola | `righe`, `bande`, `gessato` o `quadri` (trama segnaposto) |
+
+**Prodotto**
+
+| Chiave | Tipo | Uso |
+|---|---|---|
+| `citta` | Testo | Se manca: titolo della prima collezione |
+| `annata`, `serie`, `motto`, `numero`, `motivo` | Testo | Come sopra; `numero` = «01» |
+| `dettaglio` | Testo | Cartoline: Colletto, Polsino, Trama |
+| `piazza` | Colore | Sovrascrive quello della collezione |
+| `tavola_a`, `tavola_b` | File (immagine) | Illustrazioni vere delle tavole |
+| `fronte` | File (immagine) | Fronte illustrato della cartolina |
+| `mockup_parete`, `mockup_tavolo`, `mockup_dettaglio` | File (immagine) | Foto di mockup (Gemini) |
+| `carta`, `stampa` | Testo | Sovrascrivono «Avorio 300 g» e «Tinte piatte e retino» |
+
+**Variante:** `misura` (testo), per esempio «2 × 30 × 40 cm». Se manca, il tema la ricava dal nome del formato.
+
+## Mockup
+
+Finché le foto non ci sono, ogni riquadro mostra il segnaposto del componente `Mockup` con il nome della scena (parete, tavolo, dettaglio). La foto della home si carica dall'editor del tema (sezione «Apertura · dittico»); quelle di prodotto dai metafield. Regole e prompt in `project/guidelines/mockup.md`.
+
+## Differenze rispetto al prototipo
+
+- **Email nel carrello:** tolta, perché il checkout Shopify la chiede già. Resta la nota «Riceverai la conferma…».
+- **Spedizione:** Shopify la calcola nel checkout, quindi il riepilogo mostra un testo («Al pagamento», modificabile) invece dei 7 € fissi.
+- **Preferiti:** il cuore salva nel browser del visitatore (nessun account).
+- **Carrello su desktop:** lista e riepilogo stanno affiancati. Nel prototipo il riepilogo finiva sotto la lista anche a 1280 px.
+- **Menu su telefono:** sotto gli 860 px le voci passano in un menu a tendina (icona `menu`).
+- **Trama:** resa in CSS invece che in SVG. Stesso aspetto, nessun id da gestire.
+
+## Struttura
+
+- `layout/` — `theme.liquid` (font locali, header/footer group), `password.liquid`
+- `sections/` — header, footer, `hero-dittico`, `collezioni-griglia`, `maglie-di-carta`, `main-collection`, `main-product`, `main-cart`, pagine di servizio
+- `snippets/` — componenti del design system: `timbro`, `logotipo`, `dicitura`, `icon`, `trama`, `tavola`, `fascia-didascalica`, `cartolina`, `mockup`, `titolo-sezione`, `collezione-tile`
+- `assets/` — `acm.css` (token e componenti), `acm.js`, font TTF con licenze OFL, favicon
+- `locales/it.default.json` — testi dell'interfaccia

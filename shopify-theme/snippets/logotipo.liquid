@@ -1,0 +1,19 @@
+{%- comment -%}
+  Logotipo orizzontale (Livello 2): simbolo + «Archivio Calcio Minore».
+  Parametri: size (lato del simbolo in px, default 40), url (facoltativo: rende il logotipo un link), tone.
+{%- endcomment -%}
+{%- liquid
+  assign s = size | default: 40
+  assign shop_name = 'Archivio Calcio Minore'
+-%}
+{%- if url -%}
+<a href="{{ url }}" class="acm-logotipo" style="--s:{{ s }}px">
+  {%- render 'timbro', tone: tone, decorative: true -%}
+  <span class="acm-logotipo__testo">{{ shop_name }}</span>
+</a>
+{%- else -%}
+<span class="acm-logotipo" style="--s:{{ s }}px">
+  {%- render 'timbro', tone: tone, decorative: true -%}
+  <span class="acm-logotipo__testo">{{ shop_name }}</span>
+</span>
+{%- endif -%}

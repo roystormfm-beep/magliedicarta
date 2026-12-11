@@ -1,0 +1,15 @@
+<section class="acm-pagina" style="max-width:none">
+  {%- render 'titolo-sezione', testo: blog.title, size: 'l', heading: 'h1' -%}
+  {%- paginate blog.articles by 12 -%}
+    <ul class="acm-risultati">
+      {%- for a in blog.articles -%}
+        <li><a href="{{ a.url }}"><span class="acm-display" style="font-size:var(--fs-display-s)">{{ a.title }}</span><span class="acm-mono acm-mono--s">{{ a.published_at | date: '%d.%m.%Y' }}</span></a></li>
+      {%- endfor -%}
+    </ul>
+    {%- if paginate.pages > 1 -%}<nav class="acm-paginazione acm-mono acm-mono--s" aria-label="{{ 'acm.generale.paginazione' | t }}">{{ paginate | default_pagination }}</nav>{%- endif -%}
+  {%- endpaginate -%}
+</section>
+
+{% schema %}
+{ "name": "Blog", "settings": [] }
+{% endschema %}

@@ -1,0 +1,15 @@
+<section class="acm-pagina">
+  {%- render 'titolo-sezione', numero: '404', testo: section.settings.titolo, size: 'l', heading: 'h1' -%}
+  <p class="acm-pagina__corpo">{{ section.settings.testo }}</p>
+  <div><a class="acm-btn acm-btn--primary" href="{{ routes.collections_url }}">{{ 'acm.carrello.torna' | t }}</a></div>
+</section>
+
+{% schema %}
+{
+  "name": "Pagina non trovata",
+  "settings": [
+    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Pagina non trovata" },
+    { "type": "text", "id": "testo", "label": "Testo", "default": "Questa pagina non è nell'archivio." }
+  ]
+}
+{% endschema %}

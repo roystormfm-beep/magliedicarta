@@ -1,0 +1,57 @@
+<section class="acm-maglie">
+  <div class="acm-maglie__testo">
+    {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: 'm' -%}
+    {%- if section.settings.testo != blank -%}<p>{{ section.settings.testo }}</p>{%- endif -%}
+    {%- if section.settings.link_label != blank -%}
+      <div><a class="acm-btn acm-btn--ghost" href="{{ section.settings.link_url | default: routes.all_products_collection_url }}">{{ section.settings.link_label }}</a></div>
+    {%- endif -%}
+  </div>
+  <div class="acm-maglie__cartoline">
+    {%- if section.settings.products != blank -%}
+      {%- for p in section.settings.products limit: 3 -%}
+        {%- capture num %}{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}{% endcapture -%}
+        <a href="{{ p.url }}" aria-label="{{ p.title | escape }}">
+          {%- render 'cartolina-prodotto', product: p, width: 190, numero: num -%}
+        </a>
+      {%- endfor -%}
+    {%- else -%}
+      {%- comment -%} Senza prodotti scelti: una cartolina per ciascuna delle prime tre collezioni. {%- endcomment -%}
+      {%- assign n = 0 -%}
+      {%- for c in collections -%}
+        {%- if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
+        {%- assign n = n | plus: 1 -%}
+        {%- if n > 3 -%}{%- break -%}{%- endif -%}
+        {%- assign num = n | prepend: '0' -%}
+        {%- liquid
+          assign dati = c.metafields.custom.annata.value
+          assign serie = c.metafields.custom.serie.value
+          if serie != blank
+            if dati != blank
+              assign dati = dati | append: ' · ' | append: serie
+            else
+              assign dati = serie
+            endif
+          endif
+        -%}
+        <a href="{{ c.url }}" aria-label="{{ c.title | escape }}" style="{% render 'piazza-style', collection: c %}">
+          {%- render 'cartolina', width: 190, numero: num, citta: c.title, dati: dati -%}
+        </a>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Maglie di Carta",
+  "settings": [
+    { "type": "text", "id": "numero", "label": "Numero", "default": "02" },
+    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Maglie di Carta" },
+    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Cartoline A6 dedicate a colletti, polsini e trame delle maglie d'epoca. Numerate, con retro da spedire." },
+    { "type": "text", "id": "link_label", "label": "Link", "default": "Vedi la serie" },
+    { "type": "url", "id": "link_url", "label": "Destinazione del link" },
+    { "type": "product_list", "id": "products", "label": "Cartoline in vetrina", "limit": 3, "info": "Vuoto: una cartolina per ciascuna delle prime tre collezioni." }
+  ],
+  "presets": [{ "name": "Maglie di Carta" }]
+}
+{% endschema %}

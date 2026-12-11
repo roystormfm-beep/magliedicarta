@@ -1,0 +1,77 @@
+{
+  "acm": {
+    "generale": {
+      "salta": "Vai al contenuto",
+      "pagina": "Pagina {{ page }}",
+      "percorso": "Percorso",
+      "paginazione": "Pagine"
+    },
+    "dicitura": {
+      "breve": "Prodotto non ufficiale",
+      "estesa": "Prodotto non ufficiale · Nessun legame con società sportive"
+    },
+    "header": {
+      "nav": "Navigazione principale",
+      "cerca": "Cerca",
+      "carrello": "Carrello, {{ count }} articoli",
+      "menu": "Menu"
+    },
+    "mockup": {
+      "etichetta": "Mockup",
+      "scene": {
+        "parete": "Dittico incorniciato su parete",
+        "tavolo": "Cartoline su tavolo",
+        "mano": "Cartolina in mano",
+        "packaging": "Packaging / tubo",
+        "dettaglio": "Dettaglio carta e stampa"
+      }
+    },
+    "maglie": { "nome": "Maglie di Carta" },
+    "collezione": {
+      "collezioni": "Collezioni",
+      "collezione": "Collezione",
+      "colore_piazza": "Colore di piazza",
+      "conteggio": "{{ dittici }} dittici · {{ cartoline }} cartoline",
+      "citta": { "one": "{{ count }} città", "other": "{{ count }} città" },
+      "nessuna": "Nessuna collezione pubblicata.",
+      "vuota": "Questa collezione non ha ancora tavole.",
+      "dittico_n": "Dittico N.",
+      "scheda": "Scheda"
+    },
+    "prodotto": {
+      "da": "Da",
+      "tavola": "Tavola",
+      "aggiungi": "Aggiungi al carrello",
+      "esaurito": "Esaurito",
+      "preferiti": "Preferiti",
+      "citta": "Città",
+      "annata": "Annata",
+      "categoria": "Categoria",
+      "formato": "Formato",
+      "carta": "Carta",
+      "stampa": "Stampa"
+    },
+    "carrello": {
+      "vuoto": "Il carrello è vuoto.",
+      "torna": "Torna alle collezioni",
+      "meno": "Togli una copia: {{ citta }}",
+      "piu": "Aggiungi una copia: {{ citta }}",
+      "riepilogo": "Riepilogo",
+      "ordine": "Ordine",
+      "subtotale": "Subtotale",
+      "totale": "Totale",
+      "note": "Note per l'ordine",
+      "paga": "Procedi al pagamento"
+    },
+    "ricerca": {
+      "campo": "Città, annata, tavola",
+      "placeholder": "Taranto",
+      "cerca": "Cerca",
+      "risultati": { "one": "{{ count }} risultato", "other": "{{ count }} risultati" }
+    },
+    "password": {
+      "campo": "Password",
+      "entra": "Entra"
+    }
+  }
+}

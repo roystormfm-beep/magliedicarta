@@ -1,0 +1,36 @@
+<section class="acm-pagina" style="max-width:none">
+  {%- render 'titolo-sezione', testo: section.settings.titolo, size: 'l', heading: 'h1' -%}
+  <form action="{{ routes.search_url }}" method="get" role="search" class="acm-ricerca">
+    <label class="acm-input">
+      <span class="acm-input__label">{{ 'acm.ricerca.campo' | t }}</span>
+      <input class="acm-input__field" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'acm.ricerca.placeholder' | t }}">
+    </label>
+    <input type="hidden" name="type" value="product">
+    <button type="submit" class="acm-btn acm-btn--primary">{% render 'icon', name: 'search', size: 16 %}{{ 'acm.ricerca.cerca' | t }}</button>
+  </form>
+  {%- if search.performed -%}
+    <span class="acm-mono acm-mono--s">{{ 'acm.ricerca.risultati' | t: count: search.results_count }}</span>
+    {%- paginate search.results by 24 -%}
+      <ul class="acm-risultati">
+        {%- for r in search.results -%}
+          <li>
+            <a href="{{ r.url }}">
+              <span class="acm-display" style="font-size:var(--fs-display-s)">{{ r.title }}</span>
+              {%- if r.object_type == 'product' -%}<span class="acm-mono">{{ r.price_min | money }}</span>{%- endif -%}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+      {%- if paginate.pages > 1 -%}
+        <nav class="acm-paginazione acm-mono acm-mono--s" aria-label="{{ 'acm.generale.paginazione' | t }}">{{ paginate | default_pagination }}</nav>
+      {%- endif -%}
+    {%- endpaginate -%}
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Ricerca",
+  "settings": [ { "type": "text", "id": "titolo", "label": "Titolo", "default": "Cerca nell'archivio" } ]
+}
+{% endschema %}

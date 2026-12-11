@@ -1,0 +1,122 @@
+{%- liquid
+  assign righe = cart.items.size
+-%}
+<div class="acm-carrello">
+  <div class="acm-carrello__lista">
+    {%- capture num %}{% if righe < 10 %}0{% endif %}{{ righe }}{% endcapture -%}
+    {%- render 'titolo-sezione', numero: num, testo: section.settings.titolo, size: 'l', heading: 'h1' -%}
+    <div class="acm-righe">
+      {%- if cart.item_count == 0 -%}
+        <p class="acm-vuoto">{{ 'acm.carrello.vuoto' | t }} <a href="{{ routes.collections_url }}">{{ 'acm.carrello.torna' | t }}</a></p>
+      {%- endif -%}
+      {%- for item in cart.items -%}
+        {%- liquid
+          assign p = item.product
+          assign citta = p.metafields.custom.citta.value
+          if citta == blank
+            for c in p.collections
+              if c.handle != 'frontpage' and c.handle != 'all'
+                assign citta = c.title
+                break
+              endif
+            endfor
+          endif
+          if citta == blank
+            assign citta = item.product_title
+          endif
+          assign dati = p.metafields.custom.annata.value
+          assign serie = p.metafields.custom.serie.value
+          if serie != blank
+            if dati != blank
+              assign dati = dati | append: ' · ' | append: serie
+            else
+              assign dati = serie
+            endif
+          endif
+          unless item.product.has_only_default_variant
+            if dati != blank
+              assign dati = dati | append: ' · ' | append: item.variant.title
+            else
+              assign dati = item.variant.title
+            endif
+          endunless
+          assign vt = item.variant.title | downcase
+          assign tipo = p.type | downcase
+          assign thumb = p.metafields.custom.tavola_a.value
+          if tipo contains 'cartolina' or vt contains 'cartolina'
+            assign thumb = p.metafields.custom.fronte.value
+          endif
+          assign meno = item.quantity | minus: 1
+          assign piu = item.quantity | plus: 1
+        -%}
+        <div class="acm-riga" style="{% render 'piazza-style', product: p %}">
+          <a class="acm-riga__thumb" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+            {%- if thumb != blank -%}
+              {{ thumb | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+            {%- else -%}
+              {%- render 'trama', passo: 12, motivo: p.metafields.custom.motivo.value -%}
+            {%- endif -%}
+          </a>
+          <div class="acm-riga__testo">
+            <a class="acm-riga__citta" href="{{ item.url }}">{{ citta }}</a>
+            {%- if dati != blank -%}<span class="acm-mono acm-mono--s">{{ dati }}</span>{%- endif -%}
+            {%- for d in item.line_level_discount_allocations -%}
+              <span class="acm-mono acm-mono--xs acm-rosso">{{ d.discount_application.title }} (−{{ d.amount | money }})</span>
+            {%- endfor -%}
+          </div>
+          <div class="acm-qty">
+            <a class="acm-icon-btn" href="{{ routes.cart_change_url }}?line={{ forloop.index }}&amp;quantity={{ meno }}" aria-label="{{ 'acm.carrello.meno' | t: citta: citta }}">
+              {%- render 'icon', name: 'minus', size: 16 -%}
+            </a>
+            <span class="acm-mono acm-qty__n">{{ item.quantity }}</span>
+            <a class="acm-icon-btn" href="{{ routes.cart_change_url }}?line={{ forloop.index }}&amp;quantity={{ piu }}" aria-label="{{ 'acm.carrello.piu' | t: citta: citta }}">
+              {%- render 'icon', name: 'plus', size: 16 -%}
+            </a>
+          </div>
+          <span class="acm-mono acm-riga__prezzo">{{ item.final_line_price | money }}</span>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <form action="{{ routes.cart_url }}" method="post" class="acm-card acm-riepilogo" novalidate>
+    <span class="acm-card__kicker">{{ 'acm.carrello.riepilogo' | t }}</span>
+    <span class="acm-card__title">{{ 'acm.carrello.ordine' | t }}</span>
+    <div class="acm-card__body">
+      <div class="acm-riepilogo__righe">
+        <div class="acm-riepilogo__voce"><span>{{ 'acm.carrello.subtotale' | t }}</span><span class="acm-mono">{{ cart.items_subtotal_price | money }}</span></div>
+        {%- for d in cart.cart_level_discount_applications -%}
+          <div class="acm-riepilogo__voce"><span>{{ d.title }}</span><span class="acm-mono acm-rosso">−{{ d.total_allocated_amount | money }}</span></div>
+        {%- endfor -%}
+        <div class="acm-riepilogo__voce"><span>{{ section.settings.spedizione }}</span><span class="acm-mono">{{ section.settings.spedizione_valore }}</span></div>
+        <div class="acm-riepilogo__totale">
+          <span class="acm-mono">{{ 'acm.carrello.totale' | t }}</span>
+          <span class="acm-riepilogo__cifra">{{ cart.total_price | money }}</span>
+        </div>
+        <div class="acm-riepilogo__azioni">
+          {%- if section.settings.mostra_note -%}
+            <label class="acm-input">
+              <span class="acm-input__label">{{ 'acm.carrello.note' | t }}</span>
+              <textarea class="acm-input__field" name="note" rows="2">{{ cart.note }}</textarea>
+            </label>
+          {%- endif -%}
+          <button type="submit" name="checkout" class="acm-btn acm-btn--primary acm-btn--block" {% if cart.item_count == 0 %}disabled{% endif %}>{{ 'acm.carrello.paga' | t }}</button>
+          {%- if section.settings.nota != blank -%}<span class="acm-input__hint">{{ section.settings.nota }}</span>{%- endif -%}
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% schema %}
+{
+  "name": "Carrello",
+  "settings": [
+    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Carrello" },
+    { "type": "text", "id": "spedizione", "label": "Voce spedizione", "default": "Spedizione in tubo rigido" },
+    { "type": "text", "id": "spedizione_valore", "label": "Valore spedizione", "default": "Al pagamento", "info": "Shopify calcola le spedizioni nel checkout: qui va un testo, non un importo." },
+    { "type": "checkbox", "id": "mostra_note", "label": "Campo note per l'ordine", "default": false },
+    { "type": "text", "id": "nota", "label": "Nota sotto il pulsante", "default": "Riceverai la conferma e il numero di spedizione via email." }
+  ]
+}
+{% endschema %}

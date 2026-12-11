@@ -1,0 +1,57 @@
+{%- liquid
+  assign menu = linklists[section.settings.menu]
+  assign cart_count = cart.item_count
+-%}
+<header class="acm-header">
+  <span class="acm-header__logo">
+    {%- render 'logotipo', size: 36, url: routes.root_url -%}
+  </span>
+  <nav class="acm-header__nav" aria-label="{{ 'acm.header.nav' | t }}">
+    {%- if menu.links.size > 0 -%}
+      <ul class="acm-header__links">
+        {%- for link in menu.links -%}
+          <li><a class="acm-header__link acm-mono" href="{{ link.url }}"{% if link.current or link.child_active %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+        {%- endfor -%}
+      </ul>
+      <span class="acm-header__sep" aria-hidden="true"></span>
+    {%- endif -%}
+    <a class="acm-icon-btn" href="{{ routes.search_url }}" aria-label="{{ 'acm.header.cerca' | t }}">
+      {%- render 'icon', name: 'search', size: 20 -%}
+    </a>
+    <a class="acm-icon-btn acm-header__cart" href="{{ routes.cart_url }}"{% if template.name == 'cart' %} aria-current="page"{% endif %} aria-label="{{ 'acm.header.carrello' | t: count: cart_count }}">
+      {%- render 'icon', name: 'shopping-bag', size: 20 -%}
+      <span class="acm-mono acm-mono--s" aria-hidden="true">{% if cart_count < 10 %}0{% endif %}{{ cart_count }}</span>
+    </a>
+    {%- if menu.links.size > 0 -%}
+      <button type="button" class="acm-icon-btn acm-header__menu" aria-expanded="false" aria-controls="acm-menu" data-acm-menu>
+        <span class="visually-hidden">{{ 'acm.header.menu' | t }}</span>
+        {%- render 'icon', name: 'menu', size: 20 -%}
+      </button>
+    {%- endif -%}
+  </nav>
+  {%- if menu.links.size > 0 -%}
+    <div class="acm-header__panel" id="acm-menu" hidden>
+      <ul>
+        {%- for link in menu.links -%}
+          <li><a class="acm-header__link acm-mono" href="{{ link.url }}"{% if link.current or link.child_active %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "acm-section-header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu",
+      "info": "Voci consigliate: Collezioni, Maglie di Carta, Chi siamo."
+    }
+  ]
+}
+{% endschema %}

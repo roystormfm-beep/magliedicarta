@@ -1,0 +1,26 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Archivio Calcio Minore",
+    "theme_version": "1.0.0",
+    "theme_author": "Archivio Calcio Minore",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com"
+  },
+  {
+    "name": "Colori",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Avorio #F2EBDD, inchiostro #1C1C1C e rosso archivio #C8102E sono fissi dal design system e non si cambiano qui."
+      },
+      {
+        "type": "color",
+        "id": "piazza_default",
+        "label": "Colore di piazza predefinito",
+        "default": "#1F3A93",
+        "info": "Usato quando collezione o prodotto non hanno il metafield custom.piazza."
+      }
+    ]
+  }
+]

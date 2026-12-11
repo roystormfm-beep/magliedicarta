@@ -1,0 +1,27 @@
+{%- comment -%}
+  Fotografia di mockup in cornice a filetto, con didascalia mono.
+  Senza immagine mostra un segnaposto che dice quale scena va inserita.
+  Parametri: image, scena ('parete' | 'tavolo' | 'mano' | 'packaging' | 'dettaglio'), ratio ('4/5'),
+  didascalia, alt, fit ('cover' | 'contain'), sizes, class.
+{%- endcomment -%}
+{%- liquid
+  assign sc = scena | default: 'parete'
+  assign scena_key = 'acm.mockup.scene.' | append: sc
+  assign scena_label = scena_key | t
+  assign r = ratio | default: '4/5'
+  assign sz = sizes | default: '(min-width: 1000px) 460px, 90vw'
+-%}
+<figure class="acm-mockup {{ class }}">
+  <div class="acm-mockup__frame{% if fit == 'contain' %} acm-mockup__frame--contain{% endif %}" style="aspect-ratio:{{ r }}">
+    {%- if image != blank -%}
+      {%- assign a = alt | default: scena_label -%}
+      {{ image | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: sz, alt: a }}
+    {%- else -%}
+      <div class="acm-mockup__vuoto">
+        <span class="acm-mockup__etichetta">{{ 'acm.mockup.etichetta' | t }}</span>
+        <span class="acm-mockup__scena">{{ scena_label }}</span>
+      </div>
+    {%- endif -%}
+  </div>
+  {%- if didascalia != blank -%}<figcaption>{{ didascalia }}</figcaption>{%- endif -%}
+</figure>

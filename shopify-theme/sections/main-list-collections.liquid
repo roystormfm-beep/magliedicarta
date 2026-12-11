@@ -1,0 +1,37 @@
+<div>
+  <nav class="acm-breadcrumb acm-mono acm-mono--s" aria-label="{{ 'acm.generale.percorso' | t }}">
+    <span aria-current="page">{{ 'acm.collezione.collezioni' | t }}</span>
+  </nav>
+  {%- liquid
+    assign totale = 0
+    for c in collections
+      if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0
+        continue
+      endif
+      assign totale = totale | plus: 1
+    endfor
+    assign n = 0
+  -%}
+  <section class="acm-collezioni" style="padding-top:var(--space-5)">
+    <div class="acm-collezioni__testa">
+      {%- render 'titolo-sezione', testo: section.settings.titolo, size: 'l', heading: 'h1' -%}
+      <span class="acm-mono acm-mono--s">{{ 'acm.collezione.citta' | t: count: totale }}</span>
+    </div>
+    <div class="acm-collezioni__griglia">
+      {%- for c in collections -%}
+        {%- if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
+        {%- assign n = n | plus: 1 -%}
+        {%- render 'collezione-tile', collection: c, n: n -%}
+      {%- else -%}
+        <p class="acm-vuoto">{{ 'acm.collezione.nessuna' | t }}</p>
+      {%- endfor -%}
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Elenco collezioni",
+  "settings": [ { "type": "text", "id": "titolo", "label": "Titolo", "default": "Collezioni" } ]
+}
+{% endschema %}

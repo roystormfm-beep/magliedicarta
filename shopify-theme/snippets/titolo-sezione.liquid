@@ -1,0 +1,12 @@
+{%- comment -%}
+  Titolo di sezione editoriale: numero rosso in mono + titolo Archivo Black.
+  Parametri: numero (facoltativo), testo, size ('xl' | 'l' | 'm', default 'l'), heading ('h1' | 'h2', default 'h2').
+{%- endcomment -%}
+{%- liquid
+  assign sz = size | default: 'l'
+  assign h = heading | default: 'h2'
+-%}
+<div class="acm-titolo acm-titolo--{{ sz }}">
+  {%- if numero != blank -%}<span class="acm-titolo__num">{{ numero }}</span>{%- endif -%}
+  <{{ h }} class="acm-titolo__h">{{ testo }}</{{ h }}>
+</div>

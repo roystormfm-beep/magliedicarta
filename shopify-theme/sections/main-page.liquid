@@ -1,0 +1,8 @@
+<article class="acm-pagina">
+  {%- render 'titolo-sezione', testo: page.title, size: 'l', heading: 'h1' -%}
+  <div class="acm-pagina__corpo acm-rte">{{ page.content }}</div>
+</article>
+
+{% schema %}
+{ "name": "Pagina", "settings": [] }
+{% endschema %}

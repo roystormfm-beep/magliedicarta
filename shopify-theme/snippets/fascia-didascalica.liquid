@@ -1,0 +1,15 @@
+{%- comment -%}
+  Fascia didascalica delle tavole: dati a sinistra, simbolo + dicitura a destra.
+  Parametri: citta, dati, motto (facoltativo).
+{%- endcomment -%}
+<div class="acm-fascia">
+  <div class="acm-fascia__dati">
+    <span class="acm-fascia__citta">{{ citta }}</span>
+    <span class="acm-fascia__riga">{{ dati }}</span>
+    {%- if motto != blank -%}<span class="acm-fascia__motto">«{{ motto }}»</span>{%- endif -%}
+  </div>
+  <div class="acm-fascia__marchio">
+    {%- render 'timbro', decorative: true -%}
+    {%- render 'dicitura' -%}
+  </div>
+</div>
