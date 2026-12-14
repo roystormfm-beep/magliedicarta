@@ -9,7 +9,7 @@
             "citta": "Catania",
             "dati": "28.05.2006 · Serie A",
             "motto": "Di nuovo in A dopo ventidue anni",
-            "stampe": "Maglia, La Curva",
+            "stampe": "Tavola A · Maglia, Tavola B · La Curva",
             "colore": "#4A8FD0",
             "motivo": "righe",
             "immagine_tema": "mockup-catania.jpg"
@@ -21,7 +21,7 @@
             "citta": "Foggia",
             "dati": "Stagione 1991-92 · Serie A",
             "motto": "Il ritorno in A dopo tredici anni",
-            "stampe": "Maglia, Gradinata storica",
+            "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
             "colore": "#B5121B",
             "motivo": "righe",
             "immagine_tema": "mockup-foggia.jpg"
@@ -32,9 +32,9 @@
           "settings": {
             "citta": "Matera",
             "dati": "Stagione 1979-80 · Serie B",
-            "motto": "Una storia del Meridione",
-            "stampe": "Maglia, Gradinata storica",
-            "colore": "#1B2A5C",
+            "motto": "Biancoazzurri in Serie B",
+            "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
+            "colore": "#2F6DB5",
             "motivo": "righe",
             "immagine_tema": "mockup-matera.jpg"
           }
@@ -45,10 +45,31 @@
             "citta": "Taranto",
             "dati": "Stagione 1980-81 · Serie B",
             "motto": "Rossoblù, unico grande amore",
-            "stampe": "Maglia, La Curva",
+            "stampe": "Tavola A · Maglia, Tavola B · La Curva",
             "colore": "#1F3A93",
             "motivo": "righe",
             "immagine_tema": "mockup-taranto.jpg"
+          }
+        },
+        "dettaglio-motto": {
+          "type": "dettaglio",
+          "settings": {
+            "immagine_tema": "dettaglio-motto.jpg",
+            "didascalia": "Motto e marchio a torre faro"
+          }
+        },
+        "dettaglio-retino": {
+          "type": "dettaglio",
+          "settings": {
+            "immagine_tema": "dettaglio-retino.jpg",
+            "didascalia": "Retino e tinte piatte"
+          }
+        },
+        "dettaglio-trama": {
+          "type": "dettaglio",
+          "settings": {
+            "immagine_tema": "dettaglio-trama.jpg",
+            "didascalia": "La trama della maglia, Tavola A"
           }
         }
       },
@@ -56,11 +77,14 @@
         "catania",
         "foggia",
         "matera",
-        "taranto"
+        "taranto",
+        "dettaglio-motto",
+        "dettaglio-retino",
+        "dettaglio-trama"
       ],
       "settings": {
-        "immagine_tema": "mockup-apertura.jpg",
-        "didascalia": "Taranto · Stagione 1980-81 · Maglia"
+        "immagine_tema": "tavola-b-taranto.jpg",
+        "didascalia": "Taranto · Tavola B · La Curva"
       }
     },
     "apertura": {

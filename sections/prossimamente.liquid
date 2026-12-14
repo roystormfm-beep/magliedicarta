@@ -19,6 +19,11 @@
   assign formati = section.settings.formati | split: ','
   assign form_id = 'acm-newsletter-' | append: section.id
   assign motivi = 'righe,bande,gessato,quadri' | split: ','
+  assign num_newsletter = '02'
+  assign ci_sono_dettagli = section.blocks | where: 'type', 'dettaglio'
+  if ci_sono_dettagli.size > 0
+    assign num_newsletter = '03'
+  endif
 -%}
 <section class="acm-prox">
   <div class="acm-prox__apertura">
@@ -38,17 +43,20 @@
           {%- endfor -%}
         </ul>
       {%- endif -%}
+      {%- if section.settings.nota_spedizione != blank -%}
+        <p class="acm-prox__spedizione acm-mono acm-mono--s">{{ section.settings.nota_spedizione }}</p>
+      {%- endif -%}
       <div class="acm-hero__azioni">
         <a class="acm-btn acm-btn--primary" href="#{{ form_id }}">{{ section.settings.cta }}</a>
       </div>
     </div>
     <div class="acm-prox__visuale">
       {%- if section.settings.immagine != blank -%}
-        {%- render 'mockup', image: section.settings.immagine, scena: 'parete', ratio: '4/5', didascalia: section.settings.didascalia, class: 'acm-hero__mockup' -%}
+        {%- render 'mockup', image: section.settings.immagine, scena: 'parete', ratio: '3/4', didascalia: section.settings.didascalia, class: 'acm-hero__mockup' -%}
       {%- elsif section.settings.immagine_tema != blank -%}
         <figure class="acm-mockup acm-hero__mockup">
-          <div class="acm-mockup__frame" style="aspect-ratio:4/5">
-            <img src="{{ section.settings.immagine_tema | asset_url }}" alt="{{ section.settings.didascalia | default: prima_nome | escape }}" width="960" height="1200" fetchpriority="high">
+          <div class="acm-mockup__frame" style="aspect-ratio:3/4">
+            <img src="{{ section.settings.immagine_tema | asset_url }}" alt="{{ section.settings.didascalia | default: prima_nome | escape }}" width="960" height="1280" fetchpriority="high">
           </div>
           {%- if section.settings.didascalia != blank -%}<figcaption>{{ section.settings.didascalia }}</figcaption>{%- endif -%}
         </figure>
@@ -131,9 +139,33 @@
     </div>
   {%- endif -%}
 
+  {%- assign blocchi_dettaglio = section.blocks | where: 'type', 'dettaglio' -%}
+  {%- if blocchi_dettaglio.size > 0 -%}
+    <div class="acm-collezioni acm-prox__dettagli">
+      <div class="acm-collezioni__testa">
+        {%- render 'titolo-sezione', numero: '02', testo: section.settings.titolo_dettagli, size: 'm' -%}
+        {%- if section.settings.sottotitolo_dettagli != blank -%}<span class="acm-mono acm-mono--s">{{ section.settings.sottotitolo_dettagli }}</span>{%- endif -%}
+      </div>
+      <div class="acm-prox__dettagli-griglia">
+        {%- for block in blocchi_dettaglio -%}
+          <figure class="acm-mockup" {{ block.shopify_attributes }}>
+            <div class="acm-mockup__frame" style="aspect-ratio:1/1">
+              {%- if block.settings.immagine != blank -%}
+                {{ block.settings.immagine | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 360px, 92vw', alt: block.settings.didascalia }}
+              {%- elsif block.settings.immagine_tema != blank -%}
+                <img src="{{ block.settings.immagine_tema | asset_url }}" alt="{{ block.settings.didascalia | escape }}" width="900" height="900" loading="lazy">
+              {%- endif -%}
+            </div>
+            {%- if block.settings.didascalia != blank -%}<figcaption>{{ block.settings.didascalia }}</figcaption>{%- endif -%}
+          </figure>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
   <div class="acm-prox__newsletter" id="{{ form_id }}">
     <div class="acm-prox__newsletter-testo">
-      {%- render 'titolo-sezione', numero: '02', testo: section.settings.titolo_newsletter, size: 'm' -%}
+      {%- render 'titolo-sezione', numero: num_newsletter, testo: section.settings.titolo_newsletter, size: 'm' -%}
       {%- if section.settings.testo_newsletter != blank -%}<p>{{ section.settings.testo_newsletter }}</p>{%- endif -%}
     </div>
     {%- form 'customer', id: form_id, class: 'acm-prox__form' -%}
@@ -171,15 +203,19 @@
     { "type": "header", "content": "Manifesto" },
     { "type": "text", "id": "occhiello", "label": "Occhiello", "default": "Prossimamente" },
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Il calcio di provincia, in archivio" },
-    { "type": "richtext", "id": "manifesto", "label": "Manifesto", "default": "<p>Archivio Calcio Minore raccoglie le maglie, i colori e le gradinate delle squadre di provincia: quelle che non finiscono negli album, ma restano nella memoria di una città.</p><p>Ogni città diventa una tavola illustrata, stampata su carta avorio. Le prime sono in preparazione.</p>" },
+    { "type": "richtext", "id": "manifesto", "label": "Manifesto", "default": "<p>La passione cittadina in tavole illustrate di design.</p><p>Per ogni città due tavole: la Tavola A con la maglia di una stagione da ricordare, la Tavola B con lo stadio dove è stata vissuta. Stampate su carta avorio.</p>" },
     { "type": "text", "id": "formati", "label": "Formati", "default": "Cartolina, Stampa A4, Stampa A3", "info": "Separati da virgola. Compaiono come etichette sotto il manifesto." },
+    { "type": "text", "id": "nota_spedizione", "label": "Nota di spedizione", "default": "Preordini con spedizione entro fine dicembre" },
     { "type": "text", "id": "cta", "label": "Pulsante", "default": "Avvisami all'apertura" },
-    { "type": "image_picker", "id": "immagine", "label": "Foto (4:5)", "info": "Ha la precedenza sul file del tema qui sotto." },
-    { "type": "text", "id": "immagine_tema", "label": "Oppure: file negli asset del tema", "default": "mockup-apertura.jpg", "info": "Vuoto e senza foto: compare la cartolina della prima città." },
+    { "type": "image_picker", "id": "immagine", "label": "Foto (3:4)", "info": "Ha la precedenza sul file del tema qui sotto." },
+    { "type": "text", "id": "immagine_tema", "label": "Oppure: file negli asset del tema", "default": "tavola-b-taranto.jpg", "info": "Vuoto e senza foto: compare la cartolina della prima città." },
     { "type": "text", "id": "didascalia", "label": "Didascalia della foto" },
     { "type": "header", "content": "Prime città" },
     { "type": "text", "id": "titolo_citta", "label": "Titolo", "default": "Le prime città" },
     { "type": "text", "id": "cta_preordine", "label": "Pulsante quando la collezione ha prodotti", "default": "Preordina" },
+    { "type": "header", "content": "Carta e stampa" },
+    { "type": "text", "id": "titolo_dettagli", "label": "Titolo", "default": "Carta e stampa" },
+    { "type": "text", "id": "sottotitolo_dettagli", "label": "Nota", "default": "Dettagli delle tavole" },
     { "type": "header", "content": "Newsletter" },
     { "type": "text", "id": "titolo_newsletter", "label": "Titolo", "default": "Avvisami all'apertura" },
     { "type": "textarea", "id": "testo_newsletter", "label": "Testo", "default": "Lascia la tua email: il giorno dell'apertura ti mandiamo un codice sconto riservato agli iscritti." },
@@ -195,7 +231,7 @@
         { "type": "text", "id": "citta", "label": "Città", "default": "Taranto" },
         { "type": "text", "id": "dati", "label": "Dati", "info": "Per esempio «Stagione 1980-81 · Serie B»." },
         { "type": "text", "id": "motto", "label": "Motto", "info": "Senza caporali: li aggiunge il tema." },
-        { "type": "text", "id": "stampe", "label": "Stampe", "default": "Maglia, Stadio", "info": "Separate da virgola." },
+        { "type": "text", "id": "stampe", "label": "Stampe", "default": "Tavola A · Maglia, Tavola B · Stadio", "info": "Separate da virgola." },
         { "type": "color", "id": "colore", "label": "Colore di piazza" },
         { "type": "select", "id": "motivo", "label": "Motivo della trama", "options": [
           { "value": "auto", "label": "Automatico" },
@@ -207,6 +243,16 @@
         { "type": "image_picker", "id": "immagine", "label": "Mockup (16:9)", "info": "Ha la precedenza sul file del tema qui sotto." },
         { "type": "text", "id": "immagine_tema", "label": "Oppure: file negli asset del tema", "info": "Per esempio mockup-taranto.jpg." },
         { "type": "collection", "id": "collection", "label": "Collezione (facoltativa)", "info": "Quando ha prodotti, il riquadro porta alla collezione e ne usa titolo, annata e colore." }
+      ]
+    },
+    {
+      "type": "dettaglio",
+      "name": "Dettaglio",
+      "limit": 6,
+      "settings": [
+        { "type": "image_picker", "id": "immagine", "label": "Foto (1:1)" },
+        { "type": "text", "id": "immagine_tema", "label": "Oppure: file negli asset del tema", "info": "Per esempio dettaglio-retino.jpg." },
+        { "type": "text", "id": "didascalia", "label": "Didascalia" }
       ]
     }
   ],

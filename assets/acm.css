@@ -392,6 +392,8 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-scheda__motto{margin:0;font-style:italic;font-size:var(--fs-text-l)}
 .acm-scheda__piede{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);flex-wrap:wrap}
 .acm-scheda__piede .acm-tags{list-style:none;margin:0;padding:0}
+.acm-prox__spedizione{margin:0;color:var(--acm-rosso);border-left:2px solid var(--acm-rosso);padding-left:var(--space-3)}
+.acm-prox__dettagli-griglia{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--space-5)}
 .acm-preordine{display:flex;flex-direction:column;gap:var(--space-1);border-left:2px solid var(--acm-rosso);padding-left:var(--space-3);margin-top:var(--space-4)}
 
 /* Nota visibile solo nell'editor del tema quando una sezione è nascosta */
