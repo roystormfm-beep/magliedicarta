@@ -56,7 +56,11 @@
       "categoria": "Categoria",
       "formato": "Formato",
       "carta": "Carta",
-      "stampa": "Stampa"
+      "stampa": "Stampa",
+      "preordina": "Preordina",
+      "preordine": "Preordine",
+      "spedizione": "Spedizione prevista: {{ data }}",
+      "preordine_nota": "Articolo in preordine: lo stampiamo e lo spediamo dopo la chiusura dei preordini."
     },
     "carrello": {
       "vuoto": "Il carrello è vuoto.",
@@ -94,7 +98,10 @@
       "placeholder": "nome@esempio.it",
       "iscriviti": "Iscrivimi",
       "nota_spenta": "Sezione «Prossimamente» spenta: si attiva da Impostazioni tema → Prossimamente.",
-      "nota_nascosta": "Apertura nascosta mentre è attiva la modalità «Prossimamente» (Impostazioni tema)."
+      "nota_nascosta": "Apertura nascosta mentre è attiva la modalità «Prossimamente» (Impostazioni tema).",
+      "stampe": "Stampe",
+      "avvisami": "Avvisami",
+      "alt_mockup": "Stampe di {{ citta }}, maglia e stadio, incorniciate su parete"
     }
   }
 }

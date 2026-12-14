@@ -60,6 +60,11 @@
           <div class="acm-riga__testo">
             <a class="acm-riga__citta" href="{{ item.url }}">{{ citta }}</a>
             {%- if dati != blank -%}<span class="acm-mono acm-mono--s">{{ dati }}</span>{%- endif -%}
+            {%- for prop in item.properties -%}
+              {%- assign primo = prop.first | slice: 0 -%}
+              {%- if prop.last == blank or primo == '_' -%}{%- continue -%}{%- endif -%}
+              <span class="acm-mono acm-mono--xs acm-rosso">{{ prop.first }} · {{ prop.last }}</span>
+            {%- endfor -%}
             {%- for d in item.line_level_discount_allocations -%}
               <span class="acm-mono acm-mono--xs acm-rosso">{{ d.discount_application.title }} (−{{ d.amount | money }})</span>
             {%- endfor -%}

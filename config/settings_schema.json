@@ -8,7 +8,7 @@
     "theme_support_url": "https://help.shopify.com"
   },
   {
-    "name": "Prossimamente",
+    "name": "Prossimamente e preordini",
     "settings": [
       {
         "type": "checkbox",
@@ -16,6 +16,26 @@
         "label": "Negozio in arrivo",
         "default": true,
         "info": "Attivo: la home mostra la sezione «Prossimamente» (manifesto, prime città, newsletter) al posto dell'apertura. Toglilo al lancio."
+      },
+      {
+        "type": "header",
+        "content": "Preordini"
+      },
+      {
+        "type": "paragraph",
+        "content": "Un prodotto è in preordine se ha il tag «preordine» (o il metafield custom.preordine). Il pulsante diventa «Preordina» e l'ordine riporta la data di spedizione. In Shopify attiva «Continua a vendere quando esaurito» sulle varianti."
+      },
+      {
+        "type": "text",
+        "id": "preordine_spedizione",
+        "label": "Spedizione prevista",
+        "info": "Per esempio «entro il 15 febbraio». Il metafield prodotto custom.spedizione_prevista ha la precedenza."
+      },
+      {
+        "type": "textarea",
+        "id": "preordine_nota",
+        "label": "Nota sotto il pulsante",
+        "default": "Articolo in preordine: lo stampiamo e lo spediamo dopo la chiusura dei preordini."
       }
     ]
   },

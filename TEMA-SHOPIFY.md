@@ -32,9 +32,19 @@ shopify theme push --unpublished                     # carica come tema non pubb
 Finché il negozio non ha prodotti, la home mostra la sezione **Prossimamente**: manifesto, anteprima delle prime città, iscrizione alla newsletter.
 
 - **Accendere / spegnere:** *Personalizza → Impostazioni tema → Prossimamente → Negozio in arrivo*. Con la spunta la sezione compare e l'apertura «dittico» si nasconde; togliendola torna la home normale, senza toccare codice.
-- **Città:** blocchi «Città» della sezione (nome, dati, colore di piazza, motivo, immagine facoltativa). Se scegli una collezione che ha prodotti, il riquadro diventa un link e ne usa titolo, annata e colore.
+- **Città:** blocchi «Città» della sezione (nome, dati, motto, stampe, mockup). I mockup di Catania, Foggia, Matera e Taranto sono già negli asset del tema (`mockup-<città>.jpg`, `mockup-apertura.jpg`); una foto caricata dall'editor ha la precedenza. Se scegli una collezione che ha prodotti, la scheda mostra il pulsante «Preordina» verso la collezione.
 - **Newsletter:** modulo cliente nativo di Shopify. Gli iscritti finiscono in *Clienti* con i tag `newsletter` e `prossimamente` e il consenso al marketing via email; al lancio crea un codice sconto e mandalo da Shopify Email a quel segmento. La promessa di sconto si modifica nei testi della sezione.
 - **Sezioni vuote:** «Collezioni» e «Maglie di Carta» si nascondono da sole finché nessuna collezione ha prodotti (nell'editor resta una nota).
+
+## Preordini
+
+Shopify non ha un preordine nativo: il tema lo gestisce così.
+
+1. Sul prodotto aggiungi il tag `preordine` (oppure il metafield booleano `custom.preordine`).
+2. Sulle varianti attiva **Continua a vendere quando esaurito** (con quantità 0), altrimenti il pulsante resta «Esaurito».
+3. In *Impostazioni tema → Prossimamente e preordini* scrivi la **spedizione prevista** (per prodotto: metafield `custom.spedizione_prevista`, testo).
+
+Il pulsante diventa «Preordina», sotto compare la nota con la data, e la riga d'ordine porta la proprietà «Preordine: Spedizione prevista …», visibile nel carrello e nell'ordine in admin. Il pagamento è incassato subito, come un ordine normale.
 
 ## Metafield (Impostazioni → Dati personalizzati)
 

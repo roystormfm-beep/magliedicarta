@@ -3,15 +3,83 @@
     "prossimamente": {
       "type": "prossimamente",
       "blocks": {
-        "citta-1": { "type": "citta", "settings": { "citta": "Taranto", "colore": "#1F3A93", "motivo": "auto" } },
-        "citta-2": { "type": "citta", "settings": { "citta": "Avellino", "colore": "#1E6B3A", "motivo": "bande" } }
+        "catania": {
+          "type": "citta",
+          "settings": {
+            "citta": "Catania",
+            "dati": "28.05.2006 · Serie A",
+            "motto": "Di nuovo in A dopo ventidue anni",
+            "stampe": "Maglia, La Curva",
+            "colore": "#4A8FD0",
+            "motivo": "righe",
+            "immagine_tema": "mockup-catania.jpg"
+          }
+        },
+        "foggia": {
+          "type": "citta",
+          "settings": {
+            "citta": "Foggia",
+            "dati": "Stagione 1991-92 · Serie A",
+            "motto": "Il ritorno in A dopo tredici anni",
+            "stampe": "Maglia, Gradinata storica",
+            "colore": "#B5121B",
+            "motivo": "righe",
+            "immagine_tema": "mockup-foggia.jpg"
+          }
+        },
+        "matera": {
+          "type": "citta",
+          "settings": {
+            "citta": "Matera",
+            "dati": "Stagione 1979-80 · Serie B",
+            "motto": "Una storia del Meridione",
+            "stampe": "Maglia, Gradinata storica",
+            "colore": "#1B2A5C",
+            "motivo": "righe",
+            "immagine_tema": "mockup-matera.jpg"
+          }
+        },
+        "taranto": {
+          "type": "citta",
+          "settings": {
+            "citta": "Taranto",
+            "dati": "Stagione 1980-81 · Serie B",
+            "motto": "Rossoblù, unico grande amore",
+            "stampe": "Maglia, La Curva",
+            "colore": "#1F3A93",
+            "motivo": "righe",
+            "immagine_tema": "mockup-taranto.jpg"
+          }
+        }
       },
-      "block_order": ["citta-1", "citta-2"],
+      "block_order": [
+        "catania",
+        "foggia",
+        "matera",
+        "taranto"
+      ],
+      "settings": {
+        "immagine_tema": "mockup-apertura.jpg",
+        "didascalia": "Taranto · Stagione 1980-81 · Maglia"
+      }
+    },
+    "apertura": {
+      "type": "hero-dittico",
       "settings": {}
     },
-    "apertura": { "type": "hero-dittico", "settings": {} },
-    "collezioni": { "type": "collezioni-griglia", "settings": {} },
-    "maglie": { "type": "maglie-di-carta", "settings": {} }
+    "collezioni": {
+      "type": "collezioni-griglia",
+      "settings": {}
+    },
+    "maglie": {
+      "type": "maglie-di-carta",
+      "settings": {}
+    }
   },
-  "order": ["prossimamente", "apertura", "collezioni", "maglie"]
+  "order": [
+    "prossimamente",
+    "apertura",
+    "collezioni",
+    "maglie"
+  ]
 }

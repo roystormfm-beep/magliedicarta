@@ -2,6 +2,13 @@
   assign variant = product.selected_or_first_available_variant
   assign tipo_prodotto = product.type | downcase
 
+  # Preordine: tag «preordine» o metafield custom.preordine (vero/falso).
+  assign preordine = false
+  if product.tags contains 'preordine' or product.metafields.custom.preordine.value == true
+    assign preordine = true
+  endif
+  assign spedizione = product.metafields.custom.spedizione_prevista.value | default: settings.preordine_spedizione
+
   assign col = blank
   for c in product.collections
     if c.handle != 'frontpage' and c.handle != 'all'
@@ -93,6 +100,9 @@
       {%- if motto != blank -%}<p class="acm-motto">«{{ motto }}»</p>{%- endif -%}
 
       {%- form 'product', product, id: form_id, class: 'acm-prodotto__form' -%}
+        {%- if preordine -%}
+          <input type="hidden" name="properties[{{ 'acm.prodotto.preordine' | t }}]" value="{% if spedizione != blank %}{{ 'acm.prodotto.spedizione' | t: data: spedizione | escape }}{% else %}{{ 'acm.prodotto.preordine' | t }}{% endif %}">
+        {%- endif -%}
         {%- if product.has_only_default_variant -%}
           <input type="hidden" name="id" value="{{ variant.id }}">
         {%- else -%}
@@ -137,13 +147,20 @@
 
         <div class="acm-acquisto" style="margin-top:var(--space-5)">
           <button type="submit" class="acm-btn acm-btn--primary" {% unless variant.available %}disabled{% endunless %} data-acm-add>
-            <span data-acm-add-label>{% if variant.available %}{{ 'acm.prodotto.aggiungi' | t }}{% else %}{{ 'acm.prodotto.esaurito' | t }}{% endif %}</span> · <span data-acm-prezzo>{{ variant.price | money }}</span>
+            <span data-acm-add-label>{% if variant.available %}{% if preordine %}{{ 'acm.prodotto.preordina' | t }}{% else %}{{ 'acm.prodotto.aggiungi' | t }}{% endif %}{% else %}{{ 'acm.prodotto.esaurito' | t }}{% endif %}</span> · <span data-acm-prezzo>{{ variant.price | money }}</span>
           </button>
           <button type="button" class="acm-icon-btn acm-icon-btn--box" aria-pressed="false" data-acm-preferito="{{ product.handle }}">
             <span class="visually-hidden">{{ 'acm.prodotto.preferiti' | t }}</span>
             {%- render 'icon', name: 'heart', size: 20 -%}
           </button>
         </div>
+        {%- if preordine -%}
+          <div class="acm-preordine">
+            <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.prodotto.preordine' | t }}{% if spedizione != blank %} · {{ 'acm.prodotto.spedizione' | t: data: spedizione }}{% endif %}</span>
+            {%- assign nota_pre = 'acm.prodotto.preordine_nota' | t -%}
+            <span class="acm-card__body">{{ settings.preordine_nota | default: nota_pre }}</span>
+          </div>
+        {%- endif -%}
       {%- endform -%}
 
       {%- liquid
