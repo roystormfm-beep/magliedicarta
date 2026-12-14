@@ -6,6 +6,8 @@ Tema Online Store 2.0 nella radice di questo repository (cartelle `assets`, `con
 
 **Collegamento GitHub** (consigliato): *Negozio online → Temi → Aggiungi tema → Collega da GitHub*, repository `magliedicarta`, branch `main`. Le modifiche fatte dall'editor del tema tornano su GitHub come commit. Le cartelle `project/` e `chats/` e i file `.md` non fanno parte del tema.
 
+**Invio automatico (GitHub Actions + Theme Access)**, senza collegare account GitHub a Shopify: a ogni modifica nel repository `.github/workflows/shopify-anteprima.yml` aggiorna il tema non pubblicato «Anteprima Claude». Serve una volta sola: password dell'app Shopify *Theme Access* come secret `SHOPIFY_CLI_THEME_TOKEN` e dominio `xxx.myshopify.com` come variabile `SHOPIFY_FLAG_STORE` (GitHub → Settings → Secrets and variables → Actions). La pubblicazione resta manuale.
+
 **Shopify CLI**, per l'anteprima in locale:
 
 ```bash

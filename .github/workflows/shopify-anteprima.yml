@@ -1,0 +1,51 @@
+# Invia il tema a Shopify come tema NON pubblicato «Anteprima Claude».
+# Non pubblica nulla: la pubblicazione resta un clic in Shopify.
+#
+# Configurazione (una volta sola), in GitHub → Settings → Secrets and variables → Actions:
+#   - Secret   SHOPIFY_CLI_THEME_TOKEN : password generata dall'app Shopify «Theme Access»
+#   - Variable SHOPIFY_FLAG_STORE      : dominio del negozio, per esempio nome-negozio.myshopify.com
+name: Anteprima su Shopify
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: [assets/**, config/**, layout/**, locales/**, sections/**, snippets/**, templates/**]
+  workflow_dispatch:
+
+concurrency:
+  group: shopify-anteprima
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    env:
+      SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+      SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_FLAG_STORE }}
+      NOME_TEMA: Anteprima Claude
+    steps:
+      - name: Controlla la configurazione
+        run: |
+          if [ -z "$SHOPIFY_CLI_THEME_TOKEN" ] || [ -z "$SHOPIFY_FLAG_STORE" ]; then
+            echo "::notice::Manca SHOPIFY_CLI_THEME_TOKEN o SHOPIFY_FLAG_STORE: invio a Shopify saltato."
+            echo "SALTA=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v4
+        if: env.SALTA != '1'
+      - uses: actions/setup-node@v4
+        if: env.SALTA != '1'
+        with:
+          node-version: 20
+      - name: Installa Shopify CLI
+        if: env.SALTA != '1'
+        run: npm install -g @shopify/cli@3
+      - name: Invia il tema
+        if: env.SALTA != '1'
+        run: |
+          ID=$(shopify theme list --name "$NOME_TEMA" --role unpublished --json | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const t=JSON.parse(d||"[]");process.stdout.write(t.length?String(t[0].id):"")})')
+          if [ -n "$ID" ]; then
+            shopify theme push --theme "$ID" --nodelete
+          else
+            shopify theme push --unpublished --theme "$NOME_TEMA"
+          fi
+          shopify theme list --name "$NOME_TEMA" --json
