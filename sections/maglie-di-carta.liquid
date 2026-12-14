@@ -1,3 +1,16 @@
+{%- liquid
+  assign da_mostrare = section.settings.products.size | default: 0
+  if da_mostrare == 0
+    for c in collections
+      if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0
+        continue
+      endif
+      assign da_mostrare = 1
+      break
+    endfor
+  endif
+-%}
+{%- if da_mostrare > 0 -%}
 <section class="acm-maglie">
   <div class="acm-maglie__testo">
     {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: 'm' -%}
@@ -40,6 +53,9 @@
     {%- endif -%}
   </div>
 </section>
+{%- elsif request.design_mode -%}
+  <p class="acm-nota-editor acm-mono acm-mono--s">{{ 'acm.maglie.nascosta' | t }}</p>
+{%- endif -%}
 
 {% schema %}
 {

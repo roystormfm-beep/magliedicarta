@@ -1,8 +1,17 @@
 {
   "sections": {
+    "prossimamente": {
+      "type": "prossimamente",
+      "blocks": {
+        "citta-1": { "type": "citta", "settings": { "citta": "Taranto", "colore": "#1F3A93", "motivo": "auto" } },
+        "citta-2": { "type": "citta", "settings": { "citta": "Avellino", "colore": "#1E6B3A", "motivo": "bande" } }
+      },
+      "block_order": ["citta-1", "citta-2"],
+      "settings": {}
+    },
     "apertura": { "type": "hero-dittico", "settings": {} },
     "collezioni": { "type": "collezioni-griglia", "settings": {} },
     "maglie": { "type": "maglie-di-carta", "settings": {} }
   },
-  "order": ["apertura", "collezioni", "maglie"]
+  "order": ["prossimamente", "apertura", "collezioni", "maglie"]
 }

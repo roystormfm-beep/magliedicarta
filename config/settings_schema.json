@@ -8,6 +8,18 @@
     "theme_support_url": "https://help.shopify.com"
   },
   {
+    "name": "Prossimamente",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "prossimamente",
+        "label": "Negozio in arrivo",
+        "default": true,
+        "info": "Attivo: la home mostra la sezione «Prossimamente» (manifesto, prime città, newsletter) al posto dell'apertura. Toglilo al lancio."
+      }
+    ]
+  },
+  {
     "name": "Colori",
     "settings": [
       {

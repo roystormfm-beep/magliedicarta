@@ -1,0 +1,194 @@
+{%- comment -%}
+  Home «Prossimamente»: manifesto, anteprima delle prime città, iscrizione alla newsletter.
+  Si vede solo con «Impostazioni tema → Prossimamente → Negozio in arrivo» attivo;
+  con la stessa spunta l'apertura «dittico» si nasconde. Togliendo la spunta torna la home normale.
+  Blocchi «Città»: nome, dati, colore di piazza e motivo; se si sceglie una collezione con prodotti,
+  il riquadro diventa un link e prende titolo, annata e colore dalla collezione.
+{%- endcomment -%}
+{%- if settings.prossimamente -%}
+{%- liquid
+  assign blocchi_citta = section.blocks | where: 'type', 'citta'
+  assign prima = blocchi_citta.first
+  assign prima_col = prima.settings.collection
+  assign prima_nome = prima_col.title | default: prima.settings.citta | default: 'Taranto'
+  assign prima_colore = prima_col.metafields.custom.piazza.value | default: prima.settings.colore
+  assign prima_motivo = prima_col.metafields.custom.motivo.value | default: prima.settings.motivo
+  if prima_motivo == 'auto'
+    assign prima_motivo = 'righe'
+  endif
+  assign formati = section.settings.formati | split: ','
+  assign form_id = 'acm-newsletter-' | append: section.id
+  assign motivi = 'righe,bande,gessato,quadri' | split: ','
+-%}
+<section class="acm-prox">
+  <div class="acm-prox__apertura">
+    <div class="acm-prox__testo">
+      {%- if section.settings.occhiello != blank -%}
+        <span class="acm-mono acm-mono--s acm-rosso">{{ section.settings.occhiello }}</span>
+      {%- endif -%}
+      {%- render 'titolo-sezione', testo: section.settings.titolo, size: 'l', heading: 'h1' -%}
+      {%- if section.settings.manifesto != blank -%}
+        <div class="acm-prox__manifesto acm-rte">{{ section.settings.manifesto }}</div>
+      {%- endif -%}
+      {%- if formati.size > 0 -%}
+        <ul class="acm-tags acm-prox__formati" aria-label="{{ 'acm.prossimamente.formati' | t }}">
+          {%- for f in formati -%}
+            {%- assign f = f | strip -%}
+            {%- if f != blank -%}<li class="acm-tag">{{ f }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      <div class="acm-hero__azioni">
+        <a class="acm-btn acm-btn--primary" href="#{{ form_id }}">{{ section.settings.cta }}</a>
+      </div>
+    </div>
+    <div class="acm-prox__visuale">
+      {%- if section.settings.immagine != blank -%}
+        {%- render 'mockup', image: section.settings.immagine, scena: 'tavolo', ratio: '4/5', didascalia: section.settings.didascalia, class: 'acm-hero__mockup' -%}
+      {%- else -%}
+        <div class="acm-prox__cartolina" style="{% if prima_colore != blank %}--acm-piazza:{{ prima_colore }};{% endif %}">
+          {%- render 'cartolina', width: 340, numero: '00', citta: prima_nome, dati: section.settings.occhiello, motivo: prima_motivo -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if blocchi_citta.size > 0 -%}
+    <div class="acm-collezioni acm-prox__citta">
+      <div class="acm-collezioni__testa">
+        {%- render 'titolo-sezione', numero: '01', testo: section.settings.titolo_citta, size: 'm' -%}
+        <span class="acm-mono acm-mono--s">{{ 'acm.prossimamente.in_preparazione' | t: count: blocchi_citta.size }}</span>
+      </div>
+      <div class="acm-collezioni__griglia">
+        {%- for block in blocchi_citta -%}
+          {%- liquid
+            assign col = block.settings.collection
+            assign nome = col.title | default: block.settings.citta
+            assign colore = col.metafields.custom.piazza.value | default: block.settings.colore
+            assign idx = forloop.index0 | modulo: 4
+            assign motivo = col.metafields.custom.motivo.value
+            if motivo == blank
+              assign motivo = block.settings.motivo
+            endif
+            if motivo == blank or motivo == 'auto'
+              assign motivo = motivi[idx]
+            endif
+            assign meta = col.metafields.custom.annata.value | default: block.settings.dati
+            assign aperta = false
+            if col != blank and col.products_count > 0
+              assign aperta = true
+            endif
+          -%}
+          {%- liquid
+            assign tag = 'div'
+            if aperta
+              assign tag = 'a'
+            endif
+          -%}
+          <{{ tag }} class="acm-tile{% unless aperta %} acm-tile--attesa{% endunless %}"{% if aperta %} href="{{ col.url }}"{% endif %} style="{% if colore != blank %}--acm-piazza:{{ colore }};{% endif %}" {{ block.shopify_attributes }}>
+            <span class="acm-tile__frame">
+              {%- if block.settings.immagine != blank -%}
+                {{ block.settings.immagine | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 260px, 45vw', alt: '' }}
+              {%- elsif col.image -%}
+                {{ col.image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 260px, 45vw', alt: '' }}
+              {%- else -%}
+                {%- render 'trama', motivo: motivo -%}
+              {%- endif -%}
+              {%- unless aperta -%}<span class="acm-tile__bollo acm-mono acm-mono--xs">{{ 'acm.prossimamente.bollo' | t }}</span>{%- endunless -%}
+            </span>
+            <span class="acm-mono acm-mono--s acm-rosso">N. {% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+            <span class="acm-tile__citta">{{ nome }}</span>
+            <span class="acm-mono acm-mono--s acm-tile__meta">
+              {%- if meta != blank -%}{{ meta }}{%- else -%}{{ 'acm.prossimamente.bollo' | t }}{%- endif -%}
+            </span>
+          </{{ tag }}>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="acm-prox__newsletter" id="{{ form_id }}">
+    <div class="acm-prox__newsletter-testo">
+      {%- render 'titolo-sezione', numero: '02', testo: section.settings.titolo_newsletter, size: 'm' -%}
+      {%- if section.settings.testo_newsletter != blank -%}<p>{{ section.settings.testo_newsletter }}</p>{%- endif -%}
+    </div>
+    {%- form 'customer', id: form_id, class: 'acm-prox__form' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter,prossimamente">
+      {%- if form.posted_successfully? -%}
+        <p class="acm-prox__esito" role="status">{{ section.settings.grazie }}</p>
+      {%- else -%}
+        <div class="acm-prox__campo">
+          <label class="acm-input">
+            <span class="acm-input__label">{{ 'acm.prossimamente.email' | t }}</span>
+            <input class="acm-input__field" type="email" name="contact[email]" required autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="{{ 'acm.prossimamente.placeholder' | t }}"{% if form.errors %} aria-invalid="true" aria-describedby="{{ form_id }}-errore"{% endif %}>
+          </label>
+          <button type="submit" class="acm-btn acm-prox__invia">{{ 'acm.prossimamente.iscriviti' | t }}</button>
+        </div>
+        {%- if form.errors -%}
+          <div class="acm-prox__errore acm-mono acm-mono--s" id="{{ form_id }}-errore" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        {%- if section.settings.nota_privacy != blank -%}
+          <div class="acm-prox__privacy">{{ section.settings.nota_privacy }}</div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+{%- elsif request.design_mode -%}
+  <p class="acm-nota-editor acm-mono acm-mono--s">{{ 'acm.prossimamente.nota_spenta' | t }}</p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Prossimamente",
+  "class": "acm-sezione-prossimamente",
+  "settings": [
+    { "type": "paragraph", "content": "Visibile solo con Impostazioni tema → Prossimamente → «Negozio in arrivo» attivo. Togli la spunta per tornare alla home normale." },
+    { "type": "header", "content": "Manifesto" },
+    { "type": "text", "id": "occhiello", "label": "Occhiello", "default": "Prossimamente" },
+    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Il calcio di provincia, in archivio" },
+    { "type": "richtext", "id": "manifesto", "label": "Manifesto", "default": "<p>Archivio Calcio Minore raccoglie le maglie, i colori e le gradinate delle squadre di provincia: quelle che non finiscono negli album, ma restano nella memoria di una città.</p><p>Ogni città diventa una tavola illustrata, stampata su carta avorio. Le prime sono in preparazione.</p>" },
+    { "type": "text", "id": "formati", "label": "Formati", "default": "Cartolina, Stampa A4, Stampa A3", "info": "Separati da virgola. Compaiono come etichette sotto il manifesto." },
+    { "type": "text", "id": "cta", "label": "Pulsante", "default": "Avvisami all'apertura" },
+    { "type": "image_picker", "id": "immagine", "label": "Foto (4:5, facoltativa)", "info": "Senza foto compare la cartolina della prima città." },
+    { "type": "text", "id": "didascalia", "label": "Didascalia della foto" },
+    { "type": "header", "content": "Prime città" },
+    { "type": "text", "id": "titolo_citta", "label": "Titolo", "default": "Le prime città" },
+    { "type": "header", "content": "Newsletter" },
+    { "type": "text", "id": "titolo_newsletter", "label": "Titolo", "default": "Avvisami all'apertura" },
+    { "type": "textarea", "id": "testo_newsletter", "label": "Testo", "default": "Lascia la tua email: il giorno dell'apertura ti mandiamo un codice sconto riservato agli iscritti." },
+    { "type": "text", "id": "grazie", "label": "Messaggio dopo l'iscrizione", "default": "Iscrizione registrata. Ti scriviamo all'apertura, con il tuo codice sconto." },
+    { "type": "richtext", "id": "nota_privacy", "label": "Nota sotto il modulo", "default": "<p>Solo email sull'archivio, niente altro. Puoi cancellarti quando vuoi.</p>" }
+  ],
+  "blocks": [
+    {
+      "type": "citta",
+      "name": "Città",
+      "limit": 8,
+      "settings": [
+        { "type": "text", "id": "citta", "label": "Città", "default": "Taranto" },
+        { "type": "text", "id": "dati", "label": "Dati", "info": "Per esempio annata o serie. Vuoto: «In arrivo»." },
+        { "type": "color", "id": "colore", "label": "Colore di piazza" },
+        { "type": "select", "id": "motivo", "label": "Motivo della trama", "options": [
+          { "value": "auto", "label": "Automatico" },
+          { "value": "righe", "label": "Righe" },
+          { "value": "bande", "label": "Bande" },
+          { "value": "gessato", "label": "Gessato" },
+          { "value": "quadri", "label": "Quadri" }
+        ], "default": "auto" },
+        { "type": "image_picker", "id": "immagine", "label": "Immagine (3:4, facoltativa)" },
+        { "type": "collection", "id": "collection", "label": "Collezione (facoltativa)", "info": "Quando ha prodotti, il riquadro porta alla collezione e ne usa titolo, annata e colore." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Prossimamente",
+      "blocks": [
+        { "type": "citta", "settings": { "citta": "Taranto", "colore": "#1F3A93" } },
+        { "type": "citta", "settings": { "citta": "Avellino", "colore": "#1E6B3A", "motivo": "bande" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

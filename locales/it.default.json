@@ -26,17 +26,24 @@
         "dettaglio": "Dettaglio carta e stampa"
       }
     },
-    "maglie": { "nome": "Maglie di Carta" },
+    "maglie": {
+      "nome": "Maglie di Carta",
+      "nascosta": "Maglie di Carta è nascosta: compare quando c'è almeno una collezione con prodotti o scegli le cartoline in vetrina."
+    },
     "collezione": {
       "collezioni": "Collezioni",
       "collezione": "Collezione",
       "colore_piazza": "Colore di piazza",
       "conteggio": "{{ dittici }} dittici · {{ cartoline }} cartoline",
-      "citta": { "one": "{{ count }} città", "other": "{{ count }} città" },
+      "citta": {
+        "one": "{{ count }} città",
+        "other": "{{ count }} città"
+      },
       "nessuna": "Nessuna collezione pubblicata.",
       "vuota": "Questa collezione non ha ancora tavole.",
       "dittico_n": "Dittico N.",
-      "scheda": "Scheda"
+      "scheda": "Scheda",
+      "nascosta": "Collezioni è nascosta finché nessuna collezione ha prodotti."
     },
     "prodotto": {
       "da": "Da",
@@ -67,11 +74,27 @@
       "campo": "Città, annata, tavola",
       "placeholder": "Taranto",
       "cerca": "Cerca",
-      "risultati": { "one": "{{ count }} risultato", "other": "{{ count }} risultati" }
+      "risultati": {
+        "one": "{{ count }} risultato",
+        "other": "{{ count }} risultati"
+      }
     },
     "password": {
       "campo": "Password",
       "entra": "Entra"
+    },
+    "prossimamente": {
+      "formati": "Formati",
+      "in_preparazione": {
+        "one": "{{ count }} città in preparazione",
+        "other": "{{ count }} città in preparazione"
+      },
+      "bollo": "In arrivo",
+      "email": "Email",
+      "placeholder": "nome@esempio.it",
+      "iscriviti": "Iscrivimi",
+      "nota_spenta": "Sezione «Prossimamente» spenta: si attiva da Impostazioni tema → Prossimamente.",
+      "nota_nascosta": "Apertura nascosta mentre è attiva la modalità «Prossimamente» (Impostazioni tema)."
     }
   }
 }

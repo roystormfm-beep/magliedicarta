@@ -27,6 +27,15 @@ shopify theme push --unpublished                     # carica come tema non pubb
    - le cartoline della serie Maglie di Carta come prodotti a sé, **tipo prodotto `Cartolina`**.
    Nella pagina collezione i prodotti `Cartolina` vanno sotto «Maglie di Carta», tutti gli altri sotto «Dittici».
 
+## Home «Prossimamente» (pre-lancio)
+
+Finché il negozio non ha prodotti, la home mostra la sezione **Prossimamente**: manifesto, anteprima delle prime città, iscrizione alla newsletter.
+
+- **Accendere / spegnere:** *Personalizza → Impostazioni tema → Prossimamente → Negozio in arrivo*. Con la spunta la sezione compare e l'apertura «dittico» si nasconde; togliendola torna la home normale, senza toccare codice.
+- **Città:** blocchi «Città» della sezione (nome, dati, colore di piazza, motivo, immagine facoltativa). Se scegli una collezione che ha prodotti, il riquadro diventa un link e ne usa titolo, annata e colore.
+- **Newsletter:** modulo cliente nativo di Shopify. Gli iscritti finiscono in *Clienti* con i tag `newsletter` e `prossimamente` e il consenso al marketing via email; al lancio crea un codice sconto e mandalo da Shopify Email a quel segmento. La promessa di sconto si modifica nei testi della sezione.
+- **Sezioni vuote:** «Collezioni» e «Maglie di Carta» si nascondono da sole finché nessuna collezione ha prodotti (nell'editor resta una nota).
+
 ## Metafield (Impostazioni → Dati personalizzati)
 
 Tutti nel namespace `custom`. Nessuno è obbligatorio: se mancano, il tema usa i segnaposto.
@@ -72,7 +81,7 @@ Finché le foto non ci sono, ogni riquadro mostra il segnaposto del componente `
 ## Struttura
 
 - `layout/` — `theme.liquid` (font locali, header/footer group), `password.liquid`
-- `sections/` — header, footer, `hero-dittico`, `collezioni-griglia`, `maglie-di-carta`, `main-collection`, `main-product`, `main-cart`, pagine di servizio
+- `sections/` — header, footer, `prossimamente`, `hero-dittico`, `collezioni-griglia`, `maglie-di-carta`, `main-collection`, `main-product`, `main-cart`, pagine di servizio
 - `snippets/` — componenti del design system: `timbro`, `logotipo`, `dicitura`, `icon`, `trama`, `tavola`, `fascia-didascalica`, `cartolina`, `mockup`, `titolo-sezione`, `collezione-tile`
 - `assets/` — `acm.css` (token e componenti), `acm.js`, font TTF con licenze OFL, favicon
 - `locales/it.default.json` — testi dell'interfaccia
