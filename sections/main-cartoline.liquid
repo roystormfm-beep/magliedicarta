@@ -1,0 +1,158 @@
+{%- comment -%}
+  Scheda prodotto per i set di cartoline A6 «Maglie di Carta» (template product.cartoline).
+  Foto: 1 = scatto principale del set, 2 = flat-lay delle piazze, 3 = macro della carta.
+  Per ogni foto: immagine scelta qui → media del prodotto nello stesso ordine → file negli asset del tema.
+  Preordine: come la scheda prodotto (tag «preordine» o metafield custom.preordine).
+{%- endcomment -%}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign preordine = false
+  if product.tags contains 'preordine' or product.metafields.custom.preordine.value == true
+    assign preordine = true
+  endif
+  assign spedizione = product.metafields.custom.spedizione_prevista.value | default: settings.preordine_spedizione
+  assign carta = product.metafields.custom.carta.value | default: section.settings.carta
+  assign stampa = product.metafields.custom.stampa.value | default: section.settings.stampa
+  assign form_id = 'acm-cartoline-' | append: section.id
+  assign alt_set = section.settings.didascalia_set | default: product.title
+-%}
+
+<div data-acm-prodotto>
+  <nav class="acm-breadcrumb acm-mono acm-mono--s" aria-label="{{ 'acm.generale.percorso' | t }}">
+    <a href="{{ routes.collections_url }}">{{ 'acm.collezione.collezioni' | t }}</a>
+    <span aria-hidden="true">·</span>
+    <span>{{ 'acm.maglie.nome' | t }}</span>
+    <span aria-hidden="true">·</span>
+    <span aria-current="page">{{ product.title }}</span>
+  </nav>
+
+  <section class="acm-prodotto acm-a6">
+    <div class="acm-a6__galleria">
+      <figure class="acm-mockup acm-a6__principale">
+        <div class="acm-mockup__frame" style="aspect-ratio:1/1">
+          {%- render 'foto', image: section.settings.foto_set, media: product.media[0], asset: section.settings.asset_set, alt: alt_set, loading: 'eager', sizes: '(min-width: 1000px) 560px, 92vw' -%}
+        </div>
+        {%- if section.settings.didascalia_set != blank -%}<figcaption>{{ section.settings.didascalia_set }}</figcaption>{%- endif -%}
+      </figure>
+      <figure class="acm-mockup">
+        <div class="acm-mockup__frame" style="aspect-ratio:1/1">
+          {%- render 'foto', image: section.settings.foto_piazze, media: product.media[1], asset: section.settings.asset_piazze, alt: section.settings.didascalia_piazze, sizes: '(min-width: 1000px) 560px, 92vw' -%}
+        </div>
+        {%- if section.settings.didascalia_piazze != blank -%}<figcaption>{{ section.settings.didascalia_piazze }}</figcaption>{%- endif -%}
+      </figure>
+    </div>
+
+    <div class="acm-prodotto__info acm-a6__info">
+      <div class="acm-tags">
+        <span class="acm-tag acm-tag--rosso">{{ 'acm.maglie.nome' | t }}</span>
+        <span class="acm-tag">{{ section.settings.formato_breve }}</span>
+        {%- if preordine -%}<span class="acm-tag acm-tag--rosso">{{ 'acm.prodotto.preordine' | t }}</span>{%- endif -%}
+      </div>
+      <h1 class="acm-prodotto__titolo">{{ product.title }}</h1>
+      {%- if product.description != blank -%}
+        <div class="acm-rte acm-a6__testo">{{ product.description }}</div>
+      {%- elsif section.settings.testo != blank -%}
+        <div class="acm-rte acm-a6__testo">{{ section.settings.testo }}</div>
+      {%- endif -%}
+
+      {%- form 'product', product, id: form_id, class: 'acm-prodotto__form' -%}
+        {%- if preordine -%}
+          <input type="hidden" name="properties[{{ 'acm.prodotto.preordine' | t }}]" value="{% if spedizione != blank %}{{ 'acm.prodotto.spedizione' | t: data: spedizione | escape }}{% else %}{{ 'acm.prodotto.preordine' | t }}{% endif %}">
+        {%- endif -%}
+        {%- if product.has_only_default_variant -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+        {%- else -%}
+          <fieldset class="acm-formati">
+            <legend class="acm-mono acm-mono--s">{{ product.options.first | default: 'Piazza' }}</legend>
+            {%- for v in product.variants -%}
+              <label class="acm-formato">
+                <input type="radio" name="id" value="{{ v.id }}"
+                  {% if v.id == variant.id %}checked{% endif %}
+                  {% unless v.available %}disabled{% endunless %}
+                  data-label="{{ v.title | escape }}"
+                  data-prezzo="{{ v.price | money | escape }}">
+                <span class="acm-formato__nome">{{ v.title }}{% unless v.available %} <span class="acm-mono acm-mono--xs acm-rosso">{{ 'acm.prodotto.esaurito' | t }}</span>{% endunless %}</span>
+                <span class="acm-mono">{{ v.price | money }}</span>
+              </label>
+            {%- endfor -%}
+          </fieldset>
+        {%- endif -%}
+
+        {%- if form.errors -%}
+          <div class="acm-errore acm-mono acm-mono--s" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+
+        <div class="acm-acquisto" style="margin-top:var(--space-5)">
+          <button type="submit" class="acm-btn acm-btn--primary" {% unless variant.available %}disabled{% endunless %} data-acm-add>
+            <span>{% if variant.available %}{% if preordine %}{{ 'acm.prodotto.preordina' | t }}{% else %}{{ 'acm.prodotto.aggiungi' | t }}{% endif %}{% else %}{{ 'acm.prodotto.esaurito' | t }}{% endif %}</span> · <span data-acm-prezzo>{{ variant.price | money }}</span>
+          </button>
+          <button type="button" class="acm-icon-btn acm-icon-btn--box" aria-pressed="false" data-acm-preferito="{{ product.handle }}">
+            <span class="visually-hidden">{{ 'acm.prodotto.preferiti' | t }}</span>
+            {%- render 'icon', name: 'heart', size: 20 -%}
+          </button>
+        </div>
+        {%- if preordine -%}
+          {%- assign nota_pre = 'acm.prodotto.preordine_nota' | t -%}
+          <div class="acm-preordine">
+            <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.prodotto.preordine' | t }}{% if spedizione != blank %} · {{ 'acm.prodotto.spedizione' | t: data: spedizione }}{% endif %}</span>
+            <span class="acm-card__body">{{ settings.preordine_nota | default: nota_pre }}</span>
+          </div>
+        {%- endif -%}
+      {%- endform -%}
+
+      <dl class="acm-dati">
+        <dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.formato' | t }}</dt><dd>{{ section.settings.formato }}</dd>
+        {%- if carta != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.carta' | t }}</dt><dd>{{ carta }}</dd>{%- endif -%}
+        {%- if stampa != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.stampa' | t }}</dt><dd>{{ stampa }}</dd>{%- endif -%}
+        {%- if section.settings.piazze != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.piazze' | t }}</dt><dd>{{ section.settings.piazze }}</dd>{%- endif -%}
+      </dl>
+      {%- render 'dicitura', estesa: true -%}
+    </div>
+  </section>
+
+  {%- comment -%} Fascia «carta»: macro + grammatura {%- endcomment -%}
+  <section class="acm-a6__carta">
+    <figure class="acm-mockup">
+      <div class="acm-mockup__frame" style="aspect-ratio:1/1">
+        {%- render 'foto', image: section.settings.foto_macro, media: product.media[2], asset: section.settings.asset_macro, alt: section.settings.didascalia_macro, sizes: '(min-width: 1000px) 520px, 92vw' -%}
+      </div>
+      {%- if section.settings.didascalia_macro != blank -%}<figcaption>{{ section.settings.didascalia_macro }}</figcaption>{%- endif -%}
+    </figure>
+    <div class="acm-a6__carta-testo">
+      <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.prodotto.carta' | t }}</span>
+      <p class="acm-a6__grammatura">{{ section.settings.grammatura }}</p>
+      {%- if section.settings.testo_carta != blank -%}<div class="acm-rte acm-a6__testo">{{ section.settings.testo_carta }}</div>{%- endif -%}
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Scheda cartoline A6",
+  "settings": [
+    { "type": "paragraph", "content": "Foto: se non le scegli qui, il tema usa le immagini del prodotto nello stesso ordine (1 set, 2 piazze, 3 macro), poi i file negli asset del tema." },
+    { "type": "header", "content": "1 · Scatto principale" },
+    { "type": "image_picker", "id": "foto_set", "label": "Foto (1:1)" },
+    { "type": "text", "id": "asset_set", "label": "Oppure: file negli asset del tema", "default": "cartoline-set.jpg" },
+    { "type": "text", "id": "didascalia_set", "label": "Didascalia", "default": "Il set A6 · Catania" },
+    { "type": "header", "content": "2 · Le piazze" },
+    { "type": "image_picker", "id": "foto_piazze", "label": "Foto (1:1)" },
+    { "type": "text", "id": "asset_piazze", "label": "Oppure: file negli asset del tema", "default": "cartoline-piazze.jpg" },
+    { "type": "text", "id": "didascalia_piazze", "label": "Didascalia", "default": "Quattro piazze: Catania, Foggia, Taranto, Matera" },
+    { "type": "header", "content": "3 · Macro della carta" },
+    { "type": "image_picker", "id": "foto_macro", "label": "Foto (1:1)" },
+    { "type": "text", "id": "asset_macro", "label": "Oppure: file negli asset del tema", "default": "cartoline-macro.jpg" },
+    { "type": "text", "id": "didascalia_macro", "label": "Didascalia", "default": "Matera · dettaglio della carta" },
+    { "type": "header", "content": "Testi" },
+    { "type": "richtext", "id": "testo", "label": "Descrizione", "info": "Usata solo se il prodotto non ha una descrizione.", "default": "<p>Le maglie delle piazze di provincia in formato cartolina: righe, colori e bande ridotti all'essenziale, con il marchio a torre faro. Da spedire, da collezionare, da appoggiare sulla scrivania.</p>" },
+    { "type": "text", "id": "formato_breve", "label": "Etichetta formato", "default": "A6" },
+    { "type": "text", "id": "formato", "label": "Formato", "default": "A6 · 10,5 × 14,8 cm" },
+    { "type": "text", "id": "carta", "label": "Carta (predefinita)", "default": "Avorio 220 g", "info": "Metafield per prodotto: custom.carta." },
+    { "type": "text", "id": "stampa", "label": "Stampa (predefinita)", "default": "Tinte piatte", "info": "Metafield per prodotto: custom.stampa." },
+    { "type": "text", "id": "piazze", "label": "Piazze disponibili", "default": "Catania, Foggia, Matera, Taranto" },
+    { "type": "header", "content": "Fascia carta" },
+    { "type": "text", "id": "grammatura", "label": "Grammatura in evidenza", "default": "220 g" },
+    { "type": "richtext", "id": "testo_carta", "label": "Testo", "default": "<p>Cartoncino avorio da 220 grammi, con una grana che si sente sotto le dita. Le tinte piatte restano opache, senza riflessi.</p>" }
+  ]
+}
+{% endschema %}

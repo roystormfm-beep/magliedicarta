@@ -36,6 +36,14 @@ Finché il negozio non ha prodotti, la home mostra la sezione **Prossimamente**:
 - **Newsletter:** modulo cliente nativo di Shopify. Gli iscritti finiscono in *Clienti* con i tag `newsletter` e `prossimamente` e il consenso al marketing via email; al lancio crea un codice sconto e mandalo da Shopify Email a quel segmento. La promessa di sconto si modifica nei testi della sezione.
 - **Sezioni vuote:** «Collezioni» e «Maglie di Carta» si nascondono da sole finché nessuna collezione ha prodotti (nell'editor resta una nota).
 
+## Scheda cartoline A6 e cofanetto
+
+Per il set A6 «Maglie di Carta» c'è il modello prodotto **`cartoline`** (*Prodotto → Modello del tema → cartoline*).
+
+- **Prodotto:** un prodotto «Set A6» con opzione **Piazza** (Catania, Foggia, Matera, Taranto).
+- **Foto**, nell'ordine: 1 scatto principale del set, 2 flat-lay delle quattro piazze, 3 macro della carta. Se il prodotto non ha immagini, il tema usa quelle negli asset (`cartoline-set.jpg`, `cartoline-piazze.jpg`, `cartoline-macro.jpg`). Il macro va nella fascia «220 g».
+- **Cofanetto:** sotto la scheda c'è la sezione «Cofanetto cartoline». Scegli nell'editor il prodotto cofanetto (4 cartoline, una per piazza): compaiono prezzo e pulsante. La foto del packaging è l'immagine principale del prodotto cofanetto; finché manca resta il segnaposto.
+
 ## Preordini
 
 Shopify non ha un preordine nativo: il tema lo gestisce così.

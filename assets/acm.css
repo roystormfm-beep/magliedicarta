@@ -396,6 +396,23 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-prox__dettagli-griglia{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--space-5)}
 .acm-preordine{display:flex;flex-direction:column;gap:var(--space-1);border-left:2px solid var(--acm-rosso);padding-left:var(--space-3);margin-top:var(--space-4)}
 
+/* ---------- Scheda cartoline A6 e cofanetto ---------- */
+.acm-a6__galleria{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);align-content:start}
+.acm-a6__principale{grid-column:1 / -1}
+.acm-a6__testo{font-size:var(--fs-text-l);line-height:var(--lh-text);text-wrap:pretty}
+.acm-a6__carta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:var(--space-7);align-items:center;padding:var(--space-8) 0;border-top:2px solid var(--acm-inchiostro);margin-top:var(--space-7)}
+.acm-a6__carta-testo{display:flex;flex-direction:column;gap:var(--space-4);max-width:460px}
+.acm-a6__grammatura{margin:0;font-family:var(--font-display);font-size:clamp(64px,12vw,140px);line-height:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acm-cofanetto{padding:var(--space-7) 0;display:flex;flex-direction:column;gap:var(--space-6);border-top:1px solid var(--border-hair)}
+.acm-cofanetto .acm-collezioni__testa{flex-wrap:wrap}
+.acm-cofanetto .acm-titolo__h{overflow-wrap:normal}
+.acm-cofanetto__corpo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--space-7);align-items:center}
+.acm-cofanetto__foto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}
+.acm-cofanetto__testo{display:flex;flex-direction:column;gap:var(--space-4);align-items:flex-start;max-width:480px}
+.acm-cofanetto__titolo{margin:0;font-family:var(--font-display);font-size:var(--fs-display-m);line-height:var(--lh-display);text-transform:uppercase}
+.acm-cofanetto__lista{list-style:none;margin:0;padding:0}
+.acm-cofanetto__form{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+
 /* Nota visibile solo nell'editor del tema quando una sezione è nascosta */
 .acm-nota-editor{margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);border:1px dashed var(--acm-inchiostro-25);color:var(--fg-2)}
 
