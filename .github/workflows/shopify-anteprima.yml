@@ -48,9 +48,14 @@ jobs:
           ID=$(node -e 'const t=JSON.parse(require("fs").readFileSync("temi.json","utf8"));const m=t.find(x=>x.name===process.env.NOME_TEMA);if(m&&m.role!=="unpublished"){console.error("Il tema "+m.name+" non è un tema non pubblicato: invio annullato.");process.exit(2)}process.stdout.write(m?String(m.id):"")')
           if [ -n "$ID" ]; then
             echo "Aggiorno il tema non pubblicato #$ID «$NOME_TEMA»"
-            shopify theme push --theme "$ID" --nodelete
+            shopify theme push --theme "$ID" --nodelete 2>&1 | tee invio.log
           else
             echo "Creo il tema non pubblicato «$NOME_TEMA»"
-            shopify theme push --unpublished --theme "$NOME_TEMA"
+            shopify theme push --unpublished --theme "$NOME_TEMA" 2>&1 | tee invio.log
+          fi
+          # Shopify accetta l'invio anche se scarta un file con errori: qui il run diventa rosso.
+          if grep -q "pushed with errors" invio.log; then
+            echo "::error::Shopify ha scartato almeno un file con errori Liquid (vedi sopra)."
+            exit 1
           fi
           shopify theme list --json | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{for(const x of JSON.parse(d))console.log(x.id, x.role, x.name)})'

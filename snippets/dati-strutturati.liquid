@@ -8,6 +8,8 @@
 {%- liquid
   assign base = request.origin
   assign logo = settings.logo_seo | default: settings.immagine_social
+  # URL con le graffe costruito qui: dentro un output Liquid la graffa chiusa interrompe il parser di Shopify.
+  assign ricerca_url = base | append: routes.search_url | append: '?q={search_term_string}'
 -%}
 {%- if request.page_type == 'index' -%}
 <script type="application/ld+json">
@@ -40,7 +42,7 @@
         "@type": "SearchAction",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": {{ base | append: routes.search_url | append: '?q={search_term_string}' | json }}
+          "urlTemplate": {{ ricerca_url | json }}
         },
         "query-input": "required name=search_term_string"
       }
