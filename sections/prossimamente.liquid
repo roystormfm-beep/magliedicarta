@@ -100,8 +100,27 @@
             endif
             assign alt = 'acm.prossimamente.alt_mockup' | t: citta: nome
           -%}
-          <article class="acm-scheda" style="{% if colore != blank %}--acm-piazza:{{ colore }};{% endif %}" {{ block.shopify_attributes }}>
-            <div class="acm-scheda__foto">
+          <article class="acm-cscheda" style="{% if colore != blank %}--acm-piazza:{{ colore }};{% endif %}" {{ block.shopify_attributes }}>
+            {%- liquid
+              assign ha_a = false
+              if block.settings.tavola_a != blank or block.settings.tavola_a_tema != blank
+                assign ha_a = true
+              endif
+              assign alt_a = 'acm.prossimamente.alt_tavola_a' | t: citta: nome
+              assign alt_b = 'acm.prossimamente.alt_tavola_b' | t: citta: nome
+            -%}
+            {%- if ha_a -%}
+            <div class="acm-cscheda__coppia">
+              <div class="acm-cscheda__foto acm-cscheda__foto--q">
+                {%- render 'foto', image: block.settings.tavola_a, asset: block.settings.tavola_a_tema, alt: alt_a, width: 1000, sizes: '(min-width: 1180px) 270px, (min-width: 900px) 22vw, 46vw' -%}
+                {%- unless aperta -%}<span class="acm-tile__bollo acm-mono acm-mono--xs">{{ 'acm.prossimamente.bollo' | t }}</span>{%- endunless -%}
+              </div>
+              <div class="acm-cscheda__foto acm-cscheda__foto--q">
+                {%- render 'foto', image: block.settings.tavola_b, asset: block.settings.tavola_b_tema, alt: alt_b, width: 1000, sizes: '(min-width: 1180px) 270px, (min-width: 900px) 22vw, 46vw' -%}
+              </div>
+            </div>
+            {%- else -%}
+            <div class="acm-cscheda__foto">
               {%- if block.settings.immagine != blank -%}
                 {{ block.settings.immagine | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '(min-width: 1180px) 540px, (min-width: 900px) 45vw, 92vw', alt: alt }}
               {%- elsif block.settings.immagine_tema != blank -%}
@@ -113,14 +132,15 @@
               {%- endif -%}
               {%- unless aperta -%}<span class="acm-tile__bollo acm-mono acm-mono--xs">{{ 'acm.prossimamente.bollo' | t }}</span>{%- endunless -%}
             </div>
-            <div class="acm-scheda__testo">
-              <div class="acm-scheda__testa">
+            {%- endif -%}
+            <div class="acm-cscheda__testo">
+              <div class="acm-cscheda__testa">
                 <span class="acm-mono acm-mono--s acm-rosso">N. {% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
-                <h3 class="acm-scheda__citta">{{ nome }}</h3>
+                <h3 class="acm-cscheda__citta">{{ nome }}</h3>
                 {%- if dati != blank -%}<span class="acm-mono acm-mono--s">{{ dati }}</span>{%- endif -%}
               </div>
-              {%- if motto != blank -%}<p class="acm-scheda__motto">«{{ motto }}»</p>{%- endif -%}
-              <div class="acm-scheda__piede">
+              {%- if motto != blank -%}<p class="acm-cscheda__motto">«{{ motto }}»</p>{%- endif -%}
+              <div class="acm-cscheda__piede">
                 {%- if stampe.size > 0 -%}
                   <ul class="acm-tags" aria-label="{{ 'acm.prossimamente.stampe' | t }}">
                     {%- for s in stampe -%}{%- assign s = s | strip -%}{%- if s != blank -%}<li class="acm-tag">{{ s }}</li>{%- endif -%}{%- endfor -%}
@@ -240,6 +260,12 @@
           { "value": "gessato", "label": "Gessato" },
           { "value": "quadri", "label": "Quadri" }
         ], "default": "auto" },
+        { "type": "header", "content": "Tavole (1:1, affiancate)" },
+        { "type": "image_picker", "id": "tavola_a", "label": "Tavola A · maglia" },
+        { "type": "text", "id": "tavola_a_tema", "label": "Oppure: file negli asset del tema", "info": "Per esempio mockup-taranto-tavola-a.jpg. Con la Tavola A la scheda mostra le due tavole al posto del dittico." },
+        { "type": "image_picker", "id": "tavola_b", "label": "Tavola B · stadio" },
+        { "type": "text", "id": "tavola_b_tema", "label": "Oppure: file negli asset del tema", "info": "Per esempio mockup-taranto-tavola-b.jpg." },
+        { "type": "header", "content": "Dittico (16:9, se mancano le tavole)" },
         { "type": "image_picker", "id": "immagine", "label": "Mockup (16:9)", "info": "Ha la precedenza sul file del tema qui sotto." },
         { "type": "text", "id": "immagine_tema", "label": "Oppure: file negli asset del tema", "info": "Per esempio mockup-taranto.jpg." },
         { "type": "collection", "id": "collection", "label": "Collezione (facoltativa)", "info": "Quando ha prodotti, il riquadro porta alla collezione e ne usa titolo, annata e colore." }

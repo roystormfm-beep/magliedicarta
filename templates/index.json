@@ -12,7 +12,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · La Curva",
             "colore": "#4A8FD0",
             "motivo": "righe",
-            "immagine_tema": "mockup-catania.jpg"
+            "immagine_tema": "mockup-catania.jpg",
+            "tavola_a_tema": "mockup-catania-tavola-a.jpg",
+            "tavola_b_tema": "mockup-catania-tavola-b.jpg"
           }
         },
         "foggia": {
@@ -24,7 +26,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
             "colore": "#B5121B",
             "motivo": "righe",
-            "immagine_tema": "mockup-foggia.jpg"
+            "immagine_tema": "mockup-foggia.jpg",
+            "tavola_a_tema": "mockup-foggia-tavola-a.jpg",
+            "tavola_b_tema": "mockup-foggia-tavola-b.jpg"
           }
         },
         "matera": {
@@ -36,7 +40,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
             "colore": "#2F6DB5",
             "motivo": "righe",
-            "immagine_tema": "mockup-matera.jpg"
+            "immagine_tema": "mockup-matera.jpg",
+            "tavola_a_tema": "mockup-matera-tavola-a.jpg",
+            "tavola_b_tema": "mockup-matera-tavola-b.jpg"
           }
         },
         "taranto": {
@@ -48,7 +54,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · La Curva",
             "colore": "#1F3A93",
             "motivo": "righe",
-            "immagine_tema": "mockup-taranto.jpg"
+            "immagine_tema": "mockup-taranto.jpg",
+            "tavola_a_tema": "mockup-taranto-tavola-a.jpg",
+            "tavola_b_tema": "mockup-taranto-tavola-b.jpg"
           }
         },
         "dettaglio-motto": {

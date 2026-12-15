@@ -103,7 +103,9 @@
       "nota_nascosta": "Apertura nascosta mentre è attiva la modalità «Prossimamente» (Impostazioni tema).",
       "stampe": "Stampe",
       "avvisami": "Avvisami",
-      "alt_mockup": "Tavola A e Tavola B di {{ citta }} incorniciate su parete"
+      "alt_mockup": "Tavola A e Tavola B di {{ citta }} incorniciate su parete",
+      "alt_tavola_a": "Tavola A di {{ citta }}, la maglia, incorniciata su parete",
+      "alt_tavola_b": "Tavola B di {{ citta }}, lo stadio, incorniciata su parete"
     },
     "cofanetto": {
       "dettagli": "Dettagli del cofanetto"
