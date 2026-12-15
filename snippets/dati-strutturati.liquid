@@ -1,0 +1,151 @@
+{%- comment -%}
+  Dati strutturati schema.org (JSON-LD) per Google.
+  - Home: Organization + WebSite (con ricerca interna).
+  - Prodotto: Product con un'offerta per variante (prezzo, disponibilità, preordine) + BreadcrumbList.
+  - Collezione: BreadcrumbList.
+  Il marchio è sempre il negozio: le tavole non sono prodotti ufficiali delle società.
+{%- endcomment -%}
+{%- liquid
+  assign base = request.origin
+  assign logo = settings.logo_seo | default: settings.immagine_social
+-%}
+{%- if request.page_type == 'index' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ base | append: '/#organizzazione' | json }},
+      "name": {{ shop.name | json }},
+      "url": {{ base | append: '/' | json }}
+      {%- if logo != blank %},
+      "logo": {{ logo | image_url: width: 600 | prepend: 'https:' | json }}
+      {%- endif %}
+      {%- if shop.description != blank %},
+      "description": {{ shop.description | strip_html | json }}
+      {%- endif %}
+      {%- if settings.social_instagram != blank %},
+      "sameAs": [{{ settings.social_instagram | json }}]
+      {%- endif %}
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ base | append: '/#sito' | json }},
+      "name": {{ shop.name | json }},
+      "url": {{ base | append: '/' | json }},
+      "inLanguage": "it-IT",
+      "publisher": { "@id": {{ base | append: '/#organizzazione' | json }} },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": {{ base | append: routes.search_url | append: '?q={search_term_string}' | json }}
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
+}
+</script>
+{%- elsif request.page_type == 'product' -%}
+{%- liquid
+  assign preordine = false
+  if product.tags contains 'preordine' or product.metafields.custom.preordine.value == true
+    assign preordine = true
+  endif
+  assign col = blank
+  for c in product.collections
+    if c.handle != 'frontpage' and c.handle != 'all'
+      assign col = c
+      break
+    endif
+  endfor
+  if collection
+    assign col = collection
+  endif
+  assign descr = product.description | strip_html | strip_newlines | strip | default: page_description | truncate: 5000
+  assign prodotto_url = base | append: product.url
+-%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Product",
+      "@id": {{ prodotto_url | append: '#prodotto' | json }},
+      "name": {{ product.title | json }},
+      "url": {{ prodotto_url | json }},
+      {%- if descr != blank %}
+      "description": {{ descr | json }},
+      {%- endif %}
+      {%- if product.media.size > 0 %}
+      "image": [
+        {%- for m in product.media limit: 6 -%}
+          {{ m.preview_image | image_url: width: 1600 | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ],
+      {%- endif %}
+      {%- if product.type != blank %}
+      "category": {{ product.type | json }},
+      {%- endif %}
+      "brand": { "@type": "Brand", "name": {{ shop.name | json }} },
+      "offers": [
+        {%- for v in product.variants -%}
+        {%- liquid
+          if v.available
+            if preordine
+              assign disp = 'https://schema.org/PreOrder'
+            else
+              assign disp = 'https://schema.org/InStock'
+            endif
+          else
+            assign disp = 'https://schema.org/OutOfStock'
+          endif
+        -%}
+        {
+          "@type": "Offer",
+          "name": {{ v.title | json }},
+          {%- if v.sku != blank %}
+          "sku": {{ v.sku | json }},
+          {%- endif %}
+          {%- if v.barcode.size == 13 or v.barcode.size == 12 or v.barcode.size == 8 %}
+          "gtin": {{ v.barcode | json }},
+          {%- endif %}
+          "url": {{ prodotto_url | append: '?variant=' | append: v.id | json }},
+          "price": {{ v.price | divided_by: 100.0 | json }},
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "availability": {{ disp | json }},
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": { "@type": "Organization", "name": {{ shop.name | json }} }
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": {{ 'acm.collezione.collezioni' | t | json }}, "item": {{ base | append: routes.collections_url | json }} },
+        {%- if col != blank %}
+        { "@type": "ListItem", "position": 2, "name": {{ col.title | json }}, "item": {{ base | append: col.url | json }} },
+        { "@type": "ListItem", "position": 3, "name": {{ product.title | json }}, "item": {{ prodotto_url | json }} }
+        {%- else %}
+        { "@type": "ListItem", "position": 2, "name": {{ product.title | json }}, "item": {{ prodotto_url | json }} }
+        {%- endif %}
+      ]
+    }
+  ]
+}
+</script>
+{%- elsif request.page_type == 'collection' and collection.handle != blank -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": {{ 'acm.collezione.collezioni' | t | json }}, "item": {{ base | append: routes.collections_url | json }} },
+    { "@type": "ListItem", "position": 2, "name": {{ collection.title | json }}, "item": {{ base | append: collection.url | json }} }
+  ]
+}
+</script>
+{%- endif -%}

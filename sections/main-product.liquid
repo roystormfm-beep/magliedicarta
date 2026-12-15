@@ -46,6 +46,14 @@
     assign is_cartolina = true
   endif
   assign form_id = 'acm-prodotto-' | append: section.id
+
+  # Solo l'anteprima visibile si carica subito (immagine principale per la velocità).
+  assign ld_tavola = 'eager'
+  assign ld_cartolina = 'lazy'
+  if is_cartolina
+    assign ld_tavola = 'lazy'
+    assign ld_cartolina = 'eager'
+  endif
 -%}
 
 <div style="{% render 'piazza-style', product: product %}" data-acm-prodotto>
@@ -64,7 +72,7 @@
     <div class="acm-prodotto__scrivania">
       <div class="acm-prodotto__anteprima" data-acm-anteprima="tavola"{% if is_cartolina %} hidden{% endif %}>
         <div data-acm-tavola="A">
-          {%- render 'tavola', tipo: 'A', width: 320, citta: citta, dati: dati_a, image: product.metafields.custom.tavola_a.value, motivo: motivo -%}
+          {%- render 'tavola', tipo: 'A', width: 320, citta: citta, dati: dati_a, image: product.metafields.custom.tavola_a.value, motivo: motivo, loading: ld_tavola -%}
         </div>
         <div data-acm-tavola="B" hidden>
           {%- render 'tavola', tipo: 'B', width: 320, citta: citta, dati: dati_b, image: product.metafields.custom.tavola_b.value -%}
@@ -75,7 +83,7 @@
         <button type="button" aria-pressed="false" data-acm-tav="B">{{ 'acm.prodotto.tavola' | t }} B</button>
       </div>
       <div class="acm-prodotto__anteprima" data-acm-anteprima="cartolina"{% unless is_cartolina %} hidden{% endunless %}>
-        {%- render 'cartolina', width: 300, numero: numero, citta: citta, dati: dati, image: product.metafields.custom.fronte.value, motivo: motivo -%}
+        {%- render 'cartolina', width: 300, numero: numero, citta: citta, dati: dati, image: product.metafields.custom.fronte.value, motivo: motivo, loading: ld_cartolina -%}
       </div>
 
       <div class="acm-prodotto__mockups">

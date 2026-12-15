@@ -105,3 +105,10 @@ Finché le foto non ci sono, ogni riquadro mostra il segnaposto del componente `
 - `snippets/` — componenti del design system: `timbro`, `logotipo`, `dicitura`, `icon`, `trama`, `tavola`, `fascia-didascalica`, `cartolina`, `mockup`, `titolo-sezione`, `collezione-tile`
 - `assets/` — `acm.css` (token e componenti), `acm.js`, font TTF con licenze OFL, favicon
 - `locales/it.default.json` — testi dell'interfaccia
+
+## SEO
+
+- `snippets/seo-meta.liquid`: title, meta description, Open Graph e Twitter. I campi SEO dell'admin (titolo e descrizione per i motori di ricerca) vincono sempre; se mancano, prodotti e collezioni ricevono un suffisso descrittivo («Stampa illustrata A4 e A3», «Cartolina illustrata A6», «Stampe e cartoline di calcio»). Ricerca, carrello e filtri per tag sono `noindex, follow`.
+- `snippets/dati-strutturati.liquid`: JSON-LD Organization + WebSite (home), Product con un'offerta per variante e disponibilità `PreOrder` per i preordini, BreadcrumbList su prodotti e collezioni. Il marchio dichiarato è sempre il negozio.
+- Impostazioni tema → SEO e condivisione: descrizione predefinita, immagine per le condivisioni (1200 × 630), logo per Google, profilo Instagram.
+- Font in WOFF2 (circa un terzo del peso dei TTF); i TTF originali restano in `project/assets/fonts`.

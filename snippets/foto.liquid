@@ -9,11 +9,17 @@
   assign h = height | default: w
   assign sz = sizes | default: '(min-width: 1000px) 560px, 92vw'
   assign ld = loading | default: 'lazy'
+  assign fp = 'auto'
+  if ld == 'eager'
+    assign fp = 'high'
+  endif
+  # Testo alternativo: quello passato, altrimenti quello scritto sull'immagine in Shopify.
+  assign a = alt | default: image.alt | default: media.alt | default: media.preview_image.alt
 -%}
 {%- if image != blank -%}
-  {{ image | image_url: width: w | image_tag: loading: ld, sizes: sz, alt: alt }}
+  {{ image | image_url: width: w | image_tag: loading: ld, fetchpriority: fp, sizes: sz, alt: a }}
 {%- elsif media != blank and media.preview_image -%}
-  {{ media.preview_image | image_url: width: w | image_tag: loading: ld, sizes: sz, alt: alt }}
+  {{ media.preview_image | image_url: width: w | image_tag: loading: ld, fetchpriority: fp, sizes: sz, alt: a }}
 {%- elsif asset != blank -%}
-  <img src="{{ asset | asset_url }}" alt="{{ alt | escape }}" width="{{ w }}" height="{{ h }}" loading="{{ ld }}">
+  <img src="{{ asset | asset_url }}" alt="{{ a | escape }}" width="{{ w }}" height="{{ h }}" loading="{{ ld }}" fetchpriority="{{ fp }}">
 {%- endif -%}

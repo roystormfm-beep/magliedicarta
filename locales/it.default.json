@@ -106,6 +106,13 @@
     },
     "cofanetto": {
       "dettagli": "Dettagli del cofanetto"
+    },
+    "seo": {
+      "suffisso_stampa": "Stampa illustrata A4 e A3",
+      "suffisso_cartolina": "Cartolina illustrata A6",
+      "suffisso_collezione": "Stampe e cartoline di calcio",
+      "tavola_alt": "{{ citta }}, Tavola {{ tipo }} illustrata",
+      "cartolina_alt": "{{ citta }}, cartolina illustrata A6"
     }
   }
 }

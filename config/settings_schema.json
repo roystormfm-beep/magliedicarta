@@ -54,5 +54,42 @@
         "info": "Usato quando collezione o prodotto non hanno il metafield custom.piazza."
       }
     ]
+  },
+  {
+    "name": "SEO e condivisione",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Motori di ricerca e social"
+      },
+      {
+        "type": "paragraph",
+        "content": "Titolo e descrizione della home si scrivono in Shopify: Negozio online → Preferenze. Questi campi servono quando un prodotto, una collezione o una pagina non hanno una descrizione propria."
+      },
+      {
+        "type": "textarea",
+        "id": "seo_descrizione",
+        "label": "Descrizione predefinita",
+        "info": "Usata solo se manca la descrizione di negozio. Massimo 160 caratteri."
+      },
+      {
+        "type": "image_picker",
+        "id": "immagine_social",
+        "label": "Immagine per le condivisioni",
+        "info": "Compare quando un link del negozio viene condiviso su WhatsApp, Facebook, Instagram. Consigliata 1200 × 630 px."
+      },
+      {
+        "type": "image_picker",
+        "id": "logo_seo",
+        "label": "Logo per Google",
+        "info": "Quadrato, almeno 600 × 600 px. Per esempio il simbolo a torre faro su fondo chiaro."
+      },
+      {
+        "type": "url",
+        "id": "social_instagram",
+        "label": "Profilo Instagram",
+        "info": "Link completo, per esempio https://www.instagram.com/nomeprofilo"
+      }
+    ]
   }
 ]
