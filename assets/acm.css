@@ -408,6 +408,7 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-cofanetto .acm-titolo__h{overflow-wrap:normal}
 .acm-cofanetto__corpo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--space-7);align-items:center}
 .acm-cofanetto__foto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}
+.acm-cofanetto__principale{grid-column:1 / -1}
 .acm-cofanetto__testo{display:flex;flex-direction:column;gap:var(--space-4);align-items:flex-start;max-width:480px}
 .acm-cofanetto__titolo{margin:0;font-family:var(--font-display);font-size:var(--fs-display-m);line-height:var(--lh-display);text-transform:uppercase}
 .acm-cofanetto__lista{list-style:none;margin:0;padding:0}

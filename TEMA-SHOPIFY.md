@@ -44,7 +44,7 @@ Per il set A6 «Maglie di Carta» c'è il modello prodotto **`cartoline`** (*Pro
 
 - **Prodotto:** un prodotto «Set A6» con opzione **Piazza** (Catania, Foggia, Matera, Taranto).
 - **Foto**, nell'ordine: 1 scatto principale del set, 2 flat-lay delle quattro piazze, 3 macro della carta. Se il prodotto non ha immagini, il tema usa quelle negli asset (`cartoline-set.jpg`, `cartoline-piazze.jpg`, `cartoline-macro.jpg`). Il macro va nella fascia «220 g».
-- **Cofanetto:** sotto la scheda c'è la sezione «Cofanetto cartoline». Scegli nell'editor il prodotto cofanetto (4 cartoline, una per piazza): compaiono prezzo e pulsante. La foto del packaging è l'immagine principale del prodotto cofanetto; finché manca resta il segnaposto.
+- **Cofanetto:** sotto la scheda c'è la sezione «Cofanetto cartoline». Scegli nell'editor il prodotto cofanetto (4 cartoline, una per piazza): compaiono prezzo e pulsante. Foto: packaging (`cofanetto.jpg`, oppure l'immagine principale del prodotto cofanetto), flat-lay delle cartoline e dettaglio della busta (`cofanetto-dettaglio.jpg`; c'è anche `cofanetto-busta.jpg`).
 
 ## Preordini
 

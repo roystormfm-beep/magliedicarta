@@ -1,7 +1,7 @@
 {%- comment -%}
   Cross-selling del cofanetto da 4 cartoline (una per piazza): flat-lay delle cartoline + foto del packaging.
   Con un prodotto scelto mostra prezzo e pulsante d'acquisto; senza, mostra «In arrivo».
-  Senza foto del packaging compare il segnaposto Mockup «Packaging».
+  Foto: packaging (grande), cartoline, dettaglio. Senza packaging compare il segnaposto Mockup «Packaging».
 {%- endcomment -%}
 {%- liquid
   assign cof = section.settings.prodotto
@@ -20,22 +20,30 @@
   </div>
   <div class="acm-cofanetto__corpo">
     <div class="acm-cofanetto__foto">
-      <figure class="acm-mockup">
-        <div class="acm-mockup__frame" style="aspect-ratio:1/1">
-          {%- render 'foto', image: section.settings.foto_cartoline, asset: section.settings.asset_cartoline, alt: section.settings.didascalia_cartoline, sizes: '(min-width: 1000px) 340px, 45vw' -%}
-        </div>
-        {%- if section.settings.didascalia_cartoline != blank -%}<figcaption>{{ section.settings.didascalia_cartoline }}</figcaption>{%- endif -%}
-      </figure>
       {%- assign foto_pack = section.settings.foto_packaging | default: cof.featured_image -%}
-      {%- if foto_pack == blank and section.settings.asset_packaging != blank -%}
-        <figure class="acm-mockup">
+      {%- if foto_pack != blank or section.settings.asset_packaging != blank -%}
+        <figure class="acm-mockup acm-cofanetto__principale">
           <div class="acm-mockup__frame" style="aspect-ratio:1/1">
-            {%- render 'foto', asset: section.settings.asset_packaging, alt: section.settings.didascalia_packaging -%}
+            {%- render 'foto', image: foto_pack, asset: section.settings.asset_packaging, alt: section.settings.didascalia_packaging, sizes: '(min-width: 1000px) 560px, 92vw' -%}
           </div>
           {%- if section.settings.didascalia_packaging != blank -%}<figcaption>{{ section.settings.didascalia_packaging }}</figcaption>{%- endif -%}
         </figure>
       {%- else -%}
-        {%- render 'mockup', image: foto_pack, scena: 'packaging', ratio: '1/1', didascalia: section.settings.didascalia_packaging, sizes: '(min-width: 1000px) 340px, 45vw' -%}
+        {%- render 'mockup', scena: 'packaging', ratio: '1/1', didascalia: section.settings.didascalia_packaging, class: 'acm-cofanetto__principale' -%}
+      {%- endif -%}
+      <figure class="acm-mockup">
+        <div class="acm-mockup__frame" style="aspect-ratio:1/1">
+          {%- render 'foto', image: section.settings.foto_cartoline, asset: section.settings.asset_cartoline, alt: section.settings.didascalia_cartoline, sizes: '(min-width: 1000px) 270px, 45vw' -%}
+        </div>
+        {%- if section.settings.didascalia_cartoline != blank -%}<figcaption>{{ section.settings.didascalia_cartoline }}</figcaption>{%- endif -%}
+      </figure>
+      {%- if section.settings.foto_dettaglio != blank or section.settings.asset_dettaglio != blank -%}
+        <figure class="acm-mockup">
+          <div class="acm-mockup__frame" style="aspect-ratio:1/1">
+            {%- render 'foto', image: section.settings.foto_dettaglio, asset: section.settings.asset_dettaglio, alt: section.settings.didascalia_dettaglio, sizes: '(min-width: 1000px) 270px, 45vw' -%}
+          </div>
+          {%- if section.settings.didascalia_dettaglio != blank -%}<figcaption>{{ section.settings.didascalia_dettaglio }}</figcaption>{%- endif -%}
+        </figure>
       {%- endif -%}
     </div>
     <div class="acm-cofanetto__testo">
@@ -84,9 +92,12 @@
     { "type": "image_picker", "id": "foto_cartoline", "label": "Cartoline (1:1)" },
     { "type": "text", "id": "asset_cartoline", "label": "Oppure: file negli asset del tema", "default": "cartoline-piazze.jpg" },
     { "type": "text", "id": "didascalia_cartoline", "label": "Didascalia", "default": "Le quattro cartoline" },
-    { "type": "image_picker", "id": "foto_packaging", "label": "Packaging (1:1)", "info": "Vuoto: immagine principale del prodotto cofanetto, poi il file qui sotto, poi il segnaposto." },
-    { "type": "text", "id": "asset_packaging", "label": "Oppure: file negli asset del tema" },
-    { "type": "text", "id": "didascalia_packaging", "label": "Didascalia", "default": "Il cofanetto" }
+    { "type": "image_picker", "id": "foto_packaging", "label": "Packaging (1:1)", "info": "Vuoto: immagine principale del prodotto cofanetto, poi il file qui sotto." },
+    { "type": "text", "id": "asset_packaging", "label": "Oppure: file negli asset del tema", "default": "cofanetto.jpg" },
+    { "type": "text", "id": "didascalia_packaging", "label": "Didascalia", "default": "Il cofanetto con fascetta · 4 cartoline A6" },
+    { "type": "image_picker", "id": "foto_dettaglio", "label": "Dettaglio (1:1)" },
+    { "type": "text", "id": "asset_dettaglio", "label": "Oppure: file negli asset del tema", "default": "cofanetto-dettaglio.jpg", "info": "Disponibile anche cofanetto-busta.jpg (busta aperta con le cartoline)." },
+    { "type": "text", "id": "didascalia_dettaglio", "label": "Didascalia", "default": "La busta, con il marchio a torre faro" }
   ],
   "presets": [{ "name": "Cofanetto cartoline" }]
 }
