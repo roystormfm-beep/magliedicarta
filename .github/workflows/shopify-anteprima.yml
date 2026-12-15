@@ -1,5 +1,8 @@
-# Invia il tema a Shopify come tema NON pubblicato «Anteprima Claude».
-# Non pubblica nulla: la pubblicazione resta un clic in Shopify.
+# Invia il tema a Shopify come tema NON pubblicato «Anteprima NN» (01, 02, 03…).
+# Regola: c'è sempre una sola anteprima in lavorazione, quella col numero più alto.
+# Ogni invio aggiorna quella. Quando Francesco la pubblica, l'invio successivo crea
+# la prova col numero dopo, partendo dalle impostazioni del tema online.
+# Non pubblica nulla e non tocca mai il tema online: la pubblicazione resta un clic in Shopify.
 #
 # Configurazione (una volta sola), in GitHub → Settings → Secrets and variables → Actions:
 #   - Secret   SHOPIFY_CLI_THEME_TOKEN : password generata dall'app Shopify «Theme Access»
@@ -22,8 +25,7 @@ jobs:
     env:
       SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
       SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_FLAG_STORE }}
-      # «Anteprima Claude» e poi «Anteprima Claude prova» sono stati pubblicati il 15/12/2026: le anteprime ora vanno in «Anteprima Claude test».
-      NOME_TEMA: Anteprima Claude test
+      PREFISSO: Anteprima
     steps:
       - name: Controlla la configurazione
         run: |
@@ -46,15 +48,26 @@ jobs:
           # Elenco completo e confronto esatto sul nome: «--name» del CLI fa una ricerca parziale.
           shopify theme list --json > temi.json
           node -e 'const t=JSON.parse(require("fs").readFileSync("temi.json","utf8"));for(const x of t)console.log(x.id, x.role, x.name)'
-          ID=$(node -e 'const t=JSON.parse(require("fs").readFileSync("temi.json","utf8"));const m=t.find(x=>x.name===process.env.NOME_TEMA);if(m&&m.role!=="unpublished"){console.error("Il tema "+m.name+" non è un tema non pubblicato: invio annullato.");process.exit(2)}process.stdout.write(m?String(m.id):"")')
+          # Prova in lavorazione = «Anteprima NN» col numero più alto, se non è pubblicata.
+          node -e '
+            const t=JSON.parse(require("fs").readFileSync("temi.json","utf8"));
+            const re=new RegExp("^"+process.env.PREFISSO+" (\\d+)$");
+            let max=0, cur=null;
+            for(const x of t){const m=re.exec(x.name);if(m&&+m[1]>max){max=+m[1];cur=x}}
+            let id="", nome;
+            if(cur&&cur.role==="unpublished"){id=String(cur.id);nome=cur.name}
+            else nome=process.env.PREFISSO+" "+String(max+1).padStart(2,"0");
+            require("fs").writeFileSync("prova.env","ID=\""+id+"\"\nNOME=\""+nome+"\"\n");
+          '
+          . ./prova.env
           if [ -n "$ID" ]; then
-            echo "Aggiorno il tema non pubblicato #$ID «$NOME_TEMA»"
+            echo "Aggiorno la prova in lavorazione #$ID «$NOME»"
             shopify theme push --theme "$ID" --nodelete 2>&1 | tee invio.log
           else
-            echo "Creo il tema non pubblicato «$NOME_TEMA»"
+            echo "Creo la nuova prova non pubblicata «$NOME»"
             # Parte dalle impostazioni del tema online (personalizzazioni fatte nell'editor), senza toccarlo.
             shopify theme pull --live --only config/settings_data.json
-            shopify theme push --unpublished --theme "$NOME_TEMA" 2>&1 | tee invio.log
+            shopify theme push --unpublished --theme "$NOME" 2>&1 | tee invio.log
           fi
           # Shopify accetta l'invio anche se scarta un file con errori: qui il run diventa rosso.
           if grep -q "pushed with errors" invio.log; then
