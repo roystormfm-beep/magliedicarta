@@ -42,10 +42,15 @@ jobs:
       - name: Invia il tema
         if: env.SALTA != '1'
         run: |
-          ID=$(shopify theme list --name "$NOME_TEMA" --role unpublished --json | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const t=JSON.parse(d||"[]");process.stdout.write(t.length?String(t[0].id):"")})')
+          # Elenco completo e confronto esatto sul nome: «--name» del CLI fa una ricerca parziale.
+          shopify theme list --json > temi.json
+          node -e 'const t=JSON.parse(require("fs").readFileSync("temi.json","utf8"));for(const x of t)console.log(x.id, x.role, x.name)'
+          ID=$(node -e 'const t=JSON.parse(require("fs").readFileSync("temi.json","utf8"));const m=t.find(x=>x.name===process.env.NOME_TEMA);if(m&&m.role!=="unpublished"){console.error("Il tema "+m.name+" non è un tema non pubblicato: invio annullato.");process.exit(2)}process.stdout.write(m?String(m.id):"")')
           if [ -n "$ID" ]; then
+            echo "Aggiorno il tema non pubblicato #$ID «$NOME_TEMA»"
             shopify theme push --theme "$ID" --nodelete
           else
+            echo "Creo il tema non pubblicato «$NOME_TEMA»"
             shopify theme push --unpublished --theme "$NOME_TEMA"
           fi
-          shopify theme list --name "$NOME_TEMA" --json
+          shopify theme list --json | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{for(const x of JSON.parse(d))console.log(x.id, x.role, x.name)})'
