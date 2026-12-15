@@ -12,9 +12,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · La Curva",
             "colore": "#4A8FD0",
             "motivo": "righe",
-            "immagine_tema": "mockup-catania.jpg",
-            "tavola_a_tema": "mockup-catania-tavola-a.jpg",
-            "tavola_b_tema": "mockup-catania-tavola-b.jpg"
+            "immagine_tema": "tavola-a-b-catania.jpg",
+            "tavola_a_tema": "tavola-a-catania.jpg",
+            "tavola_b_tema": "tavola-b-catania.jpg"
           }
         },
         "foggia": {
@@ -26,9 +26,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
             "colore": "#B5121B",
             "motivo": "righe",
-            "immagine_tema": "mockup-foggia.jpg",
-            "tavola_a_tema": "mockup-foggia-tavola-a.jpg",
-            "tavola_b_tema": "mockup-foggia-tavola-b.jpg"
+            "immagine_tema": "tavola-a-b-foggia.jpg",
+            "tavola_a_tema": "tavola-a-foggia.jpg",
+            "tavola_b_tema": "tavola-b-foggia.jpg"
           }
         },
         "matera": {
@@ -40,9 +40,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
             "colore": "#2F6DB5",
             "motivo": "righe",
-            "immagine_tema": "mockup-matera.jpg",
-            "tavola_a_tema": "mockup-matera-tavola-a.jpg",
-            "tavola_b_tema": "mockup-matera-tavola-b.jpg"
+            "immagine_tema": "tavola-a-b-matera.jpg",
+            "tavola_a_tema": "tavola-a-matera.jpg",
+            "tavola_b_tema": "tavola-b-matera.jpg"
           }
         },
         "taranto": {
@@ -54,9 +54,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · La Curva",
             "colore": "#1F3A93",
             "motivo": "righe",
-            "immagine_tema": "mockup-taranto.jpg",
-            "tavola_a_tema": "mockup-taranto-tavola-a.jpg",
-            "tavola_b_tema": "mockup-taranto-tavola-b.jpg"
+            "immagine_tema": "tavola-a-b-taranto.jpg",
+            "tavola_a_tema": "tavola-a-taranto.jpg",
+            "tavola_b_tema": "tavola-b-taranto.jpg"
           }
         },
         "dettaglio-motto": {
@@ -91,7 +91,7 @@
         "dettaglio-trama"
       ],
       "settings": {
-        "immagine_tema": "tavola-b-taranto.jpg",
+        "immagine_tema": "stampa-tavola-b-taranto.jpg",
         "didascalia": "Taranto · Tavola B · La Curva"
       }
     },
