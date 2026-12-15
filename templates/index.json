@@ -98,10 +98,26 @@
     "maglie": {
       "type": "maglie-di-carta",
       "settings": {}
+    },
+    "archivio": {
+      "type": "archivio-racconto",
+      "settings": {
+        "occhiello": "L'archivio",
+        "numero": "",
+        "titolo": "Un archivio per il calcio che non finisce in prima pagina.",
+        "dimensione": "m",
+        "titolo_principale": false,
+        "introduzione": "<p>Stadi, maglie e piazze della provincia italiana, schedati e illustrati uno per uno. L'archivista è Francesco Ignazio Minervini, giornalista sportivo dal 2008 al 2015 e fondatore della redazione di mondocalcio.info.</p>",
+        "firma": "Francesco Ignazio Minervini",
+        "ruolo": "archivista",
+        "link_label": "Chi siamo",
+        "link_url": ""
+      }
     }
   },
   "order": [
     "prossimamente",
+    "archivio",
     "apertura",
     "collezioni",
     "maglie"

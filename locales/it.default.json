@@ -61,7 +61,8 @@
       "preordine": "Preordine",
       "spedizione": "Spedizione prevista: {{ data }}",
       "preordine_nota": "Articolo in preordine: lo stampiamo e lo spediamo dopo la chiusura dei preordini.",
-      "piazze": "Piazze"
+      "piazze": "Piazze",
+      "provenienza": "Provenienza"
     },
     "carrello": {
       "vuoto": "Il carrello è vuoto.",
@@ -113,6 +114,11 @@
       "suffisso_collezione": "Stampe e cartoline di calcio",
       "tavola_alt": "{{ citta }}, Tavola {{ tipo }} illustrata",
       "cartolina_alt": "{{ citta }}, cartolina illustrata A6"
+    },
+    "archivio": {
+      "fondo": "Fondo",
+      "inventario": "Inv.",
+      "archivista": "Archivista"
     }
   }
 }

@@ -1,0 +1,131 @@
+{%- comment -%}
+  Racconto dell'archivio (heritage): usato in home (versione breve, solo introduzione e link)
+  e nella pagina «Chi siamo» (template page.chi-siamo, con capitoli, manifesto e scheda d'inventario).
+  Blocchi:
+    - capitolo  : titoletto + testo
+    - manifesto : elenco numerato, un punto per riga
+    - scheda    : esempio di timbro d'inventario (fondo, numero, provenienza, archivista)
+  Nessuna foto: accanto al testo compare la scheda d'inventario o, senza scheda, il timbro del marchio.
+{%- endcomment -%}
+{%- liquid
+  assign capitoli = section.blocks | where: 'type', 'capitolo'
+  assign manifesti = section.blocks | where: 'type', 'manifesto'
+  assign schede = section.blocks | where: 'type', 'scheda'
+  assign h = 'h2'
+  if section.settings.titolo_principale
+    assign h = 'h1'
+  endif
+-%}
+<section class="acm-racconto{% if capitoli.size == 0 %} acm-racconto--breve{% endif %}">
+  <div class="acm-racconto__testo">
+    {%- if section.settings.occhiello != blank -%}
+      <span class="acm-mono acm-mono--s acm-rosso">{{ section.settings.occhiello }}</span>
+    {%- endif -%}
+    {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: section.settings.dimensione, heading: h -%}
+    {%- if section.settings.introduzione != blank -%}
+      <div class="acm-racconto__intro acm-rte">{{ section.settings.introduzione }}</div>
+    {%- endif -%}
+
+    {%- for block in capitoli -%}
+      <div class="acm-racconto__capitolo" {{ block.shopify_attributes }}>
+        {%- if block.settings.titolo != blank -%}<h3 class="acm-racconto__h">{{ block.settings.titolo }}</h3>{%- endif -%}
+        <div class="acm-rte">{{ block.settings.testo }}</div>
+      </div>
+    {%- endfor -%}
+
+    {%- if section.settings.firma != blank and capitoli.size > 0 -%}
+      <p class="acm-racconto__firma"><em>{{ section.settings.firma }}</em>{% if section.settings.ruolo != blank %}, {{ section.settings.ruolo }}{% endif %}</p>
+    {%- endif -%}
+
+    {%- if section.settings.link_label != blank -%}
+      <div><a class="acm-btn acm-btn--ghost" href="{{ section.settings.link_url | default: '/pages/chi-siamo' }}">{{ section.settings.link_label }}</a></div>
+    {%- endif -%}
+  </div>
+
+  <aside class="acm-racconto__lato">
+    {%- if schede.size == 0 -%}
+      <div class="acm-racconto__marchio">{%- render 'timbro', decorative: true -%}</div>
+    {%- endif -%}
+
+    {%- for block in schede -%}
+      <div class="acm-scheda" {{ block.shopify_attributes }}>
+        <div class="acm-scheda__timbro">{%- render 'timbro', decorative: true -%}</div>
+        <dl class="acm-scheda__righe acm-mono acm-mono--s">
+          {%- if block.settings.fondo != blank -%}<div><dt class="visually-hidden">{{ 'acm.archivio.fondo' | t }}</dt><dd class="acm-scheda__fondo">{{ block.settings.fondo }}</dd></div>{%- endif -%}
+          {%- if block.settings.inventario != blank -%}<div><dt>{{ 'acm.archivio.inventario' | t }}</dt><dd>{{ block.settings.inventario }}</dd></div>{%- endif -%}
+          {%- if block.settings.provenienza != blank -%}<div><dt class="visually-hidden">{{ 'acm.prodotto.provenienza' | t }}</dt><dd>{{ block.settings.provenienza }}</dd></div>{%- endif -%}
+          {%- if block.settings.archivista != blank -%}<div><dt class="visually-hidden">{{ 'acm.archivio.archivista' | t }}</dt><dd>{{ block.settings.archivista }}</dd></div>{%- endif -%}
+        </dl>
+        {%- if block.settings.didascalia != blank -%}<p class="acm-scheda__nota">{{ block.settings.didascalia }}</p>{%- endif -%}
+      </div>
+    {%- endfor -%}
+  </aside>
+
+  {%- for block in manifesti -%}
+    {%- assign punti = block.settings.punti | newline_to_br | split: '<br />' -%}
+    <div class="acm-manifesto" {{ block.shopify_attributes }}>
+      {%- render 'titolo-sezione', numero: block.settings.numero, testo: block.settings.titolo, size: 'm' -%}
+      <ol class="acm-manifesto__punti">
+        {%- for p in punti -%}
+          {%- assign p = p | strip -%}
+          {%- if p != blank -%}<li>{{ p }}</li>{%- endif -%}
+        {%- endfor -%}
+      </ol>
+    </div>
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "Racconto dell'archivio",
+  "settings": [
+    { "type": "text", "id": "occhiello", "label": "Occhiello" },
+    { "type": "text", "id": "numero", "label": "Numero" },
+    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Un archivio per il calcio che non finisce in prima pagina" },
+    { "type": "select", "id": "dimensione", "label": "Dimensione del titolo", "default": "m", "options": [
+      { "value": "m", "label": "Media" }, { "value": "l", "label": "Grande" }, { "value": "xl", "label": "Molto grande" }
+    ] },
+    { "type": "checkbox", "id": "titolo_principale", "label": "Titolo principale della pagina (h1)", "default": false },
+    { "type": "richtext", "id": "introduzione", "label": "Introduzione" },
+    { "type": "header", "content": "Firma" },
+    { "type": "text", "id": "firma", "label": "Firma", "default": "Francesco Ignazio Minervini" },
+    { "type": "text", "id": "ruolo", "label": "Ruolo", "default": "archivista" },
+    { "type": "header", "content": "Link" },
+    { "type": "text", "id": "link_label", "label": "Testo del link" },
+    { "type": "url", "id": "link_url", "label": "Destinazione", "info": "Vuoto: /pages/chi-siamo" }
+  ],
+  "blocks": [
+    {
+      "type": "capitolo",
+      "name": "Capitolo",
+      "settings": [
+        { "type": "text", "id": "titolo", "label": "Titoletto" },
+        { "type": "richtext", "id": "testo", "label": "Testo" }
+      ]
+    },
+    {
+      "type": "manifesto",
+      "name": "Manifesto",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "numero", "label": "Numero" },
+        { "type": "text", "id": "titolo", "label": "Titolo", "default": "Manifesto" },
+        { "type": "textarea", "id": "punti", "label": "Punti", "info": "Uno per riga." }
+      ]
+    },
+    {
+      "type": "scheda",
+      "name": "Scheda d'inventario",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "fondo", "label": "Fondo", "default": "Fondo Foggia" },
+        { "type": "text", "id": "inventario", "label": "Numero d'inventario", "default": "FG-003" },
+        { "type": "text", "id": "provenienza", "label": "Provenienza", "default": "Archivio ACM" },
+        { "type": "text", "id": "archivista", "label": "Archiviata da", "default": "Archiviata da F. I. Minervini" },
+        { "type": "text", "id": "didascalia", "label": "Didascalia" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Racconto dell'archivio" }]
+}
+{% endschema %}

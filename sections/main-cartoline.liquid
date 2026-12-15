@@ -13,6 +13,7 @@
   assign spedizione = product.metafields.custom.spedizione_prevista.value | default: settings.preordine_spedizione
   assign carta = product.metafields.custom.carta.value | default: section.settings.carta
   assign stampa = product.metafields.custom.stampa.value | default: section.settings.stampa
+  assign provenienza = product.metafields.custom.provenienza.value | default: section.settings.provenienza
   assign form_id = 'acm-cartoline-' | append: section.id
   assign alt_set = section.settings.didascalia_set | default: product.title
 -%}
@@ -104,6 +105,7 @@
         <dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.formato' | t }}</dt><dd>{{ section.settings.formato }}</dd>
         {%- if carta != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.carta' | t }}</dt><dd>{{ carta }}</dd>{%- endif -%}
         {%- if stampa != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.stampa' | t }}</dt><dd>{{ stampa }}</dd>{%- endif -%}
+        {%- if provenienza != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.provenienza' | t }}</dt><dd>{{ provenienza }}</dd>{%- endif -%}
         {%- if section.settings.piazze != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.piazze' | t }}</dt><dd>{{ section.settings.piazze }}</dd>{%- endif -%}
       </dl>
       {%- render 'dicitura', estesa: true -%}
@@ -149,6 +151,7 @@
     { "type": "text", "id": "formato", "label": "Formato", "default": "A6 · 10,5 × 14,8 cm" },
     { "type": "text", "id": "carta", "label": "Carta (predefinita)", "default": "Avorio 220 g", "info": "Metafield per prodotto: custom.carta." },
     { "type": "text", "id": "stampa", "label": "Stampa (predefinita)", "default": "Tinte piatte", "info": "Metafield per prodotto: custom.stampa." },
+    { "type": "text", "id": "provenienza", "label": "Provenienza (predefinita)", "default": "Digitale, revisione a mano", "info": "Come è nata la tavola. Metafield per prodotto: custom.provenienza (per esempio «Disegno di …»)." },
     { "type": "text", "id": "piazze", "label": "Piazze disponibili", "default": "Catania, Foggia, Matera, Taranto" },
     { "type": "header", "content": "Fascia carta" },
     { "type": "text", "id": "grammatura", "label": "Grammatura in evidenza", "default": "220 g" },
