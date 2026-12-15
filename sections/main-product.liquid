@@ -122,7 +122,17 @@
                 assign vt = v.title | downcase
                 assign misura = v.metafields.custom.misura.value
                 if misura == blank
-                  if vt contains 'dittico'
+                  if vt contains 'a3'
+                    assign misura = '29,7 × 42 cm'
+                    if vt contains 'dittico'
+                      assign misura = '2 × 29,7 × 42 cm'
+                    endif
+                  elsif vt contains 'a4'
+                    assign misura = '21 × 29,7 cm'
+                    if vt contains 'dittico'
+                      assign misura = '2 × 21 × 29,7 cm'
+                    endif
+                  elsif vt contains 'dittico'
                     assign misura = '2 × 30 × 40 cm'
                   elsif vt contains 'cartolina'
                     assign misura = '10,5 × 14,8 cm'
@@ -176,7 +186,17 @@
         assign vt = variant.title | downcase
         assign misura_corrente = variant.metafields.custom.misura.value
         if misura_corrente == blank
-          if vt contains 'dittico'
+          if vt contains 'a3'
+            assign misura_corrente = '29,7 × 42 cm'
+            if vt contains 'dittico'
+              assign misura_corrente = '2 × 29,7 × 42 cm'
+            endif
+          elsif vt contains 'a4'
+            assign misura_corrente = '21 × 29,7 cm'
+            if vt contains 'dittico'
+              assign misura_corrente = '2 × 21 × 29,7 cm'
+            endif
+          elsif vt contains 'dittico'
             assign misura_corrente = '2 × 30 × 40 cm'
           elsif vt contains 'cartolina'
             assign misura_corrente = '10,5 × 14,8 cm'
