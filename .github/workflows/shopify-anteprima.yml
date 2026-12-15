@@ -22,8 +22,8 @@ jobs:
     env:
       SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
       SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_FLAG_STORE }}
-      # «Anteprima Claude» è stato pubblicato il 15/12/2026: le anteprime ora vanno in un tema nuovo.
-      NOME_TEMA: Anteprima Claude prova
+      # «Anteprima Claude» e poi «Anteprima Claude prova» sono stati pubblicati il 15/12/2026: le anteprime ora vanno in «Anteprima Claude test».
+      NOME_TEMA: Anteprima Claude test
     steps:
       - name: Controlla la configurazione
         run: |
