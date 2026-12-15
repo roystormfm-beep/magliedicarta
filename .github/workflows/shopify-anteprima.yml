@@ -22,7 +22,8 @@ jobs:
     env:
       SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
       SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_FLAG_STORE }}
-      NOME_TEMA: Anteprima Claude
+      # «Anteprima Claude» è stato pubblicato il 15/12/2026: le anteprime ora vanno in un tema nuovo.
+      NOME_TEMA: Anteprima Claude prova
     steps:
       - name: Controlla la configurazione
         run: |
@@ -51,6 +52,8 @@ jobs:
             shopify theme push --theme "$ID" --nodelete 2>&1 | tee invio.log
           else
             echo "Creo il tema non pubblicato «$NOME_TEMA»"
+            # Parte dalle impostazioni del tema online (personalizzazioni fatte nell'editor), senza toccarlo.
+            shopify theme pull --live --only config/settings_data.json
             shopify theme push --unpublished --theme "$NOME_TEMA" 2>&1 | tee invio.log
           fi
           # Shopify accetta l'invio anche se scarta un file con errori: qui il run diventa rosso.
