@@ -35,6 +35,31 @@
       <div class="acm-coll-testa__b">
         {%- if motto != blank -%}<p class="acm-motto">«{{ motto }}»</p>{%- endif -%}
         <span class="acm-mono acm-mono--s">{{ 'acm.collezione.conteggio' | t: dittici: n_dittici, cartoline: n_cartoline }} · {{ section.settings.nota_stampa }}</span>
+        {%- comment -%} Fascicolo della città: articolo del blog scelto con il tag fondo-<handle della collezione>. {%- endcomment -%}
+        {%- liquid
+          assign tag_fondo = 'fondo-' | append: collection.handle
+          assign fascicolo = nil
+          assign blog_fascicoli = blogs[section.settings.blog_fascicoli]
+          for a in blog_fascicoli.articles limit: 50
+            for t in a.tags
+              assign tl = t | downcase | strip
+              if tl == tag_fondo
+                assign fascicolo = a
+                break
+              endif
+            endfor
+            if fascicolo != blank
+              break
+            endif
+          endfor
+        -%}
+        {%- if fascicolo != blank -%}
+          <a class="acm-fascicolo-link" href="{{ fascicolo.url }}">
+            <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.fascicoli.leggi' | t }}</span>
+            <span class="acm-fascicolo-link__titolo">{{ fascicolo.title }}</span>
+            <span class="acm-mono acm-mono--s">{{ 'acm.fascicoli.leggi_testo' | t }}</span>
+          </a>
+        {%- endif -%}
       </div>
     </section>
 
@@ -143,6 +168,7 @@
     { "type": "text", "id": "titolo_dittici", "label": "Titolo dittici", "default": "Dittici" },
     { "type": "text", "id": "titolo_maglie", "label": "Titolo cartoline", "default": "Maglie di Carta" },
     { "type": "text", "id": "nota_stampa", "label": "Nota sulla stampa", "default": "Stampa su carta avorio" },
+    { "type": "text", "id": "blog_fascicoli", "label": "Handle del blog Fascicoli", "default": "fascicoli", "info": "L'articolo con il tag fondo-<handle della collezione> compare come «Leggi il fascicolo»." },
     { "type": "paragraph", "content": "I prodotti con tipo «Cartolina» compaiono tra le Maglie di Carta, tutti gli altri tra i dittici." }
   ]
 }

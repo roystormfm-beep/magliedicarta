@@ -121,6 +121,16 @@
       "fondo": "Fondo",
       "inventario": "Inv.",
       "archivista": "Archivista"
+    },
+    "fascicoli": {
+      "fascicolo": "Fascicolo",
+      "apertura": "Apertura dell'archivio",
+      "apri": "Apri il fascicolo →",
+      "vuoto": "I primi fascicoli sono in preparazione.",
+      "vai_fondo": "Tutte le tavole del fondo {{ fondo }}",
+      "tutti": "Tutti i fascicoli",
+      "leggi": "Leggi il fascicolo",
+      "leggi_testo": "La stagione, i motivi della scelta, le fonti."
     }
   }
 }

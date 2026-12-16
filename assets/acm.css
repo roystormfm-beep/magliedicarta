@@ -448,4 +448,40 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
   .acm-racconto--breve .acm-racconto__lato{display:none}
 }
 
+/* ---------- Fascicoli (blog) ---------- */
+.acm-fascicoli{padding:var(--space-7) 0;display:flex;flex-direction:column;gap:var(--space-6)}
+.acm-fascicoli__testa{display:flex;flex-direction:column;gap:var(--space-4);max-width:720px}
+.acm-fascicoli__intro{font-size:var(--fs-text-l);line-height:var(--lh-text)}
+.acm-fascicoli__elenco{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--space-6);border-top:2px solid var(--acm-inchiostro);padding-top:var(--space-6)}
+.acm-fascicolo-card{display:flex;flex-direction:column;gap:var(--space-3);height:100%;padding:var(--space-5);border:1px solid var(--acm-inchiostro);background:var(--acm-avorio);color:var(--acm-inchiostro);text-decoration:none;border-top:6px solid var(--acm-piazza);transition:outline-color .12s;outline:2px solid transparent;outline-offset:3px}
+.acm-fascicolo-card:hover{outline-color:var(--acm-rosso)}
+.acm-fascicolo-card__img{display:block;aspect-ratio:4/3;overflow:hidden;margin:calc(var(--space-5) * -1) calc(var(--space-5) * -1) 0;border-bottom:1px solid var(--acm-inchiostro)}
+.acm-fascicolo-card__img img{width:100%;height:100%;object-fit:cover;display:block}
+.acm-fascicolo-card__titolo{font-family:var(--font-display);font-size:var(--fs-display-s);line-height:var(--lh-display);text-transform:uppercase}
+.acm-fascicolo-card:hover .acm-fascicolo-card__titolo{color:var(--acm-rosso)}
+.acm-fascicolo-card__estratto{font-size:var(--fs-text-s);line-height:var(--lh-text);color:var(--fg-2)}
+.acm-fascicolo-card__apri{margin-top:auto;color:var(--acm-rosso)}
+.acm-fascicolo-testa{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4)}
+.acm-fascicolo-testa__timbro .acm-timbro{display:block;width:28px;height:28px}
+.acm-fascicolo{padding:var(--space-7) 0;display:flex;flex-direction:column;gap:var(--space-6);max-width:820px}
+.acm-fascicolo__testa{display:flex;flex-direction:column;gap:var(--space-4);padding-bottom:var(--space-5);border-bottom:2px solid var(--acm-inchiostro)}
+.acm-fascicolo__sommario{font-family:var(--font-text);font-style:italic;font-size:var(--fs-text-l);line-height:var(--lh-text)}
+.acm-fascicolo__img{margin:0;border:1px solid var(--acm-inchiostro)}
+.acm-fascicolo__img img{display:block;width:100%;height:auto}
+.acm-fascicolo__corpo{font-size:var(--fs-text-l);line-height:1.75}
+.acm-fascicolo__corpo h2,.acm-fascicolo__corpo h3{font-family:var(--font-mono);font-size:var(--fs-mono);letter-spacing:var(--tracking-mono);text-transform:uppercase;color:var(--acm-rosso);margin:var(--space-6) 0 var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--border-hair)}
+.acm-fascicolo__corpo blockquote{margin:var(--space-5) 0;padding-left:var(--space-5);border-left:4px solid var(--acm-piazza);font-style:italic}
+.acm-fascicolo__corpo ul,.acm-fascicolo__corpo ol{padding-left:var(--space-5)}
+.acm-fascicolo__corpo a{color:var(--acm-rosso)}
+.acm-fascicolo__tavole,.acm-fascicolo__altri{padding:var(--space-6) 0;border-top:1px solid var(--border-hair);display:flex;flex-direction:column;gap:var(--space-5)}
+.acm-fascicolo__prodotti{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:var(--space-5)}
+.acm-fascicolo__prodotti a{display:flex;flex-direction:column;gap:var(--space-2);color:var(--acm-inchiostro);text-decoration:none}
+.acm-fascicolo__prodotto-img{display:block;aspect-ratio:3/4;overflow:hidden;border:1px solid var(--acm-inchiostro)}
+.acm-fascicolo__prodotto-img img{width:100%;height:100%;object-fit:cover;display:block}
+.acm-fascicolo__prodotto-nome{font-family:var(--font-display);font-size:var(--fs-text);text-transform:uppercase}
+.acm-fascicolo__prodotti a:hover .acm-fascicolo__prodotto-nome{color:var(--acm-rosso)}
+.acm-fascicolo-link{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-3) var(--space-4);border:1px solid var(--acm-inchiostro);border-left:4px solid var(--acm-rosso);color:var(--acm-inchiostro);text-decoration:none;max-width:420px}
+.acm-fascicolo-link__titolo{font-family:var(--font-display);font-size:var(--fs-text-l);text-transform:uppercase;line-height:1.1}
+.acm-fascicolo-link:hover .acm-fascicolo-link__titolo{color:var(--acm-rosso)}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
