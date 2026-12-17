@@ -1,0 +1,104 @@
+{%- comment -%}
+  Cross-selling del cofanetto da 4 cartoline (una per piazza): flat-lay delle cartoline + foto del packaging.
+  Con un prodotto scelto mostra prezzo e pulsante d'acquisto; senza, mostra «In arrivo».
+  Foto: packaging (grande), cartoline, dettaglio. Senza packaging compare il segnaposto Mockup «Packaging».
+{%- endcomment -%}
+{%- liquid
+  assign cof = section.settings.prodotto
+  assign v = cof.selected_or_first_available_variant
+  assign form_id = 'acm-cofanetto-' | append: section.id
+  assign preordine = false
+  if cof.tags contains 'preordine' or cof.metafields.custom.preordine.value == true
+    assign preordine = true
+  endif
+  assign spedizione = cof.metafields.custom.spedizione_prevista.value | default: settings.preordine_spedizione
+-%}
+<section class="acm-cofanetto">
+  <div class="acm-collezioni__testa">
+    {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: 'm' -%}
+    {%- if section.settings.occhiello != blank -%}<span class="acm-mono acm-mono--s">{{ section.settings.occhiello }}</span>{%- endif -%}
+  </div>
+  <div class="acm-cofanetto__corpo">
+    <div class="acm-cofanetto__foto">
+      {%- assign foto_pack = section.settings.foto_packaging | default: cof.featured_image -%}
+      {%- if foto_pack != blank or section.settings.asset_packaging != blank -%}
+        <figure class="acm-mockup acm-cofanetto__principale">
+          <div class="acm-mockup__frame" style="aspect-ratio:1/1">
+            {%- render 'foto', image: foto_pack, asset: section.settings.asset_packaging, alt: section.settings.didascalia_packaging, sizes: '(min-width: 1000px) 560px, 92vw' -%}
+          </div>
+          {%- if section.settings.didascalia_packaging != blank -%}<figcaption>{{ section.settings.didascalia_packaging }}</figcaption>{%- endif -%}
+        </figure>
+      {%- else -%}
+        {%- render 'mockup', scena: 'packaging', ratio: '1/1', didascalia: section.settings.didascalia_packaging, class: 'acm-cofanetto__principale' -%}
+      {%- endif -%}
+      <figure class="acm-mockup">
+        <div class="acm-mockup__frame" style="aspect-ratio:1/1">
+          {%- render 'foto', image: section.settings.foto_cartoline, asset: section.settings.asset_cartoline, alt: section.settings.didascalia_cartoline, sizes: '(min-width: 1000px) 270px, 45vw' -%}
+        </div>
+        {%- if section.settings.didascalia_cartoline != blank -%}<figcaption>{{ section.settings.didascalia_cartoline }}</figcaption>{%- endif -%}
+      </figure>
+      {%- if section.settings.foto_dettaglio != blank or section.settings.asset_dettaglio != blank -%}
+        <figure class="acm-mockup">
+          <div class="acm-mockup__frame" style="aspect-ratio:1/1">
+            {%- render 'foto', image: section.settings.foto_dettaglio, asset: section.settings.asset_dettaglio, alt: section.settings.didascalia_dettaglio, sizes: '(min-width: 1000px) 270px, 45vw' -%}
+          </div>
+          {%- if section.settings.didascalia_dettaglio != blank -%}<figcaption>{{ section.settings.didascalia_dettaglio }}</figcaption>{%- endif -%}
+        </figure>
+      {%- endif -%}
+    </div>
+    <div class="acm-cofanetto__testo">
+      <p class="acm-cofanetto__titolo">{% if cof != blank %}{{ cof.title }}{% else %}{{ section.settings.nome }}{% endif %}</p>
+      {%- if section.settings.testo != blank -%}<div class="acm-rte acm-a6__testo">{{ section.settings.testo }}</div>{%- endif -%}
+      {%- if section.settings.contenuto != blank -%}
+        <ul class="acm-tags acm-cofanetto__lista">
+          {%- assign voci = section.settings.contenuto | split: ',' -%}
+          {%- for x in voci -%}{%- assign x = x | strip -%}{%- if x != blank -%}<li class="acm-tag">{{ x }}</li>{%- endif -%}{%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if cof != blank and v != blank -%}
+        {%- form 'product', cof, id: form_id, class: 'acm-cofanetto__form' -%}
+          <input type="hidden" name="id" value="{{ v.id }}">
+          {%- if preordine -%}
+            <input type="hidden" name="properties[{{ 'acm.prodotto.preordine' | t }}]" value="{% if spedizione != blank %}{{ 'acm.prodotto.spedizione' | t: data: spedizione | escape }}{% else %}{{ 'acm.prodotto.preordine' | t }}{% endif %}">
+          {%- endif -%}
+          <button type="submit" class="acm-btn acm-btn--primary" {% unless v.available %}disabled{% endunless %}>
+            {%- if v.available -%}{{ section.settings.cta }}{%- else -%}{{ 'acm.prodotto.esaurito' | t }}{%- endif %} · {{ v.price | money -}}
+          </button>
+          {%- if v.compare_at_price > v.price -%}
+            <span class="acm-mono acm-mono--s acm-fg-2"><s>{{ v.compare_at_price | money }}</s></span>
+          {%- endif -%}
+        {%- endform -%}
+        <a class="acm-btn acm-btn--ghost" href="{{ cof.url }}">{{ 'acm.cofanetto.dettagli' | t }}</a>
+      {%- else -%}
+        <p class="acm-mono acm-mono--s acm-rosso">{{ 'acm.prossimamente.bollo' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Cofanetto cartoline",
+  "settings": [
+    { "type": "product", "id": "prodotto", "label": "Prodotto cofanetto", "info": "Vuoto: la sezione mostra «In arrivo» senza pulsante." },
+    { "type": "text", "id": "numero", "label": "Numero", "default": "02" },
+    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Il cofanetto" },
+    { "type": "text", "id": "occhiello", "label": "Nota a destra", "default": "Per cominciare la collezione" },
+    { "type": "text", "id": "nome", "label": "Nome (senza prodotto)", "default": "Cofanetto Maglie di Carta · 4 cartoline A6" },
+    { "type": "richtext", "id": "testo", "label": "Testo", "default": "<p>Le quattro piazze in un cofanetto editoriale: Catania, Foggia, Matera e Taranto, una cartolina ciascuna. Il modo più semplice per entrare nell'archivio, o un regalo che si spedisce già pronto.</p>" },
+    { "type": "text", "id": "contenuto", "label": "Contenuto", "default": "4 cartoline A6, Avorio 220 g, Cofanetto editoriale", "info": "Separato da virgola." },
+    { "type": "text", "id": "cta", "label": "Pulsante", "default": "Aggiungi il cofanetto" },
+    { "type": "header", "content": "Foto" },
+    { "type": "image_picker", "id": "foto_cartoline", "label": "Cartoline (1:1)" },
+    { "type": "text", "id": "asset_cartoline", "label": "Oppure: file negli asset del tema", "default": "cartoline-piazze.jpg" },
+    { "type": "text", "id": "didascalia_cartoline", "label": "Didascalia", "default": "Le quattro cartoline" },
+    { "type": "image_picker", "id": "foto_packaging", "label": "Packaging (1:1)", "info": "Vuoto: immagine principale del prodotto cofanetto, poi il file qui sotto." },
+    { "type": "text", "id": "asset_packaging", "label": "Oppure: file negli asset del tema", "default": "cofanetto.jpg" },
+    { "type": "text", "id": "didascalia_packaging", "label": "Didascalia", "default": "Il cofanetto con fascetta · 4 cartoline A6" },
+    { "type": "image_picker", "id": "foto_dettaglio", "label": "Dettaglio (1:1)" },
+    { "type": "text", "id": "asset_dettaglio", "label": "Oppure: file negli asset del tema", "default": "cofanetto-dettaglio.jpg", "info": "Disponibile anche cofanetto-busta.jpg (busta aperta con le cartoline)." },
+    { "type": "text", "id": "didascalia_dettaglio", "label": "Didascalia", "default": "La busta, con il marchio a torre faro" }
+  ],
+  "presets": [{ "name": "Cofanetto cartoline" }]
+}
+{% endschema %}

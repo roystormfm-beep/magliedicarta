@@ -1,0 +1,77 @@
+# Invia il tema a Shopify come tema NON pubblicato «Anteprima NN» (01, 02, 03…).
+# Regola: c'è sempre una sola anteprima in lavorazione, quella col numero più alto.
+# Ogni invio aggiorna quella. Quando Francesco la pubblica, l'invio successivo crea
+# la prova col numero dopo, partendo dalle impostazioni del tema online.
+# Non pubblica nulla e non tocca mai il tema online: la pubblicazione resta un clic in Shopify.
+#
+# Configurazione (una volta sola), in GitHub → Settings → Secrets and variables → Actions:
+#   - Secret   SHOPIFY_CLI_THEME_TOKEN : password generata dall'app Shopify «Theme Access»
+#   - Variable SHOPIFY_FLAG_STORE      : dominio del negozio, per esempio nome-negozio.myshopify.com
+name: Anteprima su Shopify
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: [assets/**, config/**, layout/**, locales/**, sections/**, snippets/**, templates/**]
+  workflow_dispatch:
+
+concurrency:
+  group: shopify-anteprima
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    env:
+      SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+      SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_FLAG_STORE }}
+      PREFISSO: Anteprima
+    steps:
+      - name: Controlla la configurazione
+        run: |
+          if [ -z "$SHOPIFY_CLI_THEME_TOKEN" ] || [ -z "$SHOPIFY_FLAG_STORE" ]; then
+            echo "::notice::Manca SHOPIFY_CLI_THEME_TOKEN o SHOPIFY_FLAG_STORE: invio a Shopify saltato."
+            echo "SALTA=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v4
+        if: env.SALTA != '1'
+      - uses: actions/setup-node@v4
+        if: env.SALTA != '1'
+        with:
+          node-version: 20
+      - name: Installa Shopify CLI
+        if: env.SALTA != '1'
+        run: npm install -g @shopify/cli@3
+      - name: Invia il tema
+        if: env.SALTA != '1'
+        run: |
+          # Elenco completo e confronto esatto sul nome: «--name» del CLI fa una ricerca parziale.
+          shopify theme list --json > temi.json
+          node -e 'const t=JSON.parse(require("fs").readFileSync("temi.json","utf8"));for(const x of t)console.log(x.id, x.role, x.name)'
+          # Prova in lavorazione = «Anteprima NN» col numero più alto, se non è pubblicata.
+          node -e '
+            const t=JSON.parse(require("fs").readFileSync("temi.json","utf8"));
+            const re=new RegExp("^"+process.env.PREFISSO+" (\\d+)$");
+            let max=0, cur=null;
+            for(const x of t){const m=re.exec(x.name);if(m&&+m[1]>max){max=+m[1];cur=x}}
+            let id="", nome;
+            if(cur&&cur.role==="unpublished"){id=String(cur.id);nome=cur.name}
+            else nome=process.env.PREFISSO+" "+String(max+1).padStart(2,"0");
+            require("fs").writeFileSync("prova.env","ID=\""+id+"\"\nNOME=\""+nome+"\"\n");
+          '
+          . ./prova.env
+          if [ -n "$ID" ]; then
+            echo "Aggiorno la prova in lavorazione #$ID «$NOME»"
+            shopify theme push --theme "$ID" --nodelete 2>&1 | tee invio.log
+          else
+            echo "Creo la nuova prova non pubblicata «$NOME»"
+            # Parte dalle impostazioni del tema online (personalizzazioni fatte nell'editor), senza toccarlo.
+            shopify theme pull --live --only config/settings_data.json
+            shopify theme push --unpublished --theme "$NOME" 2>&1 | tee invio.log
+          fi
+          # Shopify accetta l'invio anche se scarta un file con errori: qui il run diventa rosso.
+          if grep -q "pushed with errors" invio.log; then
+            echo "::error::Shopify ha scartato almeno un file con errori Liquid (vedi sopra)."
+            exit 1
+          fi
+          shopify theme list --json | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{for(const x of JSON.parse(d))console.log(x.id, x.role, x.name)})'

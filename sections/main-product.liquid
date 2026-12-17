@@ -2,6 +2,13 @@
   assign variant = product.selected_or_first_available_variant
   assign tipo_prodotto = product.type | downcase
 
+  # Preordine: tag «preordine» o metafield custom.preordine (vero/falso).
+  assign preordine = false
+  if product.tags contains 'preordine' or product.metafields.custom.preordine.value == true
+    assign preordine = true
+  endif
+  assign spedizione = product.metafields.custom.spedizione_prevista.value | default: settings.preordine_spedizione
+
   assign col = blank
   for c in product.collections
     if c.handle != 'frontpage' and c.handle != 'all'
@@ -21,6 +28,7 @@
   assign motivo = product.metafields.custom.motivo.value | default: col.metafields.custom.motivo.value
   assign carta = product.metafields.custom.carta.value | default: section.settings.carta
   assign stampa = product.metafields.custom.stampa.value | default: section.settings.stampa
+  assign provenienza = product.metafields.custom.provenienza.value | default: section.settings.provenienza
 
   assign dati = annata
   if serie != blank
@@ -39,6 +47,14 @@
     assign is_cartolina = true
   endif
   assign form_id = 'acm-prodotto-' | append: section.id
+
+  # Solo l'anteprima visibile si carica subito (immagine principale per la velocità).
+  assign ld_tavola = 'eager'
+  assign ld_cartolina = 'lazy'
+  if is_cartolina
+    assign ld_tavola = 'lazy'
+    assign ld_cartolina = 'eager'
+  endif
 -%}
 
 <div style="{% render 'piazza-style', product: product %}" data-acm-prodotto>
@@ -57,7 +73,7 @@
     <div class="acm-prodotto__scrivania">
       <div class="acm-prodotto__anteprima" data-acm-anteprima="tavola"{% if is_cartolina %} hidden{% endif %}>
         <div data-acm-tavola="A">
-          {%- render 'tavola', tipo: 'A', width: 320, citta: citta, dati: dati_a, image: product.metafields.custom.tavola_a.value, motivo: motivo -%}
+          {%- render 'tavola', tipo: 'A', width: 320, citta: citta, dati: dati_a, image: product.metafields.custom.tavola_a.value, motivo: motivo, loading: ld_tavola -%}
         </div>
         <div data-acm-tavola="B" hidden>
           {%- render 'tavola', tipo: 'B', width: 320, citta: citta, dati: dati_b, image: product.metafields.custom.tavola_b.value -%}
@@ -68,7 +84,7 @@
         <button type="button" aria-pressed="false" data-acm-tav="B">{{ 'acm.prodotto.tavola' | t }} B</button>
       </div>
       <div class="acm-prodotto__anteprima" data-acm-anteprima="cartolina"{% unless is_cartolina %} hidden{% endunless %}>
-        {%- render 'cartolina', width: 300, numero: numero, citta: citta, dati: dati, image: product.metafields.custom.fronte.value, motivo: motivo -%}
+        {%- render 'cartolina', width: 300, numero: numero, citta: citta, dati: dati, image: product.metafields.custom.fronte.value, motivo: motivo, loading: ld_cartolina -%}
       </div>
 
       <div class="acm-prodotto__mockups">
@@ -93,6 +109,9 @@
       {%- if motto != blank -%}<p class="acm-motto">«{{ motto }}»</p>{%- endif -%}
 
       {%- form 'product', product, id: form_id, class: 'acm-prodotto__form' -%}
+        {%- if preordine -%}
+          <input type="hidden" name="properties[{{ 'acm.prodotto.preordine' | t }}]" value="{% if spedizione != blank %}{{ 'acm.prodotto.spedizione' | t: data: spedizione | escape }}{% else %}{{ 'acm.prodotto.preordine' | t }}{% endif %}">
+        {%- endif -%}
         {%- if product.has_only_default_variant -%}
           <input type="hidden" name="id" value="{{ variant.id }}">
         {%- else -%}
@@ -103,7 +122,17 @@
                 assign vt = v.title | downcase
                 assign misura = v.metafields.custom.misura.value
                 if misura == blank
-                  if vt contains 'dittico'
+                  if vt contains 'a3'
+                    assign misura = '29,7 × 42 cm'
+                    if vt contains 'dittico'
+                      assign misura = '2 × 29,7 × 42 cm'
+                    endif
+                  elsif vt contains 'a4'
+                    assign misura = '21 × 29,7 cm'
+                    if vt contains 'dittico'
+                      assign misura = '2 × 21 × 29,7 cm'
+                    endif
+                  elsif vt contains 'dittico'
                     assign misura = '2 × 30 × 40 cm'
                   elsif vt contains 'cartolina'
                     assign misura = '10,5 × 14,8 cm'
@@ -137,20 +166,37 @@
 
         <div class="acm-acquisto" style="margin-top:var(--space-5)">
           <button type="submit" class="acm-btn acm-btn--primary" {% unless variant.available %}disabled{% endunless %} data-acm-add>
-            <span data-acm-add-label>{% if variant.available %}{{ 'acm.prodotto.aggiungi' | t }}{% else %}{{ 'acm.prodotto.esaurito' | t }}{% endif %}</span> · <span data-acm-prezzo>{{ variant.price | money }}</span>
+            <span data-acm-add-label>{% if variant.available %}{% if preordine %}{{ 'acm.prodotto.preordina' | t }}{% else %}{{ 'acm.prodotto.aggiungi' | t }}{% endif %}{% else %}{{ 'acm.prodotto.esaurito' | t }}{% endif %}</span> · <span data-acm-prezzo>{{ variant.price | money }}</span>
           </button>
           <button type="button" class="acm-icon-btn acm-icon-btn--box" aria-pressed="false" data-acm-preferito="{{ product.handle }}">
             <span class="visually-hidden">{{ 'acm.prodotto.preferiti' | t }}</span>
             {%- render 'icon', name: 'heart', size: 20 -%}
           </button>
         </div>
+        {%- if preordine -%}
+          <div class="acm-preordine">
+            <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.prodotto.preordine' | t }}{% if spedizione != blank %} · {{ 'acm.prodotto.spedizione' | t: data: spedizione }}{% endif %}</span>
+            {%- assign nota_pre = 'acm.prodotto.preordine_nota' | t -%}
+            <span class="acm-card__body">{{ settings.preordine_nota | default: nota_pre }}</span>
+          </div>
+        {%- endif -%}
       {%- endform -%}
 
       {%- liquid
         assign vt = variant.title | downcase
         assign misura_corrente = variant.metafields.custom.misura.value
         if misura_corrente == blank
-          if vt contains 'dittico'
+          if vt contains 'a3'
+            assign misura_corrente = '29,7 × 42 cm'
+            if vt contains 'dittico'
+              assign misura_corrente = '2 × 29,7 × 42 cm'
+            endif
+          elsif vt contains 'a4'
+            assign misura_corrente = '21 × 29,7 cm'
+            if vt contains 'dittico'
+              assign misura_corrente = '2 × 21 × 29,7 cm'
+            endif
+          elsif vt contains 'dittico'
             assign misura_corrente = '2 × 30 × 40 cm'
           elsif vt contains 'cartolina'
             assign misura_corrente = '10,5 × 14,8 cm'
@@ -166,6 +212,7 @@
         {%- if misura_corrente != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.formato' | t }}</dt><dd data-acm-misura>{{ misura_corrente }}</dd>{%- endif -%}
         {%- if carta != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.carta' | t }}</dt><dd>{{ carta }}</dd>{%- endif -%}
         {%- if stampa != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.stampa' | t }}</dt><dd>{{ stampa }}</dd>{%- endif -%}
+        {%- if provenienza != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.provenienza' | t }}</dt><dd>{{ provenienza }}</dd>{%- endif -%}
       </dl>
 
       {%- if product.description != blank -%}
@@ -182,7 +229,8 @@
   "name": "Scheda prodotto",
   "settings": [
     { "type": "text", "id": "carta", "label": "Carta (predefinita)", "default": "Avorio 300 g", "info": "Si può sovrascrivere per prodotto con il metafield custom.carta." },
-    { "type": "text", "id": "stampa", "label": "Stampa (predefinita)", "default": "Tinte piatte e retino", "info": "Metafield per prodotto: custom.stampa." }
+    { "type": "text", "id": "stampa", "label": "Stampa (predefinita)", "default": "Tinte piatte e retino", "info": "Metafield per prodotto: custom.stampa." },
+    { "type": "text", "id": "provenienza", "label": "Provenienza (predefinita)", "default": "Digitale, revisione a mano", "info": "Come è nata la tavola. Metafield per prodotto: custom.provenienza (per esempio «Disegno di …»)." }
   ]
 }
 {% endschema %}

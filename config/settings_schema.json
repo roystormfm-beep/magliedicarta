@@ -8,6 +8,38 @@
     "theme_support_url": "https://help.shopify.com"
   },
   {
+    "name": "Prossimamente e preordini",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "prossimamente",
+        "label": "Negozio in arrivo",
+        "default": true,
+        "info": "Attivo: la home mostra la sezione «Prossimamente» (manifesto, prime città, newsletter) al posto dell'apertura. Toglilo al lancio."
+      },
+      {
+        "type": "header",
+        "content": "Preordini"
+      },
+      {
+        "type": "paragraph",
+        "content": "Un prodotto è in preordine se ha il tag «preordine» (o il metafield custom.preordine). Il pulsante diventa «Preordina» e l'ordine riporta la data di spedizione. In Shopify attiva «Continua a vendere quando esaurito» sulle varianti."
+      },
+      {
+        "type": "text",
+        "id": "preordine_spedizione",
+        "label": "Spedizione prevista",
+        "info": "Per esempio «entro il 15 febbraio». Il metafield prodotto custom.spedizione_prevista ha la precedenza."
+      },
+      {
+        "type": "textarea",
+        "id": "preordine_nota",
+        "label": "Nota sotto il pulsante",
+        "default": "Articolo in preordine: lo stampiamo e lo spediamo dopo la chiusura dei preordini."
+      }
+    ]
+  },
+  {
     "name": "Colori",
     "settings": [
       {
@@ -20,6 +52,43 @@
         "label": "Colore di piazza predefinito",
         "default": "#1F3A93",
         "info": "Usato quando collezione o prodotto non hanno il metafield custom.piazza."
+      }
+    ]
+  },
+  {
+    "name": "SEO e condivisione",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Motori di ricerca e social"
+      },
+      {
+        "type": "paragraph",
+        "content": "Titolo e descrizione della home si scrivono in Shopify: Negozio online → Preferenze. Questi campi servono quando un prodotto, una collezione o una pagina non hanno una descrizione propria."
+      },
+      {
+        "type": "textarea",
+        "id": "seo_descrizione",
+        "label": "Descrizione predefinita",
+        "info": "Usata solo se manca la descrizione di negozio. Massimo 160 caratteri."
+      },
+      {
+        "type": "image_picker",
+        "id": "immagine_social",
+        "label": "Immagine per le condivisioni",
+        "info": "Compare quando un link del negozio viene condiviso su WhatsApp, Facebook, Instagram. Consigliata 1200 × 630 px."
+      },
+      {
+        "type": "image_picker",
+        "id": "logo_seo",
+        "label": "Logo per Google",
+        "info": "Quadrato, almeno 600 × 600 px. Per esempio il simbolo a torre faro su fondo chiaro."
+      },
+      {
+        "type": "url",
+        "id": "social_instagram",
+        "label": "Profilo Instagram",
+        "info": "Link completo, per esempio https://www.instagram.com/nomeprofilo"
       }
     ]
   }

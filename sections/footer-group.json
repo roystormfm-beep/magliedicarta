@@ -2,7 +2,7 @@
   "type": "footer",
   "name": "Footer",
   "sections": {
-    "footer": { "type": "footer", "settings": { "nota": "Progetto editoriale indipendente" } }
+    "footer": { "type": "footer", "settings": { "nota": "Progetto editoriale indipendente", "menu": "footer" } }
   },
   "order": ["footer"]
 }

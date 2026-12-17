@@ -1,0 +1,25 @@
+{%- comment -%}
+  Foto con tre fonti, in ordine: immagine scelta nell'editor → media del prodotto → file negli asset del tema.
+  Parametri: image (immagine dell'editor), media (product.media[n]), asset (nome file), alt, width (px, default 1400),
+  height (px, per il file asset; default = width), sizes, loading ('lazy' | 'eager').
+  Se non c'è nessuna fonte non scrive nulla.
+{%- endcomment -%}
+{%- liquid
+  assign w = width | default: 1400
+  assign h = height | default: w
+  assign sz = sizes | default: '(min-width: 1000px) 560px, 92vw'
+  assign ld = loading | default: 'lazy'
+  assign fp = 'auto'
+  if ld == 'eager'
+    assign fp = 'high'
+  endif
+  # Testo alternativo: quello passato, altrimenti quello scritto sull'immagine in Shopify.
+  assign a = alt | default: image.alt | default: media.alt | default: media.preview_image.alt
+-%}
+{%- if image != blank -%}
+  {{ image | image_url: width: w | image_tag: loading: ld, fetchpriority: fp, sizes: sz, alt: a }}
+{%- elsif media != blank and media.preview_image -%}
+  {{ media.preview_image | image_url: width: w | image_tag: loading: ld, fetchpriority: fp, sizes: sz, alt: a }}
+{%- elsif asset != blank -%}
+  <img src="{{ asset | asset_url }}" alt="{{ a | escape }}" width="{{ w }}" height="{{ h }}" loading="{{ ld }}" fetchpriority="{{ fp }}">
+{%- endif -%}

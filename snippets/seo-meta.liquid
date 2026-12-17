@@ -1,0 +1,82 @@
+{%- comment -%}
+  SEO nel <head>: title, meta description, robots, Open Graph e Twitter.
+  Le voci SEO compilate nell'admin (titolo e descrizione per motori di ricerca) hanno sempre la precedenza:
+  i testi qui sotto servono solo quando quei campi sono vuoti.
+{%- endcomment -%}
+{%- liquid
+  assign titolo = page_title
+  case request.page_type
+    when 'product'
+      if page_title == product.title
+        assign tipo = product.type | downcase
+        if tipo contains 'cartolina'
+          assign suffisso = 'acm.seo.suffisso_cartolina' | t
+        else
+          assign suffisso = 'acm.seo.suffisso_stampa' | t
+        endif
+        assign titolo = titolo | append: ' · ' | append: suffisso
+      endif
+    when 'collection'
+      if page_title == collection.title and collection.handle != 'all'
+        assign suffisso = 'acm.seo.suffisso_collezione' | t
+        assign titolo = titolo | append: ' · ' | append: suffisso
+      endif
+  endcase
+  if current_tags
+    assign etichette = current_tags | join: ', '
+    assign titolo = titolo | append: ' · ' | append: etichette
+  endif
+  if current_page != 1
+    assign n_pagina = 'acm.generale.pagina' | t: page: current_page
+    assign titolo = titolo | append: ' · ' | append: n_pagina
+  endif
+  assign og_titolo = titolo
+  unless titolo contains shop.name
+    assign titolo = titolo | append: ' · ' | append: shop.name
+  endunless
+
+  assign descrizione = page_description | default: shop.description | default: settings.seo_descrizione | strip_html | strip_newlines | strip
+  assign descrizione = descrizione | truncate: 160
+
+  assign og_tipo = 'website'
+  if request.page_type == 'index'
+    assign og_titolo = shop.name
+  elsif request.page_type == 'product'
+    assign og_tipo = 'product'
+  elsif request.page_type == 'article'
+    assign og_tipo = 'article'
+  endif
+  assign og_img = page_image | default: settings.immagine_social
+-%}
+<title>{{ titolo | strip }}</title>
+{%- if descrizione != blank %}
+<meta name="description" content="{{ descrizione | escape }}">
+{%- endif %}
+{%- if request.page_type == 'search' or request.page_type == 'cart' or current_tags %}
+<meta name="robots" content="noindex, follow">
+{%- endif %}
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:title" content="{{ og_titolo | escape }}">
+<meta property="og:type" content="{{ og_tipo }}">
+<meta property="og:locale" content="it_IT">
+{%- if descrizione != blank %}
+<meta property="og:description" content="{{ descrizione | escape }}">
+{%- endif %}
+{%- if og_img != blank %}
+<meta property="og:image" content="https:{{ og_img | image_url: width: 1200 }}">
+<meta property="og:image:secure_url" content="https:{{ og_img | image_url: width: 1200 }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="{{ 1200 | divided_by: og_img.aspect_ratio | round }}">
+{%- if og_img.alt != blank %}<meta property="og:image:alt" content="{{ og_img.alt | escape }}">{% endif %}
+{%- endif %}
+{%- if request.page_type == 'product' %}
+{%- assign v = product.selected_or_first_available_variant %}
+<meta property="og:price:amount" content="{{ v.price | divided_by: 100.0 }}">
+<meta property="og:price:currency" content="{{ cart.currency.iso_code }}">
+{%- endif %}
+<meta name="twitter:card" content="{% if og_img != blank %}summary_large_image{% else %}summary{% endif %}">
+<meta name="twitter:title" content="{{ og_titolo | escape }}">
+{%- if descrizione != blank %}
+<meta name="twitter:description" content="{{ descrizione | escape }}">
+{%- endif %}
