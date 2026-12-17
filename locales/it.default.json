@@ -61,7 +61,8 @@
       "preordine": "Preordine",
       "spedizione": "Spedizione prevista: {{ data }}",
       "preordine_nota": "Articolo in preordine: lo stampiamo e lo spediamo dopo la chiusura dei preordini.",
-      "piazze": "Piazze"
+      "piazze": "Piazze",
+      "provenienza": "Provenienza"
     },
     "carrello": {
       "vuoto": "Il carrello è vuoto.",
@@ -102,7 +103,9 @@
       "nota_nascosta": "Apertura nascosta mentre è attiva la modalità «Prossimamente» (Impostazioni tema).",
       "stampe": "Stampe",
       "avvisami": "Avvisami",
-      "alt_mockup": "Tavola A e Tavola B di {{ citta }} incorniciate su parete"
+      "alt_mockup": "Tavola A e Tavola B di {{ citta }} incorniciate su parete",
+      "alt_tavola_a": "Tavola A di {{ citta }}, la maglia, incorniciata su parete",
+      "alt_tavola_b": "Tavola B di {{ citta }}, lo stadio, incorniciata su parete"
     },
     "cofanetto": {
       "dettagli": "Dettagli del cofanetto"
@@ -113,6 +116,21 @@
       "suffisso_collezione": "Stampe e cartoline di calcio",
       "tavola_alt": "{{ citta }}, Tavola {{ tipo }} illustrata",
       "cartolina_alt": "{{ citta }}, cartolina illustrata A6"
+    },
+    "archivio": {
+      "fondo": "Fondo",
+      "inventario": "Inv.",
+      "archivista": "Archivista"
+    },
+    "fascicoli": {
+      "fascicolo": "Fascicolo",
+      "apertura": "Apertura dell'archivio",
+      "apri": "Apri il fascicolo →",
+      "vuoto": "I primi fascicoli sono in preparazione.",
+      "vai_fondo": "Tutte le tavole del fondo {{ fondo }}",
+      "tutti": "Tutti i fascicoli",
+      "leggi": "Leggi il fascicolo",
+      "leggi_testo": "La stagione, i motivi della scelta, le fonti."
     }
   }
 }

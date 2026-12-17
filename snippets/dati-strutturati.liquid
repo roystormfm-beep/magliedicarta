@@ -3,6 +3,7 @@
   - Home: Organization + WebSite (con ricerca interna).
   - Prodotto: Product con un'offerta per variante (prezzo, disponibilità, preordine) + BreadcrumbList.
   - Collezione: BreadcrumbList.
+  - Fascicolo (articolo): Article.
   Il marchio è sempre il negozio: le tavole non sono prodotti ufficiali delle società.
 {%- endcomment -%}
 {%- liquid
@@ -148,6 +149,26 @@
     { "@type": "ListItem", "position": 1, "name": {{ 'acm.collezione.collezioni' | t | json }}, "item": {{ base | append: routes.collections_url | json }} },
     { "@type": "ListItem", "position": 2, "name": {{ collection.title | json }}, "item": {{ base | append: collection.url | json }} }
   ]
+}
+</script>
+{%- elsif request.page_type == 'article' and article.id != blank -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ article.title | json }},
+  "url": {{ base | append: article.url | json }},
+  "inLanguage": "it-IT",
+  "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "author": { "@type": "Person", "name": {{ article.author | json }} },
+  "publisher": { "@type": "Organization", "name": {{ shop.name | json }}, "url": {{ base | append: '/' | json }} }
+  {%- if article.image %},
+  "image": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}
+  {%- endif %}
+  {%- if article.excerpt_or_content != blank %},
+  "description": {{ article.excerpt_or_content | strip_html | truncatewords: 40 | json }}
+  {%- endif %}
 }
 </script>
 {%- endif -%}
