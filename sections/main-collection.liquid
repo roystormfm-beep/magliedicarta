@@ -16,12 +16,17 @@
 
   {%- paginate collection.products by 48 -%}
     {%- liquid
+      # Tre gruppi: cartoline (tipo «Cartolina»), set e cofanetti (tipo «Set»/«Cofanetto» o tag bundle/cofanetto), stampe (tutto il resto).
       assign n_dittici = 0
       assign n_cartoline = 0
+      assign n_set = 0
+      assign citta_asset = section.settings.citta_asset | downcase | remove: ' ' | split: ','
       for p in collection.products
         assign tipo = p.type | downcase
         if tipo contains 'cartolina'
           assign n_cartoline = n_cartoline | plus: 1
+        elsif tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto'
+          assign n_set = n_set | plus: 1
         else
           assign n_dittici = n_dittici | plus: 1
         endif
@@ -74,6 +79,7 @@
         {%- for p in collection.products -%}
           {%- assign tipo = p.type | downcase -%}
           {%- if tipo contains 'cartolina' -%}{%- continue -%}{%- endif -%}
+          {%- if tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto' -%}{%- continue -%}{%- endif -%}
           {%- liquid
             assign i = i | plus: 1
             assign annata = p.metafields.custom.annata.value | default: p.title
@@ -89,13 +95,21 @@
             # Senza metafield tavola_a/tavola_b si usano le prime due foto del prodotto.
             assign img_a = p.metafields.custom.tavola_a.value | default: p.media[0].preview_image
             assign img_b = p.metafields.custom.tavola_b.value | default: p.media[1].preview_image
+            # Senza foto: le tavole negli asset del tema (tavola-a-<città>.jpg), per le città elencate nelle impostazioni.
+            assign citta_h = citta | handleize
+            assign asset_a = blank
+            assign asset_b = blank
+            if citta_asset contains citta_h
+              assign asset_a = 'tavola-a-' | append: citta_h | append: '.jpg'
+              assign asset_b = 'tavola-b-' | append: citta_h | append: '.jpg'
+            endif
           -%}
           <div class="acm-dittico" style="{% render 'piazza-style', product: p %}">
             <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-              {%- render 'tavola', tipo: 'A', width: 250, citta: citta, dati: dati_a, image: img_a, motivo: p_motivo -%}
+              {%- render 'tavola', tipo: 'A', width: 250, citta: citta, dati: dati_a, image: img_a, asset: asset_a, motivo: p_motivo -%}
             </a>
             <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-              {%- render 'tavola', tipo: 'B', width: 250, citta: citta, dati: dati_b, image: img_b -%}
+              {%- render 'tavola', tipo: 'B', width: 250, citta: citta, dati: dati_b, image: img_b, asset: asset_b -%}
             </a>
             <div class="acm-dittico__info">
               <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.collezione.dittico_n' | t }} {% if i < 10 %}0{% endif %}{{ i }}</span>
@@ -133,9 +147,16 @@
       </section>
     {%- endif -%}
 
+    {%- liquid
+      assign num_sez = 0
+      if n_dittici > 0
+        assign num_sez = num_sez | plus: 1
+      endif
+    -%}
     {%- if n_cartoline > 0 -%}
+      {%- assign num_sez = num_sez | plus: 1 -%}
       <section class="acm-coll-maglie">
-        {%- capture num_maglie %}{% if n_dittici > 0 %}02{% else %}01{% endif %}{% endcapture -%}
+        {%- capture num_maglie %}0{{ num_sez }}{% endcapture -%}
         {%- render 'titolo-sezione', numero: num_maglie, testo: section.settings.titolo_maglie, size: 'm' -%}
         <div class="acm-coll-maglie__fila">
           {%- assign j = 0 -%}
@@ -144,8 +165,65 @@
             {%- unless tipo contains 'cartolina' -%}{%- continue -%}{%- endunless -%}
             {%- assign j = j | plus: 1 -%}
             {%- capture num %}{% if j < 10 %}0{% endif %}{{ j }}{% endcapture -%}
-            <a href="{{ p.url }}" aria-label="{{ p.title | escape }}">
-              {%- render 'cartolina-prodotto', product: p, width: 200, numero: num -%}
+            {%- liquid
+              # Prodotto unico con variante «Piazza»: nella pagina di una città si mostra la variante di quella città.
+              assign v_citta = nil
+              for v in p.variants
+                for o in v.options
+                  if o == nome_col
+                    assign v_citta = v
+                    break
+                  endif
+                endfor
+                if v_citta
+                  break
+                endif
+              endfor
+              assign url_c = p.url
+              assign img_c = nil
+              assign citta_c = nil
+              if v_citta
+                assign url_c = v_citta.url
+                assign img_c = v_citta.featured_image
+                assign citta_c = nome_col
+              endif
+            -%}
+            <a href="{{ url_c }}" aria-label="{{ p.title | escape }}">
+              {%- render 'cartolina-prodotto', product: p, width: 200, numero: num, citta_forzata: citta_c, immagine: img_c -%}
+            </a>
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if n_set > 0 -%}
+      {%- assign num_sez = num_sez | plus: 1 -%}
+      <section class="acm-coll-set">
+        {%- capture num_set %}0{{ num_sez }}{% endcapture -%}
+        {%- render 'titolo-sezione', numero: num_set, testo: section.settings.titolo_set, size: 'm' -%}
+        <div class="acm-coll-set__fila">
+          {%- for p in collection.products -%}
+            {%- assign tipo = p.type | downcase -%}
+            {%- if tipo contains 'cartolina' -%}{%- continue -%}{%- endif -%}
+            {%- unless tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto' -%}{%- continue -%}{%- endunless -%}
+            {%- liquid
+              assign nome_h = nome_col | handleize
+              assign asset_s = blank
+              if citta_asset contains nome_h
+                assign asset_s = 'tavola-a-b-' | append: nome_h | append: '.jpg'
+              endif
+            -%}
+            <a class="acm-coll-set__card" href="{{ p.url }}">
+              <span class="acm-coll-set__foto">
+                {%- render 'foto', media: p.featured_media, asset: asset_s, alt: p.title, width: 800, height: 600, sizes: '(min-width: 760px) 320px, 90vw' -%}
+              </span>
+              <span class="acm-coll-set__titolo">{{ p.title }}</span>
+              <span class="acm-mono acm-mono--s">
+                {%- if p.price_varies -%}{{ 'acm.prodotto.da' | t }} {% endif -%}
+                {{ p.price_min | money }}
+                {%- if p.compare_at_price_min > p.price_min %} <s>{{ p.compare_at_price_min | money }}</s>{% endif -%}
+              </span>
+              <span class="acm-btn acm-btn--secondary">{{ 'acm.collezione.scheda' | t }}</span>
             </a>
           {%- endfor -%}
         </div>
@@ -174,9 +252,11 @@
   "settings": [
     { "type": "text", "id": "titolo_dittici", "label": "Titolo stampe", "default": "Tavole" },
     { "type": "text", "id": "titolo_maglie", "label": "Titolo cartoline", "default": "Maglie di Carta" },
+    { "type": "text", "id": "titolo_set", "label": "Titolo set e cofanetti", "default": "Set e cofanetti" },
+    { "type": "text", "id": "citta_asset", "label": "Città con tavole negli asset del tema", "default": "catania,foggia,matera,taranto", "info": "Separate da virgola. Per queste città, se il prodotto non ha foto, si usano tavola-a-<città>.jpg e tavola-b-<città>.jpg." },
     { "type": "text", "id": "nota_stampa", "label": "Nota sulla stampa", "default": "Stampa su carta avorio" },
     { "type": "text", "id": "blog_fascicoli", "label": "Handle del blog Fascicoli", "default": "fascicoli", "info": "L'articolo con il tag fondo-<handle della collezione> compare come «Leggi il fascicolo»." },
-    { "type": "paragraph", "content": "I prodotti con tipo «Cartolina» compaiono tra le Maglie di Carta, tutti gli altri tra i dittici." }
+    { "type": "paragraph", "content": "Tipo «Cartolina»: Maglie di Carta. Tipo «Set» o «Cofanetto» (o tag bundle/cofanetto): Set e cofanetti. Tutti gli altri: Tavole." }
   ]
 }
 {% endschema %}

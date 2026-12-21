@@ -4,7 +4,9 @@
   - tipo: 'A' (trama tessile) | 'B' (stadio/curva a tinte piatte e retino). Default 'A'.
   - width: larghezza in px (default 360). La tavola non supera mai il contenitore.
   - citta, dati, motto
-  - image: illustrazione vera (metafield file). Senza, Tavola A usa la Trama e Tavola B il retino.
+  - image: illustrazione vera (metafield file o foto del prodotto).
+  - asset: oppure il nome di un file negli asset del tema (es. tavola-a-catania.jpg).
+  Senza nessuna delle due, Tavola A usa la Trama e Tavola B il retino.
   - motivo: motivo della Trama segnaposto.
   - loading: 'lazy' (default) | 'eager' per la prima immagine visibile della pagina.
 {%- endcomment -%}
@@ -23,9 +25,11 @@
 -%}
 <div class="acm-tavola" style="--w:{{ w }}px">
   <div class="acm-tavola__in">
-    <div class="acm-tavola__campo{% if image == blank and t == 'B' %} acm-tavola__campo--B{% endif %}">
+    <div class="acm-tavola__campo{% if image == blank and asset == blank and t == 'B' %} acm-tavola__campo--B{% endif %}">
       {%- if image != blank -%}
         {{ image | image_url: width: 1000 | image_tag: loading: ld, fetchpriority: fp, sizes: '(min-width: 760px) 360px, 90vw', alt: alt_t }}
+      {%- elsif asset != blank -%}
+        <img src="{{ asset | asset_url }}" alt="{{ alt_t | escape }}" width="1000" height="1333" loading="{{ ld }}" fetchpriority="{{ fp }}">
       {%- elsif t == 'A' -%}
         {%- render 'trama', motivo: motivo -%}
       {%- endif -%}
