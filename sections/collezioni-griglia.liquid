@@ -1,5 +1,13 @@
 {%- liquid
+  assign nascondi = false
+  if settings.prossimamente and section.settings.nascondi_prossimamente
+    assign nascondi = true
+  endif
   assign lista = section.settings.collections
+  assign solo_citta = section.settings.solo_citta
+  if section.settings.collections != blank
+    assign solo_citta = false
+  endif
   if lista == blank
     assign lista = collections
   endif
@@ -8,11 +16,14 @@
     if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0
       continue
     endif
+    if solo_citta and c.metafields.custom.annata.value == blank
+      continue
+    endif
     assign totale = totale | plus: 1
   endfor
   assign n = 0
 -%}
-{%- if totale > 0 -%}
+{%- if totale > 0 and nascondi == false -%}
 <section class="acm-collezioni">
   <div class="acm-collezioni__testa">
     {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: 'm' -%}
@@ -21,12 +32,13 @@
   <div class="acm-collezioni__griglia">
     {%- for c in lista -%}
       {%- if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
+      {%- if solo_citta and c.metafields.custom.annata.value == blank -%}{%- continue -%}{%- endif -%}
       {%- assign n = n | plus: 1 -%}
       {%- render 'collezione-tile', collection: c, n: n -%}
     {%- endfor -%}
   </div>
 </section>
-{%- elsif request.design_mode -%}
+{%- elsif request.design_mode and nascondi == false -%}
   <p class="acm-nota-editor acm-mono acm-mono--s">{{ 'acm.collezione.nascosta' | t }}</p>
 {%- endif -%}
 
@@ -36,7 +48,9 @@
   "settings": [
     { "type": "text", "id": "numero", "label": "Numero", "default": "01" },
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Collezioni" },
-    { "type": "collection_list", "id": "collections", "label": "Collezioni cittadine", "info": "Vuoto: tutte le collezioni del negozio." }
+    { "type": "collection_list", "id": "collections", "label": "Collezioni cittadine", "info": "Vuoto: le collezioni del negozio (vedi sotto)." },
+    { "type": "checkbox", "id": "solo_citta", "label": "Solo collezioni delle città", "default": true, "info": "Con la lista vuota mostra solo le collezioni con il metafield custom.annata (le città), non Regali, Stampe, Cartoline." },
+    { "type": "checkbox", "id": "nascondi_prossimamente", "label": "Nascondi con «Negozio in arrivo» attivo", "default": true, "info": "La sezione Prossimamente mostra già le città." }
   ],
   "presets": [{ "name": "Collezioni" }]
 }

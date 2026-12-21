@@ -1,5 +1,13 @@
 {%- liquid
+  assign nascondi = false
+  if settings.prossimamente and section.settings.nascondi_prossimamente
+    assign nascondi = true
+  endif
+  assign col_cart = collections[section.settings.collezione_cartoline]
   assign da_mostrare = section.settings.products.size | default: 0
+  if da_mostrare == 0 and col_cart.products_count > 0
+    assign da_mostrare = col_cart.products_count
+  endif
   if da_mostrare == 0
     for c in collections
       if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0
@@ -10,7 +18,7 @@
     endfor
   endif
 -%}
-{%- if da_mostrare > 0 -%}
+{%- if da_mostrare > 0 and nascondi == false -%}
 <section class="acm-maglie">
   <div class="acm-maglie__testo">
     {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: 'm' -%}
@@ -27,8 +35,31 @@
           {%- render 'cartolina-prodotto', product: p, width: 190, numero: num -%}
         </a>
       {%- endfor -%}
+    {%- elsif col_cart.products_count > 0 -%}
+      {%- comment -%} Senza prodotti scelti: le prime tre piazze (varianti) delle cartoline, con la foto della variante. {%- endcomment -%}
+      {%- assign n = 0 -%}
+      {%- for p in col_cart.products -%}
+        {%- assign tipo = p.type | downcase -%}
+        {%- unless tipo contains 'cartolina' -%}{%- continue -%}{%- endunless -%}
+        {%- for v in p.variants -%}
+          {%- if n >= 3 -%}{%- break -%}{%- endif -%}
+          {%- assign n = n | plus: 1 -%}
+          {%- assign num = n | prepend: '0' -%}
+          {%- liquid
+            assign citta_v = blank
+            assign img_v = v.featured_image
+            unless p.has_only_default_variant
+              assign citta_v = v.option1
+            endunless
+          -%}
+          <a href="{{ v.url }}" aria-label="{{ p.title | escape }}{% if citta_v != blank %} · {{ citta_v | escape }}{% endif %}">
+            {%- render 'cartolina-prodotto', product: p, width: 190, numero: num, citta_forzata: citta_v, immagine: img_v -%}
+          </a>
+        {%- endfor -%}
+        {%- if n >= 3 -%}{%- break -%}{%- endif -%}
+      {%- endfor -%}
     {%- else -%}
-      {%- comment -%} Senza prodotti scelti: una cartolina per ciascuna delle prime tre collezioni. {%- endcomment -%}
+      {%- comment -%} Senza cartoline: una cartolina per ciascuna delle prime tre collezioni. {%- endcomment -%}
       {%- assign n = 0 -%}
       {%- for c in collections -%}
         {%- if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
@@ -47,13 +78,14 @@
           endif
         -%}
         <a href="{{ c.url }}" aria-label="{{ c.title | escape }}" style="{% render 'piazza-style', collection: c %}">
-          {%- render 'cartolina', width: 190, numero: num, citta: c.title, dati: dati -%}
+          {%- assign nome_c = c.title | split: ' · ' | first -%}
+          {%- render 'cartolina', width: 190, numero: num, citta: nome_c, dati: dati -%}
         </a>
       {%- endfor -%}
     {%- endif -%}
   </div>
 </section>
-{%- elsif request.design_mode -%}
+{%- elsif request.design_mode and nascondi == false -%}
   <p class="acm-nota-editor acm-mono acm-mono--s">{{ 'acm.maglie.nascosta' | t }}</p>
 {%- endif -%}
 
@@ -66,7 +98,9 @@
     { "type": "textarea", "id": "testo", "label": "Testo", "default": "Cartoline A6 dedicate a colletti, polsini e trame delle maglie d'epoca. Numerate, con retro da spedire." },
     { "type": "text", "id": "link_label", "label": "Link", "default": "Vedi la serie" },
     { "type": "url", "id": "link_url", "label": "Destinazione del link" },
-    { "type": "product_list", "id": "products", "label": "Cartoline in vetrina", "limit": 3, "info": "Vuoto: una cartolina per ciascuna delle prime tre collezioni." }
+    { "type": "product_list", "id": "products", "label": "Cartoline in vetrina", "limit": 3, "info": "Vuoto: le prime tre piazze della collezione cartoline qui sotto." },
+    { "type": "text", "id": "collezione_cartoline", "label": "Handle della collezione cartoline", "default": "cartoline-a6-maglie-di-carta" },
+    { "type": "checkbox", "id": "nascondi_prossimamente", "label": "Nascondi con «Negozio in arrivo» attivo", "default": true }
   ],
   "presets": [{ "name": "Maglie di Carta" }]
 }

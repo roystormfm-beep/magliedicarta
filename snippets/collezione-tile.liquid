@@ -1,6 +1,6 @@
 {%- comment -%}
   Riquadro di una collezione cittadina nella griglia «Collezioni».
-  Parametri: collection, n (numero d'ordine, da 1).
+  Parametri: collection, n (numero d'ordine, da 1), citta_asset (facoltativo: handle con dittico negli asset, separati da virgola).
 {%- endcomment -%}
 {%- liquid
   assign motivi = 'righe,bande,gessato,quadri' | split: ','
@@ -8,12 +8,18 @@
   assign motivo = collection.metafields.custom.motivo.value | default: motivi[idx]
   assign dittici = 0
   assign cartoline = 0
+  assign prima_stampa = nil
   for p in collection.products
     assign tipo = p.type | downcase
     if tipo contains 'cartolina'
       assign cartoline = cartoline | plus: 1
+    elsif tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto'
+      continue
     else
       assign dittici = dittici | plus: 1
+      if prima_stampa == nil
+        assign prima_stampa = p
+      endif
     endif
   endfor
   assign annata = collection.metafields.custom.annata.value
@@ -22,12 +28,25 @@
   if nome == blank
     assign nome = collection.title | split: ' · ' | first | split: ' - ' | first
   endif
-  assign img = collection.featured_image
+  # Copertina: immagine della collezione → dittico negli asset (città elencate) → foto della prima stampa.
+  # Non si usa collection.featured_image: ripiega sul primo prodotto, che può essere un set di un'altra città.
+  assign img = collection.image
+  assign asset_img = blank
+  if img == blank
+    assign citta_asset = citta_asset | default: 'catania,foggia,matera,taranto' | downcase | remove: ' ' | split: ','
+    if citta_asset contains collection.handle
+      assign asset_img = 'tavola-a-b-' | append: collection.handle | append: '.jpg'
+    elsif prima_stampa
+      assign img = prima_stampa.featured_media.preview_image
+    endif
+  endif
 -%}
 <a class="acm-tile" href="{{ collection.url }}" style="{% render 'piazza-style', collection: collection %}">
   <span class="acm-tile__frame">
     {%- if img -%}
       {{ img | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 260px, 45vw', alt: '' }}
+    {%- elsif asset_img != blank -%}
+      <img src="{{ asset_img | asset_url }}" alt="" width="600" height="800" loading="lazy">
     {%- else -%}
       {%- render 'trama', motivo: motivo -%}
     {%- endif -%}
