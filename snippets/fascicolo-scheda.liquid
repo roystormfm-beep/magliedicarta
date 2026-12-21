@@ -1,0 +1,54 @@
+{%- comment -%}
+  Testata d'archivio di un fascicolo (articolo del blog «Fascicoli»).
+  Parametri: article, livello ('elenco' | 'articolo').
+  Dati letti dai tag dell'articolo:
+    - fascicolo-NN      → numero del fascicolo (es. fascicolo-00, fascicolo-01)
+    - fondo-<handle>    → collezione della città (es. fondo-foggia): annata, categoria e colore di piazza
+  Sigla d'inventario: metafield di collezione custom.sigla, altrimenti CT/FG/MT/TA/AV, altrimenti le prime due lettere.
+{%- endcomment -%}
+{%- liquid
+  assign numero = ''
+  assign fondo = nil
+  for t in article.tags
+    assign tl = t | downcase | strip
+    if tl contains 'fascicolo-'
+      assign numero = tl | remove: 'fascicolo-'
+    elsif tl contains 'fondo-'
+      assign h = tl | remove: 'fondo-'
+      assign fondo = collections[h]
+    endif
+  endfor
+  assign sigla = ''
+  if fondo != blank
+    assign sigla = fondo.metafields.custom.sigla.value
+    if sigla == blank
+      case fondo.handle
+        when 'catania'
+          assign sigla = 'CT'
+        when 'foggia'
+          assign sigla = 'FG'
+        when 'matera'
+          assign sigla = 'MT'
+        when 'taranto'
+          assign sigla = 'TA'
+        when 'avellino'
+          assign sigla = 'AV'
+        else
+          assign sigla = fondo.handle | slice: 0, 2 | upcase
+      endcase
+    endif
+    assign annata = fondo.metafields.custom.annata.value
+    assign serie = fondo.metafields.custom.serie.value
+  endif
+-%}
+<div class="acm-fascicolo-testa acm-mono acm-mono--s"{% if fondo != blank %} style="{% render 'piazza-style', collection: fondo %}"{% endif %}>
+  <span class="acm-fascicolo-testa__timbro">{%- render 'timbro', decorative: true -%}</span>
+  <span class="acm-rosso">{{ 'acm.fascicoli.fascicolo' | t }}{% if numero != blank %} {{ numero }}{% endif %}</span>
+  {%- if fondo != blank -%}
+    <span>{{ 'acm.archivio.fondo' | t }} {{ fondo.title }}{% if sigla != blank %} · {{ sigla }}{% endif %}</span>
+    {%- if annata != blank or serie != blank -%}<span>{{ annata }}{% if annata != blank and serie != blank %} · {% endif %}{{ serie }}</span>{%- endif -%}
+  {%- elsif livello == 'articolo' -%}
+    <span>{{ 'acm.fascicoli.apertura' | t }}</span>
+  {%- endif -%}
+  {%- if livello == 'articolo' and article.published_at -%}<span>{{ article.published_at | date: '%d.%m.%Y' }}</span>{%- endif -%}
+</div>

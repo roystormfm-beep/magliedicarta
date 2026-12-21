@@ -28,6 +28,7 @@
   assign motivo = product.metafields.custom.motivo.value | default: col.metafields.custom.motivo.value
   assign carta = product.metafields.custom.carta.value | default: section.settings.carta
   assign stampa = product.metafields.custom.stampa.value | default: section.settings.stampa
+  assign provenienza = product.metafields.custom.provenienza.value | default: section.settings.provenienza
 
   assign dati = annata
   if serie != blank
@@ -121,7 +122,17 @@
                 assign vt = v.title | downcase
                 assign misura = v.metafields.custom.misura.value
                 if misura == blank
-                  if vt contains 'dittico'
+                  if vt contains 'a3'
+                    assign misura = '29,7 × 42 cm'
+                    if vt contains 'dittico'
+                      assign misura = '2 × 29,7 × 42 cm'
+                    endif
+                  elsif vt contains 'a4'
+                    assign misura = '21 × 29,7 cm'
+                    if vt contains 'dittico'
+                      assign misura = '2 × 21 × 29,7 cm'
+                    endif
+                  elsif vt contains 'dittico'
                     assign misura = '2 × 30 × 40 cm'
                   elsif vt contains 'cartolina'
                     assign misura = '10,5 × 14,8 cm'
@@ -175,7 +186,17 @@
         assign vt = variant.title | downcase
         assign misura_corrente = variant.metafields.custom.misura.value
         if misura_corrente == blank
-          if vt contains 'dittico'
+          if vt contains 'a3'
+            assign misura_corrente = '29,7 × 42 cm'
+            if vt contains 'dittico'
+              assign misura_corrente = '2 × 29,7 × 42 cm'
+            endif
+          elsif vt contains 'a4'
+            assign misura_corrente = '21 × 29,7 cm'
+            if vt contains 'dittico'
+              assign misura_corrente = '2 × 21 × 29,7 cm'
+            endif
+          elsif vt contains 'dittico'
             assign misura_corrente = '2 × 30 × 40 cm'
           elsif vt contains 'cartolina'
             assign misura_corrente = '10,5 × 14,8 cm'
@@ -191,6 +212,7 @@
         {%- if misura_corrente != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.formato' | t }}</dt><dd data-acm-misura>{{ misura_corrente }}</dd>{%- endif -%}
         {%- if carta != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.carta' | t }}</dt><dd>{{ carta }}</dd>{%- endif -%}
         {%- if stampa != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.stampa' | t }}</dt><dd>{{ stampa }}</dd>{%- endif -%}
+        {%- if provenienza != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.provenienza' | t }}</dt><dd>{{ provenienza }}</dd>{%- endif -%}
       </dl>
 
       {%- if product.description != blank -%}
@@ -207,7 +229,8 @@
   "name": "Scheda prodotto",
   "settings": [
     { "type": "text", "id": "carta", "label": "Carta (predefinita)", "default": "Avorio 300 g", "info": "Si può sovrascrivere per prodotto con il metafield custom.carta." },
-    { "type": "text", "id": "stampa", "label": "Stampa (predefinita)", "default": "Tinte piatte e retino", "info": "Metafield per prodotto: custom.stampa." }
+    { "type": "text", "id": "stampa", "label": "Stampa (predefinita)", "default": "Tinte piatte e retino", "info": "Metafield per prodotto: custom.stampa." },
+    { "type": "text", "id": "provenienza", "label": "Provenienza (predefinita)", "default": "Digitale, revisione a mano", "info": "Come è nata la tavola. Metafield per prodotto: custom.provenienza (per esempio «Disegno di …»)." }
   ]
 }
 {% endschema %}

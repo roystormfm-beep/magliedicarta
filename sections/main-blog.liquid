@@ -1,15 +1,44 @@
-<section class="acm-pagina" style="max-width:none">
-  {%- render 'titolo-sezione', testo: blog.title, size: 'l', heading: 'h1' -%}
+{%- comment -%}
+  Elenco dei fascicoli (blog). Ogni articolo è una scheda d'archivio:
+  numero (tag fascicolo-NN), fondo (tag fondo-<handle collezione>), titolo, estratto.
+  Ordine: quello di Shopify (più recente prima).
+{%- endcomment -%}
+<section class="acm-fascicoli">
+  <div class="acm-fascicoli__testa">
+    {%- if section.settings.occhiello != blank -%}<span class="acm-mono acm-mono--s acm-rosso">{{ section.settings.occhiello }}</span>{%- endif -%}
+    {%- render 'titolo-sezione', testo: blog.title, size: 'l', heading: 'h1' -%}
+    {%- if section.settings.introduzione != blank -%}<div class="acm-rte acm-fascicoli__intro">{{ section.settings.introduzione }}</div>{%- endif -%}
+  </div>
   {%- paginate blog.articles by 12 -%}
-    <ul class="acm-risultati">
-      {%- for a in blog.articles -%}
-        <li><a href="{{ a.url }}"><span class="acm-display" style="font-size:var(--fs-display-s)">{{ a.title }}</span><span class="acm-mono acm-mono--s">{{ a.published_at | date: '%d.%m.%Y' }}</span></a></li>
-      {%- endfor -%}
-    </ul>
+    {%- if blog.articles.size > 0 -%}
+      <ul class="acm-fascicoli__elenco">
+        {%- for a in blog.articles -%}
+          <li>
+            <a class="acm-fascicolo-card" href="{{ a.url }}">
+              {%- if a.image -%}
+                <span class="acm-fascicolo-card__img">{{ a.image | image_url: width: 720 | image_tag: loading: 'lazy', sizes: '(min-width: 900px) 360px, 100vw', alt: a.image.alt | default: a.title }}</span>
+              {%- endif -%}
+              {%- render 'fascicolo-scheda', article: a, livello: 'elenco' -%}
+              <span class="acm-fascicolo-card__titolo">{{ a.title }}</span>
+              {%- if a.excerpt_or_content != blank -%}<span class="acm-fascicolo-card__estratto">{{ a.excerpt_or_content | strip_html | truncatewords: 28 }}</span>{%- endif -%}
+              <span class="acm-mono acm-mono--s acm-fascicolo-card__apri">{{ 'acm.fascicoli.apri' | t }}</span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <p class="acm-vuoto">{{ 'acm.fascicoli.vuoto' | t }}</p>
+    {%- endif -%}
     {%- if paginate.pages > 1 -%}<nav class="acm-paginazione acm-mono acm-mono--s" aria-label="{{ 'acm.generale.paginazione' | t }}">{{ paginate | default_pagination }}</nav>{%- endif -%}
   {%- endpaginate -%}
 </section>
 
 {% schema %}
-{ "name": "Blog", "settings": [] }
+{
+  "name": "Elenco fascicoli",
+  "settings": [
+    { "type": "text", "id": "occhiello", "label": "Occhiello", "default": "Dall'archivio" },
+    { "type": "richtext", "id": "introduzione", "label": "Introduzione", "default": "<p>Ogni città è un fondo, ogni fondo ha il suo fascicolo: la stagione scelta, perché l'abbiamo scelta, cosa si vedeva dalla tribuna.</p>" }
+  ]
+}
 {% endschema %}

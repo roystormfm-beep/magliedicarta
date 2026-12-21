@@ -12,7 +12,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · La Curva",
             "colore": "#4A8FD0",
             "motivo": "righe",
-            "immagine_tema": "mockup-catania.jpg"
+            "immagine_tema": "tavola-a-b-catania.jpg",
+            "tavola_a_tema": "tavola-a-catania.jpg",
+            "tavola_b_tema": "tavola-b-catania.jpg"
           }
         },
         "foggia": {
@@ -24,7 +26,9 @@
             "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
             "colore": "#B5121B",
             "motivo": "righe",
-            "immagine_tema": "mockup-foggia.jpg"
+            "immagine_tema": "tavola-a-b-foggia.jpg",
+            "tavola_a_tema": "tavola-a-foggia.jpg",
+            "tavola_b_tema": "tavola-b-foggia.jpg"
           }
         },
         "matera": {
@@ -36,19 +40,23 @@
             "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
             "colore": "#2F6DB5",
             "motivo": "righe",
-            "immagine_tema": "mockup-matera.jpg"
+            "immagine_tema": "tavola-a-b-matera.jpg",
+            "tavola_a_tema": "tavola-a-matera.jpg",
+            "tavola_b_tema": "tavola-b-matera.jpg"
           }
         },
         "taranto": {
           "type": "citta",
           "settings": {
             "citta": "Taranto",
-            "dati": "Stagione 1980-81 · Serie B",
-            "motto": "Rossoblù, unico grande amore",
+            "dati": "Stagione 1977-78 · Serie B",
+            "motto": "Trentuno stagioni in Serie B",
             "stampe": "Tavola A · Maglia, Tavola B · La Curva",
             "colore": "#1F3A93",
             "motivo": "righe",
-            "immagine_tema": "mockup-taranto.jpg"
+            "immagine_tema": "tavola-a-b-taranto.jpg",
+            "tavola_a_tema": "tavola-a-taranto.jpg",
+            "tavola_b_tema": "tavola-b-taranto.jpg"
           }
         },
         "dettaglio-motto": {
@@ -83,7 +91,7 @@
         "dettaglio-trama"
       ],
       "settings": {
-        "immagine_tema": "tavola-b-taranto.jpg",
+        "immagine_tema": "stampa-tavola-b-taranto.jpg",
         "didascalia": "Taranto · Tavola B · La Curva"
       }
     },
@@ -98,10 +106,26 @@
     "maglie": {
       "type": "maglie-di-carta",
       "settings": {}
+    },
+    "archivio": {
+      "type": "archivio-racconto",
+      "settings": {
+        "occhiello": "L'archivio",
+        "numero": "",
+        "titolo": "Un archivio per il calcio che non finisce in prima pagina.",
+        "dimensione": "m",
+        "titolo_principale": false,
+        "introduzione": "<p>Stadi, maglie e piazze della provincia italiana, schedati e illustrati uno per uno. L'archivista è Francesco Ignazio Minervini, giornalista sportivo dal 2008 al 2015 e fondatore della redazione di mondocalcio.info.</p>",
+        "firma": "Francesco Ignazio Minervini",
+        "ruolo": "archivista",
+        "link_label": "Chi siamo",
+        "link_url": ""
+      }
     }
   },
   "order": [
     "prossimamente",
+    "archivio",
     "apertura",
     "collezioni",
     "maglie"

@@ -1,0 +1,86 @@
+{
+  "sections": {
+    "racconto": {
+      "type": "archivio-racconto",
+      "blocks": {
+        "archivio": {
+          "type": "capitolo",
+          "settings": {
+            "titolo": "L'archivio",
+            "testo": "<p>Archivio Calcio Minore conserva quello che di solito non si conserva: il calcio di provincia. Gli stadi con la tribuna in ferro, le curve dove tutti si conoscono per nome, le maglie degli anni 70, 80 e 90 con fantasie che oggi nessuno avrebbe il coraggio di disegnare. Ogni città è un fondo. Ogni tavola è una scheda, numerata e timbrata.</p>"
+          }
+        },
+        "origine": {
+          "type": "capitolo",
+          "settings": {
+            "titolo": "Da dove viene",
+            "testo": "<p>Sono cresciuto tra i filati. I miei genitori hanno fondato un maglificio, e da loro ho imparato che una maglia è fatta di scelte: un colore, una trama, un dettaglio rifinito a mano. Da lì vengono la passione per le maglie da calcio, il collezionismo e l'amore per le cose fatte con cura. Questo archivio è il punto in cui si incontrano.</p>"
+          }
+        },
+        "archivista": {
+          "type": "capitolo",
+          "settings": {
+            "titolo": "L'archivista",
+            "testo": "<p>Mi chiamo Francesco Ignazio Minervini e il calcio l'ho sempre raccontato. Dal 2008 al 2015 ho scritto per le testate del network TuttoMercatoWeb e per Calciomercato.com, seguendo soprattutto il Bari e la Juventus. Poi ho fondato mondocalcio.info: una redazione di volontari, un inviato per ogni squadra dalla Serie C alla Serie A, ognuno con le sue testimonianze dal campo. È stato il mio primo archivio, fatto di voci. Questo è il secondo, fatto di tavole.</p>"
+          }
+        },
+        "schede": {
+          "type": "capitolo",
+          "settings": {
+            "titolo": "Come nascono le schede",
+            "testo": "<p>Oggi ogni tavola nasce in archivio: la costruiamo con strumenti digitali e la rivediamo a mano, dettaglio per dettaglio, come si controlla una maglia prima che lasci il laboratorio. I primi fondi aperti sono Catania, Foggia, Matera e Taranto.</p>"
+          }
+        },
+        "futuro": {
+          "type": "capitolo",
+          "settings": {
+            "titolo": "Dove vogliamo arrivare",
+            "testo": "<p>Il sogno è portare l'archivio in giro per l'Italia e oltre, coinvolgendo artisti e società calcistiche, fino a farne un vero archivio storico del calcio di provincia. Se disegni, se guidi una società o se hai una piazza nel cuore, scrivici: il prossimo fondo può essere il tuo.</p>"
+          }
+        },
+        "scheda": {
+          "type": "scheda",
+          "settings": {
+            "fondo": "Fondo Foggia",
+            "inventario": "FG-003",
+            "provenienza": "Archivio ACM",
+            "archivista": "Archiviata da F. I. Minervini",
+            "didascalia": "Il timbro che accompagna ogni tavola: fondo, numero d'inventario, chi l'ha realizzata."
+          }
+        },
+        "manifesto": {
+          "type": "manifesto",
+          "settings": {
+            "numero": "",
+            "titolo": "Manifesto",
+            "punti": "Il calcio di provincia merita un archivio.\nOgni città è un fondo, ogni tavola una scheda.\nArchiviamo quello che si vede dalla tribuna: stadi, colori, maglie.\nLe fantasie più strane degli anni 70, 80 e 90 sono patrimonio, non errori.\nOgni scheda dice come è stata fatta.\nNessuna tavola esce senza un occhio umano che l'abbia rivista.\nNessuna tavola esce senza numero e timbro."
+          }
+        }
+      },
+      "block_order": [
+        "archivio",
+        "origine",
+        "archivista",
+        "schede",
+        "futuro",
+        "scheda",
+        "manifesto"
+      ],
+      "settings": {
+        "occhiello": "Chi siamo",
+        "numero": "",
+        "titolo": "Il calcio di provincia, in archivio",
+        "dimensione": "l",
+        "titolo_principale": true,
+        "introduzione": "",
+        "firma": "Francesco Ignazio Minervini",
+        "ruolo": "archivista",
+        "link_label": "Apri i fondi",
+        "link_url": "/collections/all"
+      }
+    }
+  },
+  "order": [
+    "racconto"
+  ]
+}
