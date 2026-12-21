@@ -3,7 +3,23 @@
 {%- else -%}
 {%- liquid
   assign col = section.settings.collection
-  assign citta = col.title | default: 'Taranto'
+  # Senza collezione scelta: la prima collezione di città (con il metafield custom.annata).
+  if col == blank
+    for c in collections
+      if c.products_count > 0 and c.metafields.custom.annata.value != blank
+        assign col = c
+        break
+      endif
+    endfor
+  endif
+  assign citta = col.metafields.custom.citta.value | default: col.title | default: 'Taranto' | split: ' · ' | first
+  assign asset_mockup = section.settings.mockup_tema
+  if asset_mockup == blank and col != blank
+    assign citta_asset = 'catania,foggia,matera,taranto' | split: ','
+    if citta_asset contains col.handle
+      assign asset_mockup = 'tavola-a-b-' | append: col.handle | append: '.jpg'
+    endif
+  endif
   assign annata = col.metafields.custom.annata.value
   assign kicker = section.settings.kicker
   if col != blank and annata != blank
@@ -29,11 +45,11 @@
     <div class="acm-hero__azioni">
       <a class="acm-btn acm-btn--primary" href="{{ url_primario }}">{{ section.settings.cta_primaria }}</a>
       {%- if section.settings.cta_secondaria != blank -%}
-        <a class="acm-btn acm-btn--secondary" href="{{ section.settings.cta_secondaria_url | default: routes.collections_url }}">{{ section.settings.cta_secondaria }}</a>
+        <a class="acm-btn acm-btn--secondary" href="{{ section.settings.cta_secondaria_url | default: '/collections/cartoline-a6-maglie-di-carta' }}">{{ section.settings.cta_secondaria }}</a>
       {%- endif -%}
     </div>
   </div>
-  {%- render 'mockup', image: section.settings.mockup, scena: 'parete', ratio: '4/5', didascalia: didascalia, class: 'acm-hero__mockup' -%}
+  {%- render 'mockup', image: section.settings.mockup, asset: asset_mockup, scena: 'parete', ratio: '4/5', didascalia: didascalia, class: 'acm-hero__mockup' -%}
 </section>
 {%- endif -%}
 
@@ -50,6 +66,7 @@
     { "type": "url", "id": "cta_secondaria_url", "label": "Link pulsante secondario" },
     { "type": "header", "content": "Mockup" },
     { "type": "image_picker", "id": "mockup", "label": "Foto di mockup (scena parete, 4:5)", "info": "Dittico incorniciato su parete. Senza foto compare il segnaposto." },
+    { "type": "text", "id": "mockup_tema", "label": "Oppure: file negli asset del tema", "info": "Vuoto: il dittico della collezione (tavola-a-b-<città>.jpg)." },
     { "type": "text", "id": "didascalia", "label": "Didascalia", "info": "Vuota: «Città · Annata · Dittico»." }
   ],
   "presets": [{ "name": "Apertura · dittico" }]

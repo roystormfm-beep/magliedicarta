@@ -2,7 +2,7 @@
   Fotografia di mockup in cornice a filetto, con didascalia mono.
   Senza immagine mostra un segnaposto che dice quale scena va inserita.
   Parametri: image, scena ('parete' | 'tavolo' | 'mano' | 'packaging' | 'dettaglio'), ratio ('4/5'),
-  didascalia, alt, fit ('cover' | 'contain'), sizes, class.
+  asset (file negli asset del tema, se manca image), didascalia, alt, fit ('cover' | 'contain'), sizes, class.
 {%- endcomment -%}
 {%- liquid
   assign sc = scena | default: 'parete'
@@ -16,6 +16,9 @@
     {%- if image != blank -%}
       {%- assign a = alt | default: scena_label -%}
       {{ image | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: sz, alt: a }}
+    {%- elsif asset != blank -%}
+      {%- assign a = alt | default: scena_label -%}
+      <img src="{{ asset | asset_url }}" alt="{{ a | escape }}" width="1600" height="2000" loading="lazy">
     {%- else -%}
       <div class="acm-mockup__vuoto">
         <span class="acm-mockup__etichetta">{{ 'acm.mockup.etichetta' | t }}</span>
