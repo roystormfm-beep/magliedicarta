@@ -34,14 +34,14 @@
       "collezioni": "Collezioni",
       "collezione": "Collezione",
       "colore_piazza": "Colore di piazza",
-      "conteggio": "{{ dittici }} dittici · {{ cartoline }} cartoline",
+      "conteggio": "Tavole {{ dittici }} · Cartoline {{ cartoline }}",
       "citta": {
         "one": "{{ count }} città",
         "other": "{{ count }} città"
       },
       "nessuna": "Nessuna collezione pubblicata.",
       "vuota": "Questa collezione non ha ancora tavole.",
-      "dittico_n": "Dittico N.",
+      "dittico_n": "Tavola N.",
       "scheda": "Scheda",
       "nascosta": "Collezioni è nascosta finché nessuna collezione ha prodotti."
     },

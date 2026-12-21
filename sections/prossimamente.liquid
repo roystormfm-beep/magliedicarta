@@ -10,7 +10,7 @@
   assign blocchi_citta = section.blocks | where: 'type', 'citta'
   assign prima = blocchi_citta.first
   assign prima_col = prima.settings.collection
-  assign prima_nome = prima_col.title | default: prima.settings.citta | default: 'Taranto'
+  assign prima_nome = prima.settings.citta | default: prima_col.title | default: 'Taranto'
   assign prima_colore = prima_col.metafields.custom.piazza.value | default: prima.settings.colore
   assign prima_motivo = prima_col.metafields.custom.motivo.value | default: prima.settings.motivo
   if prima_motivo == 'auto'
@@ -78,7 +78,7 @@
         {%- for block in blocchi_citta -%}
           {%- liquid
             assign col = block.settings.collection
-            assign nome = col.title | default: block.settings.citta
+            assign nome = block.settings.citta | default: col.metafields.custom.citta.value | default: col.title
             assign colore = col.metafields.custom.piazza.value | default: block.settings.colore
             assign idx = forloop.index0 | modulo: 4
             assign motivo = col.metafields.custom.motivo.value

@@ -485,3 +485,10 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-fascicolo-link:hover .acm-fascicolo-link__titolo{color:var(--acm-rosso)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Titolo Chi siamo: niente virgola a capo da sola */
+.acm-racconto .acm-titolo__h{overflow-wrap:normal;font-size:clamp(34px,9vw,var(--fs-display-l))}
+.acm-contatti{max-width:640px;display:grid;gap:var(--space-5,24px);margin-top:var(--space-6,32px)}
+.acm-contatti textarea.acm-input__field{min-height:140px;resize:vertical}
+.acm-contatti__esito{font-family:var(--font-mono);font-size:var(--fs-mono-s);text-transform:uppercase}
+.acm-contatti__err{color:var(--acm-rosso)}

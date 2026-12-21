@@ -1,0 +1,42 @@
+<article class="acm-pagina">
+  {%- render 'titolo-sezione', testo: page.title, size: 'l', heading: 'h1' -%}
+  {%- if page.content != blank -%}
+    <div class="acm-pagina__corpo acm-rte">{{ page.content }}</div>
+  {%- elsif section.settings.intro != blank -%}
+    <div class="acm-pagina__corpo acm-rte">{{ section.settings.intro }}</div>
+  {%- endif -%}
+
+  {%- form 'contact', id: 'acm-contatti', class: 'acm-contatti' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="acm-contatti__esito" role="status">{{ section.settings.grazie }}</p>
+    {%- else -%}
+      {%- if form.errors -%}
+        <div class="acm-contatti__err" role="alert">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+      <label class="acm-input">
+        <span class="acm-input__label">Nome</span>
+        <input class="acm-input__field" type="text" name="contact[name]" autocomplete="name" value="{{ form.name }}">
+      </label>
+      <label class="acm-input">
+        <span class="acm-input__label">Email</span>
+        <input class="acm-input__field" type="email" name="contact[email]" required autocomplete="email" autocapitalize="off" spellcheck="false" value="{{ form.email }}">
+      </label>
+      <label class="acm-input">
+        <span class="acm-input__label">Messaggio</span>
+        <textarea class="acm-input__field" name="contact[body]" required>{{ form.body }}</textarea>
+      </label>
+      <button type="submit" class="acm-btn">{{ section.settings.invia }}</button>
+    {%- endif -%}
+  {%- endform -%}
+</article>
+
+{% schema %}
+{
+  "name": "Contatti",
+  "settings": [
+    { "type": "richtext", "id": "intro", "label": "Testo sopra il modulo", "info": "Usato solo se la pagina in admin non ha testo.", "default": "<p>Domande su un ordine, un preordine o un fondo da proporre? Scrivici dal modulo qui sotto.</p>" },
+    { "type": "text", "id": "invia", "label": "Pulsante", "default": "Invia" },
+    { "type": "text", "id": "grazie", "label": "Messaggio dopo l'invio", "default": "Grazie, messaggio ricevuto." }
+  ]
+}
+{% endschema %}
