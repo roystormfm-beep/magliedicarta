@@ -14,7 +14,8 @@
             "motivo": "righe",
             "immagine_tema": "tavola-a-b-catania.jpg",
             "tavola_a_tema": "tavola-a-catania.jpg",
-            "tavola_b_tema": "tavola-b-catania.jpg"
+            "tavola_b_tema": "tavola-b-catania.jpg",
+            "collection": "catania"
           }
         },
         "foggia": {
@@ -23,12 +24,13 @@
             "citta": "Foggia",
             "dati": "Stagione 1991-92 · Serie A",
             "motto": "Il ritorno in A dopo tredici anni",
-            "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
+            "stampe": "Tavola A · Maglia, Tavola B · Gradinata",
             "colore": "#B5121B",
             "motivo": "righe",
             "immagine_tema": "tavola-a-b-foggia.jpg",
             "tavola_a_tema": "tavola-a-foggia.jpg",
-            "tavola_b_tema": "tavola-b-foggia.jpg"
+            "tavola_b_tema": "tavola-b-foggia.jpg",
+            "collection": "foggia"
           }
         },
         "matera": {
@@ -37,12 +39,13 @@
             "citta": "Matera",
             "dati": "Stagione 1979-80 · Serie B",
             "motto": "Biancoazzurri in Serie B",
-            "stampe": "Tavola A · Maglia, Tavola B · Gradinata storica",
+            "stampe": "Tavola A · Maglia, Tavola B · Gradinata",
             "colore": "#2F6DB5",
             "motivo": "righe",
             "immagine_tema": "tavola-a-b-matera.jpg",
             "tavola_a_tema": "tavola-a-matera.jpg",
-            "tavola_b_tema": "tavola-b-matera.jpg"
+            "tavola_b_tema": "tavola-b-matera.jpg",
+            "collection": "matera"
           }
         },
         "taranto": {
@@ -51,12 +54,13 @@
             "citta": "Taranto",
             "dati": "Stagione 1977-78 · Serie B",
             "motto": "Trentuno stagioni in Serie B",
-            "stampe": "Tavola A · Maglia, Tavola B · La Curva",
+            "stampe": "Tavola A · Maglia, Tavola B · Gradinata",
             "colore": "#1F3A93",
             "motivo": "righe",
             "immagine_tema": "tavola-a-b-taranto.jpg",
             "tavola_a_tema": "tavola-a-taranto.jpg",
-            "tavola_b_tema": "tavola-b-taranto.jpg"
+            "tavola_b_tema": "tavola-b-taranto.jpg",
+            "collection": "taranto"
           }
         },
         "dettaglio-motto": {
