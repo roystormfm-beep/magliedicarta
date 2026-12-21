@@ -1,0 +1,7 @@
+{
+  "sections": {
+    "main": { "type": "main-cartoline", "settings": {} },
+    "cofanetto": { "type": "cofanetto-cartoline", "settings": {} }
+  },
+  "order": ["main", "cofanetto"]
+}

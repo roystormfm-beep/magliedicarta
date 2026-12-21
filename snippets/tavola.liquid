@@ -6,10 +6,17 @@
   - citta, dati, motto
   - image: illustrazione vera (metafield file). Senza, Tavola A usa la Trama e Tavola B il retino.
   - motivo: motivo della Trama segnaposto.
+  - loading: 'lazy' (default) | 'eager' per la prima immagine visibile della pagina.
 {%- endcomment -%}
 {%- liquid
   assign t = tipo | default: 'A'
   assign w = width | default: 360
+  assign ld = loading | default: 'lazy'
+  assign fp = 'auto'
+  if ld == 'eager'
+    assign fp = 'high'
+  endif
+  assign alt_t = 'acm.seo.tavola_alt' | t: citta: citta, tipo: t
   if dati == blank
     assign dati = 'Annata · Categoria · Tavola ' | append: t
   endif
@@ -18,7 +25,7 @@
   <div class="acm-tavola__in">
     <div class="acm-tavola__campo{% if image == blank and t == 'B' %} acm-tavola__campo--B{% endif %}">
       {%- if image != blank -%}
-        {{ image | image_url: width: 1000 | image_tag: loading: 'lazy', sizes: '(min-width: 760px) 360px, 90vw', alt: citta }}
+        {{ image | image_url: width: 1000 | image_tag: loading: ld, fetchpriority: fp, sizes: '(min-width: 760px) 360px, 90vw', alt: alt_t }}
       {%- elsif t == 'A' -%}
         {%- render 'trama', motivo: motivo -%}
       {%- endif -%}

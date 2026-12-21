@@ -1,10 +1,72 @@
-<article class="acm-pagina">
-  <span class="acm-mono acm-mono--s acm-rosso">{{ article.published_at | date: '%d.%m.%Y' }}</span>
-  {%- render 'titolo-sezione', testo: article.title, size: 'l', heading: 'h1' -%}
-  <div class="acm-pagina__corpo acm-rte">{{ article.content }}</div>
-  <a class="acm-btn acm-btn--ghost" href="{{ blog.url }}">{{ blog.title }}</a>
+{%- comment -%}
+  Fascicolo (articolo del blog). Testata d'archivio dai tag (vedi snippets/fascicolo-scheda),
+  testo dell'articolo, «Le tavole del fondo» (prodotti della collezione indicata con il tag fondo-<handle>)
+  e gli altri fascicoli.
+{%- endcomment -%}
+{%- liquid
+  assign fondo = nil
+  for t in article.tags
+    assign tl = t | downcase | strip
+    if tl contains 'fondo-'
+      assign h = tl | remove: 'fondo-'
+      assign fondo = collections[h]
+    endif
+  endfor
+-%}
+<article class="acm-fascicolo"{% if fondo != blank %} style="{% render 'piazza-style', collection: fondo %}"{% endif %}>
+  <header class="acm-fascicolo__testa">
+    {%- render 'fascicolo-scheda', article: article, livello: 'articolo' -%}
+    {%- render 'titolo-sezione', testo: article.title, size: 'l', heading: 'h1' -%}
+    {%- if article.excerpt != blank -%}<div class="acm-fascicolo__sommario">{{ article.excerpt }}</div>{%- endif -%}
+  </header>
+  {%- if article.image -%}
+    <figure class="acm-fascicolo__img">
+      {{ article.image | image_url: width: 1600 | image_tag: sizes: '(min-width: 900px) 820px, 100vw', widths: '600,900,1200,1600', alt: article.image.alt | default: article.title }}
+    </figure>
+  {%- endif -%}
+  <div class="acm-fascicolo__corpo acm-rte">{{ article.content }}</div>
+  {%- if section.settings.firma != blank -%}<p class="acm-racconto__firma"><em>{{ section.settings.firma }}</em></p>{%- endif -%}
+  {%- render 'dicitura', estesa: true -%}
 </article>
 
+{%- if fondo != blank and fondo.products_count > 0 -%}
+  <section class="acm-fascicolo__tavole" style="{% render 'piazza-style', collection: fondo %}">
+    {%- render 'titolo-sezione', numero: '01', testo: section.settings.titolo_tavole, size: 'm' -%}
+    <ul class="acm-fascicolo__prodotti">
+      {%- for p in fondo.products limit: 4 -%}
+        <li>
+          <a href="{{ p.url }}">
+            {%- if p.featured_image -%}<span class="acm-fascicolo__prodotto-img">{{ p.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 900px) 240px, 45vw', alt: p.featured_image.alt | default: p.title }}</span>{%- endif -%}
+            <span class="acm-fascicolo__prodotto-nome">{{ p.title }}</span>
+            <span class="acm-mono acm-mono--s">{{ 'acm.prodotto.da' | t }} {{ p.price_min | money }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <a class="acm-btn acm-btn--ghost" href="{{ fondo.url }}">{{ 'acm.fascicoli.vai_fondo' | t: fondo: fondo.title }}</a>
+  </section>
+{%- endif -%}
+
+{%- if blog.articles_count > 1 -%}
+  <nav class="acm-fascicolo__altri" aria-label="{{ section.settings.titolo_altri | escape }}">
+    {%- render 'titolo-sezione', numero: '02', testo: section.settings.titolo_altri, size: 'm' -%}
+    <ul class="acm-risultati">
+      {%- for a in blog.articles limit: 6 -%}
+        {%- if a.id == article.id -%}{%- continue -%}{%- endif -%}
+        <li><a href="{{ a.url }}"><span class="acm-display" style="font-size:var(--fs-display-s)">{{ a.title }}</span><span class="acm-mono acm-mono--s">{{ a.published_at | date: '%d.%m.%Y' }}</span></a></li>
+      {%- endfor -%}
+    </ul>
+    <a class="acm-btn acm-btn--ghost" href="{{ blog.url }}">{{ 'acm.fascicoli.tutti' | t }}</a>
+  </nav>
+{%- endif -%}
+
 {% schema %}
-{ "name": "Articolo", "settings": [] }
+{
+  "name": "Fascicolo",
+  "settings": [
+    { "type": "text", "id": "firma", "label": "Firma in fondo", "default": "Francesco Ignazio Minervini, archivista" },
+    { "type": "text", "id": "titolo_tavole", "label": "Titolo prodotti collegati", "default": "Le tavole del fondo" },
+    { "type": "text", "id": "titolo_altri", "label": "Titolo altri fascicoli", "default": "Altri fascicoli" }
+  ]
+}
 {% endschema %}

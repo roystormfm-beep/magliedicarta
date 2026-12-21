@@ -1,3 +1,6 @@
+{%- if settings.prossimamente -%}
+  {%- if request.design_mode -%}<p class="acm-nota-editor acm-mono acm-mono--s">{{ 'acm.prossimamente.nota_nascosta' | t }}</p>{%- endif -%}
+{%- else -%}
 {%- liquid
   assign col = section.settings.collection
   assign citta = col.title | default: 'Taranto'
@@ -32,6 +35,7 @@
   </div>
   {%- render 'mockup', image: section.settings.mockup, scena: 'parete', ratio: '4/5', didascalia: didascalia, class: 'acm-hero__mockup' -%}
 </section>
+{%- endif -%}
 
 {% schema %}
 {

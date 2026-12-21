@@ -17,17 +17,23 @@
     endif
   endfor
   assign annata = collection.metafields.custom.annata.value
+  # Nome breve: metafield custom.citta, altrimenti il titolo fino a « · » o « - ».
+  assign nome = collection.metafields.custom.citta.value
+  if nome == blank
+    assign nome = collection.title | split: ' · ' | first | split: ' - ' | first
+  endif
+  assign img = collection.featured_image
 -%}
 <a class="acm-tile" href="{{ collection.url }}" style="{% render 'piazza-style', collection: collection %}">
   <span class="acm-tile__frame">
-    {%- if collection.image -%}
-      {{ collection.image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 260px, 45vw', alt: '' }}
+    {%- if img -%}
+      {{ img | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 260px, 45vw', alt: '' }}
     {%- else -%}
       {%- render 'trama', motivo: motivo -%}
     {%- endif -%}
   </span>
   <span class="acm-mono acm-mono--s acm-rosso">N. {% if n < 10 %}0{% endif %}{{ n }}</span>
-  <span class="acm-tile__citta">{{ collection.title }}</span>
+  <span class="acm-tile__citta">{{ nome }}</span>
   <span class="acm-mono acm-mono--s acm-tile__meta">
     {%- if annata != blank -%}{{ annata }} · {% endif -%}
     {{ 'acm.collezione.conteggio' | t: dittici: dittici, cartoline: cartoline }}

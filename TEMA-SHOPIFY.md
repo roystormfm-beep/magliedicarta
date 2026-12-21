@@ -6,6 +6,8 @@ Tema Online Store 2.0 nella radice di questo repository (cartelle `assets`, `con
 
 **Collegamento GitHub** (consigliato): *Negozio online → Temi → Aggiungi tema → Collega da GitHub*, repository `magliedicarta`, branch `main`. Le modifiche fatte dall'editor del tema tornano su GitHub come commit. Le cartelle `project/` e `chats/` e i file `.md` non fanno parte del tema.
 
+**Invio automatico (GitHub Actions + Theme Access)**, senza collegare account GitHub a Shopify: a ogni modifica nel repository `.github/workflows/shopify-anteprima.yml` aggiorna il tema non pubblicato «Anteprima Claude». Serve una volta sola: password dell'app Shopify *Theme Access* come secret `SHOPIFY_CLI_THEME_TOKEN` e dominio `xxx.myshopify.com` come variabile `SHOPIFY_FLAG_STORE` (GitHub → Settings → Secrets and variables → Actions). La pubblicazione resta manuale.
+
 **Shopify CLI**, per l'anteprima in locale:
 
 ```bash
@@ -26,6 +28,33 @@ shopify theme push --unpublished                     # carica come tema non pubb
    - un prodotto per dittico (città + annata), **tipo prodotto `Dittico`**, opzione **Formato** con le varianti `Dittico A + B`, `Tavola singola`, `Cartolina A6`;
    - le cartoline della serie Maglie di Carta come prodotti a sé, **tipo prodotto `Cartolina`**.
    Nella pagina collezione i prodotti `Cartolina` vanno sotto «Maglie di Carta», tutti gli altri sotto «Dittici».
+
+## Home «Prossimamente» (pre-lancio)
+
+Finché il negozio non ha prodotti, la home mostra la sezione **Prossimamente**: manifesto, anteprima delle prime città, iscrizione alla newsletter.
+
+- **Accendere / spegnere:** *Personalizza → Impostazioni tema → Prossimamente → Negozio in arrivo*. Con la spunta la sezione compare e l'apertura «dittico» si nasconde; togliendola torna la home normale, senza toccare codice.
+- **Città:** blocchi «Città» della sezione (nome, dati, motto, stampe, mockup). I mockup di Catania, Foggia, Matera e Taranto sono già negli asset del tema (`mockup-<città>.jpg`, `mockup-apertura.jpg`); una foto caricata dall'editor ha la precedenza. Se scegli una collezione che ha prodotti, la scheda mostra il pulsante «Preordina» verso la collezione.
+- **Newsletter:** modulo cliente nativo di Shopify. Gli iscritti finiscono in *Clienti* con i tag `newsletter` e `prossimamente` e il consenso al marketing via email; al lancio crea un codice sconto e mandalo da Shopify Email a quel segmento. La promessa di sconto si modifica nei testi della sezione.
+- **Sezioni vuote:** «Collezioni» e «Maglie di Carta» si nascondono da sole finché nessuna collezione ha prodotti (nell'editor resta una nota).
+
+## Scheda cartoline A6 e cofanetto
+
+Per il set A6 «Maglie di Carta» c'è il modello prodotto **`cartoline`** (*Prodotto → Modello del tema → cartoline*).
+
+- **Prodotto:** un prodotto «Set A6» con opzione **Piazza** (Catania, Foggia, Matera, Taranto).
+- **Foto**, nell'ordine: 1 scatto principale del set, 2 flat-lay delle quattro piazze, 3 macro della carta. Se il prodotto non ha immagini, il tema usa quelle negli asset (`cartoline-set.jpg`, `cartoline-piazze.jpg`, `cartoline-macro.jpg`). Il macro va nella fascia «220 g».
+- **Cofanetto:** sotto la scheda c'è la sezione «Cofanetto cartoline». Scegli nell'editor il prodotto cofanetto (4 cartoline, una per piazza): compaiono prezzo e pulsante. Foto: packaging (`cofanetto.jpg`, oppure l'immagine principale del prodotto cofanetto), flat-lay delle cartoline e dettaglio della busta (`cofanetto-dettaglio.jpg`; c'è anche `cofanetto-busta.jpg`).
+
+## Preordini
+
+Shopify non ha un preordine nativo: il tema lo gestisce così.
+
+1. Sul prodotto aggiungi il tag `preordine` (oppure il metafield booleano `custom.preordine`).
+2. Sulle varianti attiva **Continua a vendere quando esaurito** (con quantità 0), altrimenti il pulsante resta «Esaurito».
+3. In *Impostazioni tema → Prossimamente e preordini* scrivi la **spedizione prevista** (per prodotto: metafield `custom.spedizione_prevista`, testo).
+
+Il pulsante diventa «Preordina», sotto compare la nota con la data, e la riga d'ordine porta la proprietà «Preordine: Spedizione prevista …», visibile nel carrello e nell'ordine in admin. Il pagamento è incassato subito, come un ordine normale.
 
 ## Metafield (Impostazioni → Dati personalizzati)
 
@@ -72,7 +101,14 @@ Finché le foto non ci sono, ogni riquadro mostra il segnaposto del componente `
 ## Struttura
 
 - `layout/` — `theme.liquid` (font locali, header/footer group), `password.liquid`
-- `sections/` — header, footer, `hero-dittico`, `collezioni-griglia`, `maglie-di-carta`, `main-collection`, `main-product`, `main-cart`, pagine di servizio
+- `sections/` — header, footer, `prossimamente`, `hero-dittico`, `collezioni-griglia`, `maglie-di-carta`, `main-collection`, `main-product`, `main-cart`, pagine di servizio
 - `snippets/` — componenti del design system: `timbro`, `logotipo`, `dicitura`, `icon`, `trama`, `tavola`, `fascia-didascalica`, `cartolina`, `mockup`, `titolo-sezione`, `collezione-tile`
 - `assets/` — `acm.css` (token e componenti), `acm.js`, font TTF con licenze OFL, favicon
 - `locales/it.default.json` — testi dell'interfaccia
+
+## SEO
+
+- `snippets/seo-meta.liquid`: title, meta description, Open Graph e Twitter. I campi SEO dell'admin (titolo e descrizione per i motori di ricerca) vincono sempre; se mancano, prodotti e collezioni ricevono un suffisso descrittivo («Stampa illustrata A4 e A3», «Cartolina illustrata A6», «Stampe e cartoline di calcio»). Ricerca, carrello e filtri per tag sono `noindex, follow`.
+- `snippets/dati-strutturati.liquid`: JSON-LD Organization + WebSite (home), Product con un'offerta per variante e disponibilità `PreOrder` per i preordini, BreadcrumbList su prodotti e collezioni. Il marchio dichiarato è sempre il negozio.
+- Impostazioni tema → SEO e condivisione: descrizione predefinita, immagine per le condivisioni (1200 × 630), logo per Google, profilo Instagram.
+- Font in WOFF2 (circa un terzo del peso dei TTF); i TTF originali restano in `project/assets/fonts`.

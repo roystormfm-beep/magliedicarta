@@ -26,17 +26,24 @@
         "dettaglio": "Dettaglio carta e stampa"
       }
     },
-    "maglie": { "nome": "Maglie di Carta" },
+    "maglie": {
+      "nome": "Maglie di Carta",
+      "nascosta": "Maglie di Carta è nascosta: compare quando c'è almeno una collezione con prodotti o scegli le cartoline in vetrina."
+    },
     "collezione": {
       "collezioni": "Collezioni",
       "collezione": "Collezione",
       "colore_piazza": "Colore di piazza",
-      "conteggio": "{{ dittici }} dittici · {{ cartoline }} cartoline",
-      "citta": { "one": "{{ count }} città", "other": "{{ count }} città" },
+      "conteggio": "Tavole {{ dittici }} · Cartoline {{ cartoline }}",
+      "citta": {
+        "one": "{{ count }} città",
+        "other": "{{ count }} città"
+      },
       "nessuna": "Nessuna collezione pubblicata.",
       "vuota": "Questa collezione non ha ancora tavole.",
-      "dittico_n": "Dittico N.",
-      "scheda": "Scheda"
+      "dittico_n": "Tavola N.",
+      "scheda": "Scheda",
+      "nascosta": "Collezioni è nascosta finché nessuna collezione ha prodotti."
     },
     "prodotto": {
       "da": "Da",
@@ -49,7 +56,13 @@
       "categoria": "Categoria",
       "formato": "Formato",
       "carta": "Carta",
-      "stampa": "Stampa"
+      "stampa": "Stampa",
+      "preordina": "Preordina",
+      "preordine": "Preordine",
+      "spedizione": "Spedizione prevista: {{ data }}",
+      "preordine_nota": "Articolo in preordine: lo stampiamo e lo spediamo dopo la chiusura dei preordini.",
+      "piazze": "Piazze",
+      "provenienza": "Provenienza"
     },
     "carrello": {
       "vuoto": "Il carrello è vuoto.",
@@ -67,11 +80,57 @@
       "campo": "Città, annata, tavola",
       "placeholder": "Taranto",
       "cerca": "Cerca",
-      "risultati": { "one": "{{ count }} risultato", "other": "{{ count }} risultati" }
+      "risultati": {
+        "one": "{{ count }} risultato",
+        "other": "{{ count }} risultati"
+      }
     },
     "password": {
       "campo": "Password",
       "entra": "Entra"
+    },
+    "prossimamente": {
+      "formati": "Formati",
+      "in_preparazione": {
+        "one": "{{ count }} città in preparazione",
+        "other": "{{ count }} città in preparazione"
+      },
+      "bollo": "In arrivo",
+      "email": "Email",
+      "placeholder": "nome@esempio.it",
+      "iscriviti": "Iscrivimi",
+      "nota_spenta": "Sezione «Prossimamente» spenta: si attiva da Impostazioni tema → Prossimamente.",
+      "nota_nascosta": "Apertura nascosta mentre è attiva la modalità «Prossimamente» (Impostazioni tema).",
+      "stampe": "Stampe",
+      "avvisami": "Avvisami",
+      "alt_mockup": "Tavola A e Tavola B di {{ citta }} incorniciate su parete",
+      "alt_tavola_a": "Tavola A di {{ citta }}, la maglia, incorniciata su parete",
+      "alt_tavola_b": "Tavola B di {{ citta }}, lo stadio, incorniciata su parete"
+    },
+    "cofanetto": {
+      "dettagli": "Dettagli del cofanetto"
+    },
+    "seo": {
+      "suffisso_stampa": "Stampa illustrata A4 e A3",
+      "suffisso_cartolina": "Cartolina illustrata A6",
+      "suffisso_collezione": "Stampe e cartoline di calcio",
+      "tavola_alt": "{{ citta }}, Tavola {{ tipo }} illustrata",
+      "cartolina_alt": "{{ citta }}, cartolina illustrata A6"
+    },
+    "archivio": {
+      "fondo": "Fondo",
+      "inventario": "Inv.",
+      "archivista": "Archivista"
+    },
+    "fascicoli": {
+      "fascicolo": "Fascicolo",
+      "apertura": "Apertura dell'archivio",
+      "apri": "Apri il fascicolo →",
+      "vuoto": "I primi fascicoli sono in preparazione.",
+      "vai_fondo": "Tutte le tavole del fondo {{ fondo }}",
+      "tutti": "Tutti i fascicoli",
+      "leggi": "Leggi il fascicolo",
+      "leggi_testo": "La stagione, i motivi della scelta, le fonti."
     }
   }
 }

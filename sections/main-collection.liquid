@@ -2,6 +2,10 @@
   assign serie = collection.metafields.custom.serie.value
   assign motto = collection.metafields.custom.motto.value | default: collection.description | strip_html | strip
   assign motivo = collection.metafields.custom.motivo.value
+  assign nome_col = collection.metafields.custom.citta.value
+  if nome_col == blank
+    assign nome_col = collection.title | split: ' · ' | first | split: ' - ' | first
+  endif
 -%}
 <div style="{% render 'piazza-style', collection: collection %}">
   <nav class="acm-breadcrumb acm-mono acm-mono--s" aria-label="{{ 'acm.generale.percorso' | t }}">
@@ -30,11 +34,36 @@
           {%- if serie != blank -%}<span class="acm-tag">{{ serie }}</span>{%- endif -%}
           <span class="acm-tag acm-tag--piazza">{{ 'acm.collezione.colore_piazza' | t }}</span>
         </div>
-        {%- render 'titolo-sezione', testo: collection.title, size: 'l', heading: 'h1' -%}
+        {%- render 'titolo-sezione', testo: nome_col, size: 'l', heading: 'h1' -%}
       </div>
       <div class="acm-coll-testa__b">
         {%- if motto != blank -%}<p class="acm-motto">«{{ motto }}»</p>{%- endif -%}
         <span class="acm-mono acm-mono--s">{{ 'acm.collezione.conteggio' | t: dittici: n_dittici, cartoline: n_cartoline }} · {{ section.settings.nota_stampa }}</span>
+        {%- comment -%} Fascicolo della città: articolo del blog scelto con il tag fondo-<handle della collezione>. {%- endcomment -%}
+        {%- liquid
+          assign tag_fondo = 'fondo-' | append: collection.handle
+          assign fascicolo = nil
+          assign blog_fascicoli = blogs[section.settings.blog_fascicoli]
+          for a in blog_fascicoli.articles limit: 50
+            for t in a.tags
+              assign tl = t | downcase | strip
+              if tl == tag_fondo
+                assign fascicolo = a
+                break
+              endif
+            endfor
+            if fascicolo != blank
+              break
+            endif
+          endfor
+        -%}
+        {%- if fascicolo != blank -%}
+          <a class="acm-fascicolo-link" href="{{ fascicolo.url }}">
+            <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.fascicoli.leggi' | t }}</span>
+            <span class="acm-fascicolo-link__titolo">{{ fascicolo.title }}</span>
+            <span class="acm-mono acm-mono--s">{{ 'acm.fascicoli.leggi_testo' | t }}</span>
+          </a>
+        {%- endif -%}
       </div>
     </section>
 
@@ -49,7 +78,7 @@
             assign i = i | plus: 1
             assign annata = p.metafields.custom.annata.value | default: p.title
             assign p_serie = p.metafields.custom.serie.value | default: serie
-            assign citta = p.metafields.custom.citta.value | default: collection.title
+            assign citta = p.metafields.custom.citta.value | default: nome_col
             assign base = annata
             if p_serie != blank
               assign base = base | append: ' · ' | append: p_serie
@@ -57,13 +86,16 @@
             assign dati_a = base | append: ' · Tavola A'
             assign dati_b = base | append: ' · Tavola B'
             assign p_motivo = p.metafields.custom.motivo.value | default: motivo
+            # Senza metafield tavola_a/tavola_b si usano le prime due foto del prodotto.
+            assign img_a = p.metafields.custom.tavola_a.value | default: p.media[0].preview_image
+            assign img_b = p.metafields.custom.tavola_b.value | default: p.media[1].preview_image
           -%}
           <div class="acm-dittico" style="{% render 'piazza-style', product: p %}">
             <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-              {%- render 'tavola', tipo: 'A', width: 250, citta: citta, dati: dati_a, image: p.metafields.custom.tavola_a.value, motivo: p_motivo -%}
+              {%- render 'tavola', tipo: 'A', width: 250, citta: citta, dati: dati_a, image: img_a, motivo: p_motivo -%}
             </a>
             <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-              {%- render 'tavola', tipo: 'B', width: 250, citta: citta, dati: dati_b, image: p.metafields.custom.tavola_b.value -%}
+              {%- render 'tavola', tipo: 'B', width: 250, citta: citta, dati: dati_b, image: img_b -%}
             </a>
             <div class="acm-dittico__info">
               <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.collezione.dittico_n' | t }} {% if i < 10 %}0{% endif %}{{ i }}</span>
@@ -140,9 +172,10 @@
 {
   "name": "Collezione",
   "settings": [
-    { "type": "text", "id": "titolo_dittici", "label": "Titolo dittici", "default": "Dittici" },
+    { "type": "text", "id": "titolo_dittici", "label": "Titolo stampe", "default": "Tavole" },
     { "type": "text", "id": "titolo_maglie", "label": "Titolo cartoline", "default": "Maglie di Carta" },
     { "type": "text", "id": "nota_stampa", "label": "Nota sulla stampa", "default": "Stampa su carta avorio" },
+    { "type": "text", "id": "blog_fascicoli", "label": "Handle del blog Fascicoli", "default": "fascicoli", "info": "L'articolo con il tag fondo-<handle della collezione> compare come «Leggi il fascicolo»." },
     { "type": "paragraph", "content": "I prodotti con tipo «Cartolina» compaiono tra le Maglie di Carta, tutti gli altri tra i dittici." }
   ]
 }

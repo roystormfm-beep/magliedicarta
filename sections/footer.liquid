@@ -10,6 +10,13 @@
         <li><a class="acm-mono acm-mono--s" href="{{ link.url }}">{{ link.title }}</a></li>
       {%- endfor -%}
     </ul>
+  {%- elsif shop.policies.size > 0 -%}
+    {%- comment -%} Senza menu: le informative legali del negozio (Impostazioni → Informative). {%- endcomment -%}
+    <ul class="acm-footer__links">
+      {%- for policy in shop.policies -%}
+        <li><a class="acm-mono acm-mono--s" href="{{ policy.url }}">{{ policy.title }}</a></li>
+      {%- endfor -%}
+    </ul>
   {%- endif -%}
   {%- render 'dicitura' -%}
 </footer>
@@ -27,8 +34,9 @@
     {
       "type": "link_list",
       "id": "menu",
-      "label": "Menu (facoltativo)",
-      "info": "Per esempio: Spedizioni, Contatti, Privacy."
+      "label": "Menu",
+      "default": "footer",
+      "info": "Predefinito: il menu «Footer» del negozio. Senza menu compaiono le informative legali."
     }
   ]
 }

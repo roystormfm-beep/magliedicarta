@@ -2,3 +2,4 @@ project/*
 chats/*
 *.md
 *.zip
+.github/*
