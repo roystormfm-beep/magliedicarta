@@ -52,6 +52,7 @@
         </div>
         {%- if didascalia_piazze != blank -%}<figcaption>{{ didascalia_piazze }}</figcaption>{%- endif -%}
       </figure>
+      {%- if section.settings.nota_immagini != blank -%}<p class="acm-prodotto__nota-img">{{ section.settings.nota_immagini }}</p>{%- endif -%}
     </div>
 
     <div class="acm-prodotto__info acm-a6__info">
@@ -157,6 +158,7 @@
     { "type": "text", "id": "asset_macro", "label": "Oppure: file negli asset del tema", "default": "cartoline-macro.jpg" },
     { "type": "text", "id": "didascalia_macro", "label": "Didascalia", "default": "Matera · dettaglio della carta" },
     { "type": "header", "content": "Testi" },
+    { "type": "text", "id": "nota_immagini", "label": "Nota sotto le immagini", "default": "Le immagini sono rendering a scopo illustrativo." },
     { "type": "richtext", "id": "testo", "label": "Descrizione", "info": "Usata solo se il prodotto non ha una descrizione.", "default": "<p>Le maglie delle piazze di provincia in formato cartolina: righe, colori e bande ridotti all'essenziale, con il marchio a torre faro. Da spedire, da collezionare, da appoggiare sulla scrivania.</p>" },
     { "type": "text", "id": "formato_breve", "label": "Etichetta formato", "default": "A6" },
     { "type": "text", "id": "formato", "label": "Formato", "default": "A6 · 10,5 × 14,8 cm" },

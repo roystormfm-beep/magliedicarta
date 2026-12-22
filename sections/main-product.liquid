@@ -237,6 +237,10 @@
         {%- endunless -%}
       {%- endif -%}
 
+      {%- if section.settings.nota_immagini != blank -%}
+        <p class="acm-prodotto__nota-img">{{ section.settings.nota_immagini }}</p>
+      {%- endif -%}
+
       {%- comment -%} Foto d'ambiente: solo quelle caricate, mai riquadri segnaposto. {%- endcomment -%}
       {%- if img_parete != blank or img_tavolo != blank or img_dettaglio != blank -%}
         <div class="acm-prodotto__mockups">
@@ -339,6 +343,9 @@
           </button>
         </div>
         <p class="acm-mono acm-mono--s acm-fg-2 acm-confronto" data-acm-confronto{% unless variant.compare_at_price > variant.price %} hidden{% endunless %}>{{ 'acm.prodotto.separati' | t }} <s>{{ variant.compare_at_price | money }}</s></p>
+        {%- if section.settings.nota_cornice != blank and solo_cartolina == false -%}
+          <p class="acm-card__body acm-prodotto__nota">{{ section.settings.nota_cornice }}</p>
+        {%- endif -%}
         {%- if preordine -%}
           <div class="acm-preordine">
             <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.prodotto.preordine' | t }}{% if spedizione != blank %} · {{ 'acm.prodotto.spedizione' | t: data: spedizione }}{% endif %}</span>
@@ -381,6 +388,8 @@
         {%- if serie != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.categoria' | t }}</dt><dd>{{ serie }}</dd>{%- endif -%}
         {%- if misura_corrente != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.formato' | t }}</dt><dd data-acm-misura>{{ misura_corrente }}</dd>{%- endif -%}
         {%- if carta != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.carta' | t }}</dt><dd>{{ carta }}</dd>{%- endif -%}
+        {%- if section.settings.cornice != blank and solo_cartolina == false -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.cornice' | t }}</dt><dd>{{ section.settings.cornice }}</dd>{%- endif -%}
+        {%- if section.settings.imballo != blank and solo_cartolina == false -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.imballo' | t }}</dt><dd>{{ section.settings.imballo }}</dd>{%- endif -%}
         {%- if stampa != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.stampa' | t }}</dt><dd>{{ stampa }}</dd>{%- endif -%}
         {%- if provenienza != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.provenienza' | t }}</dt><dd>{{ provenienza }}</dd>{%- endif -%}
       </dl>
@@ -400,6 +409,10 @@
   "settings": [
     { "type": "text", "id": "citta_asset", "label": "Città con tavole negli asset del tema", "default": "catania,foggia,matera,taranto", "info": "Se il prodotto non ha foto, per queste città si usano tavola-a-<città>.jpg e tavola-b-<città>.jpg." },
     { "type": "text", "id": "carta", "label": "Carta (predefinita)", "default": "Avorio 300 g", "info": "Si può sovrascrivere per prodotto con il metafield custom.carta." },
+    { "type": "text", "id": "nota_immagini", "label": "Nota sotto le immagini", "default": "Le immagini sono rendering a scopo illustrativo. La cornice non è inclusa." },
+    { "type": "text", "id": "nota_cornice", "label": "Nota sotto il pulsante (stampe e set)", "default": "Solo stampa, cornice non inclusa. Spedita in tubo di cartone." },
+    { "type": "text", "id": "cornice", "label": "Cornice", "default": "Non inclusa" },
+    { "type": "text", "id": "imballo", "label": "Imballo", "default": "Tubo di cartone" },
     { "type": "text", "id": "stampa", "label": "Stampa (predefinita)", "default": "Tinte piatte e retino", "info": "Metafield per prodotto: custom.stampa." },
     { "type": "text", "id": "provenienza", "label": "Provenienza (predefinita)", "default": "Digitale, revisione a mano", "info": "Come è nata la tavola. Metafield per prodotto: custom.provenienza (per esempio «Disegno di …»)." }
   ]

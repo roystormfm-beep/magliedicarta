@@ -12,7 +12,7 @@ name: Anteprima su Shopify
 on:
   push:
     branches: [main, "claude/**"]
-    paths: [assets/**, config/**, layout/**, locales/**, sections/**, snippets/**, templates/**]
+    paths: [assets/**, config/**, layout/**, locales/**, sections/**, snippets/**, templates/**, .github/impostazioni-anteprima.json]
   workflow_dispatch:
 
 concurrency:
@@ -35,6 +35,8 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: env.SALTA != '1'
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         if: env.SALTA != '1'
         with:
@@ -60,13 +62,36 @@ jobs:
             require("fs").writeFileSync("prova.env","ID=\""+id+"\"\nNOME=\""+nome+"\"\n");
           '
           . ./prova.env
+          # Impostazioni del tema (config/settings_data.json): valgono quelle di Shopify, mai la copia nel repository.
+          # Se in questo invio è cambiato .github/impostazioni-anteprima.json, si riparte dalle impostazioni
+          # del tema online e si applicano sopra i valori di quel file.
+          IMP=.github/impostazioni-anteprima.json
+          CAMBIATE=""
+          if [ -f "$IMP" ] && ! git diff --quiet HEAD~1 HEAD -- "$IMP"; then CAMBIATE=1; fi
+          prepara_impostazioni() {
+            shopify theme pull --live --only config/settings_data.json
+            if [ -n "$CAMBIATE" ]; then
+              node -e '
+                const fs=require("fs"),f="config/settings_data.json";
+                const d=JSON.parse(fs.readFileSync(f,"utf8").replace(/^\s*\/\*[\s\S]*?\*\//,""));
+                if(typeof d.current!=="object")throw new Error("impostazioni del tema online non leggibili");
+                Object.assign(d.current,JSON.parse(fs.readFileSync(process.argv[1],"utf8")));
+                fs.writeFileSync(f,JSON.stringify(d,null,2));
+              ' "$IMP"
+            fi
+          }
           if [ -n "$ID" ]; then
             echo "Aggiorno la prova in lavorazione #$ID «$NOME»"
-            shopify theme push --theme "$ID" --nodelete 2>&1 | tee invio.log
+            if [ -n "$CAMBIATE" ]; then
+              prepara_impostazioni
+              shopify theme push --theme "$ID" --nodelete 2>&1 | tee invio.log
+            else
+              shopify theme push --theme "$ID" --nodelete --ignore config/settings_data.json 2>&1 | tee invio.log
+            fi
           else
             echo "Creo la nuova prova non pubblicata «$NOME»"
             # Parte dalle impostazioni del tema online (personalizzazioni fatte nell'editor), senza toccarlo.
-            shopify theme pull --live --only config/settings_data.json
+            prepara_impostazioni
             shopify theme push --unpublished --theme "$NOME" 2>&1 | tee invio.log
           fi
           # Shopify accetta l'invio anche se scarta un file con errori: qui il run diventa rosso.

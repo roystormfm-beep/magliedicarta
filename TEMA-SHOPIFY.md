@@ -8,6 +8,8 @@ Tema Online Store 2.0 nella radice di questo repository (cartelle `assets`, `con
 
 **Invio automatico (GitHub Actions + Theme Access)**, senza collegare account GitHub a Shopify: a ogni modifica nel repository `.github/workflows/shopify-anteprima.yml` aggiorna il tema non pubblicato «Anteprima Claude». Serve una volta sola: password dell'app Shopify *Theme Access* come secret `SHOPIFY_CLI_THEME_TOKEN` e dominio `xxx.myshopify.com` come variabile `SHOPIFY_FLAG_STORE` (GitHub → Settings → Secrets and variables → Actions). La pubblicazione resta manuale.
 
+Le impostazioni del tema non vengono mai prese da `config/settings_data.json` del repository: una nuova prova parte da quelle del tema online, gli invii successivi lasciano quelle della prova. Per cambiarne una dal repository si modifica `.github/impostazioni-anteprima.json`: in quell'invio la prova riparte dalle impostazioni online con quei valori sopra.
+
 **Shopify CLI**, per l'anteprima in locale:
 
 ```bash

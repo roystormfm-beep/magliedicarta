@@ -72,7 +72,9 @@
       "dittico": "Dittico A + B",
       "tavole_set": "Le due tavole",
       "esempio_set": "Esempio di set completo",
-      "separati": "Acquistati separatamente"
+      "separati": "Acquistati separatamente",
+      "cornice": "Cornice",
+      "imballo": "Imballo"
     },
     "carrello": {
       "vuoto": "Il carrello è vuoto.",
