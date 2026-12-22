@@ -1,4 +1,40 @@
 {%- assign menu = linklists[section.settings.menu] -%}
+{%- liquid
+  # Nella home «Prossimamente» il modulo c'è già: qui non si ripete.
+  assign mostra_newsletter = section.settings.newsletter
+  if settings.prossimamente and template.name == 'index'
+    assign mostra_newsletter = false
+  endif
+  assign form_id = 'acm-newsletter-footer'
+-%}
+{%- if mostra_newsletter -%}
+  <section class="acm-prox__newsletter acm-footer-newsletter" id="{{ form_id }}-sezione">
+    <div class="acm-prox__newsletter-testo">
+      {%- render 'titolo-sezione', testo: section.settings.titolo_newsletter, size: 'm' -%}
+      {%- if section.settings.testo_newsletter != blank -%}<p>{{ section.settings.testo_newsletter }}</p>{%- endif -%}
+    </div>
+    {%- form 'customer', id: form_id, class: 'acm-prox__form' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter,prossimamente">
+      {%- if form.posted_successfully? -%}
+        <p class="acm-prox__esito" role="status">{{ section.settings.grazie }}</p>
+      {%- else -%}
+        <div class="acm-prox__campo">
+          <label class="acm-input">
+            <span class="acm-input__label">{{ 'acm.prossimamente.email' | t }}</span>
+            <input class="acm-input__field" type="email" name="contact[email]" required autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="{{ 'acm.prossimamente.placeholder' | t }}"{% if form.errors %} aria-invalid="true" aria-describedby="{{ form_id }}-errore"{% endif %}>
+          </label>
+          <button type="submit" class="acm-btn acm-prox__invia">{{ 'acm.prossimamente.iscriviti' | t }}</button>
+        </div>
+        {%- if form.errors -%}
+          <div class="acm-prox__errore acm-mono acm-mono--s" id="{{ form_id }}-errore" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        {%- if section.settings.nota_privacy != blank -%}
+          <div class="acm-prox__privacy">{{ section.settings.nota_privacy }}</div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endform -%}
+  </section>
+{%- endif -%}
 <footer class="acm-footer">
   {%- render 'logotipo', size: 28, url: routes.root_url -%}
   {%- if section.settings.nota != blank -%}
@@ -25,6 +61,13 @@
 {
   "name": "Footer",
   "settings": [
+    { "type": "header", "content": "Newsletter" },
+    { "type": "checkbox", "id": "newsletter", "label": "Mostra il modulo", "default": true, "info": "Iscrive il cliente con i tag newsletter e prossimamente. Non compare nella home «Prossimamente», che ha già il suo." },
+    { "type": "text", "id": "titolo_newsletter", "label": "Titolo", "default": "Resta in archivio" },
+    { "type": "textarea", "id": "testo_newsletter", "label": "Testo", "default": "Lascia la tua email: nuove città, date dei preordini e sconti riservati agli iscritti." },
+    { "type": "text", "id": "grazie", "label": "Messaggio dopo l'iscrizione", "default": "Iscrizione registrata. Ti scriviamo presto." },
+    { "type": "richtext", "id": "nota_privacy", "label": "Nota sotto il modulo", "default": "<p>Solo email sull'archivio, niente altro. Puoi cancellarti quando vuoi.</p>" },
+    { "type": "header", "content": "Piè di pagina" },
     {
       "type": "text",
       "id": "nota",

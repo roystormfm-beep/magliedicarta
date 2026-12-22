@@ -521,3 +521,5 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-prodotto__nota-img{margin:0;font-size:var(--fs-text-s);line-height:var(--lh-text);color:var(--fg-2)}
 .acm-prodotto__scrivania .acm-prodotto__nota-img{text-align:center;max-width:36em}
 .acm-prodotto__nota{margin:var(--space-3) 0 0}
+.acm-footer-newsletter{margin-top:var(--space-9)}
+.acm-footer-newsletter + .acm-footer{margin-top:0;border-top:0}
