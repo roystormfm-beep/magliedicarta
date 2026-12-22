@@ -96,6 +96,7 @@
       ],
       "settings": {
         "immagine_tema": "stampa-tavola-b-taranto.jpg",
+        "nota_spedizione": "La data di spedizione è indicata su ogni scheda",
         "didascalia": "Taranto · Tavola B · La Curva"
       }
     },

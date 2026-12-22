@@ -1,0 +1,38 @@
+{%- comment -%}
+  Tavola A o B di un prodotto, con la foto giusta qualunque sia l'ordine delle foto in Shopify.
+  Ordine: metafield tavola_a/tavola_b → foto assegnata alle varianti di quella tavola → asset del tema per città
+  → foto del prodotto nella posizione 1 (A) o 2 (B).
+  Parametri: product, tipo ('A' | 'B'), width, citta, dati, motivo, loading, citta_asset (handle delle città con asset, separati da virgola).
+{%- endcomment -%}
+{%- liquid
+  assign img = product.metafields.custom.tavola_a.value
+  if tipo == 'B'
+    assign img = product.metafields.custom.tavola_b.value
+  endif
+  assign asset_t = blank
+  if img == blank
+    for v in product.variants
+      capture r
+        render 'ruolo-variante', product: product, variant: v
+      endcapture
+      assign r = r | strip
+      if r == tipo and v.featured_image
+        assign img = v.featured_image
+        break
+      endif
+    endfor
+  endif
+  if img == blank
+    assign citta_h = citta | handleize
+    assign elenco = citta_asset | downcase | remove: ' ' | split: ','
+    if elenco contains citta_h
+      assign lettera = tipo | downcase
+      assign asset_t = 'tavola-' | append: lettera | append: '-' | append: citta_h | append: '.jpg'
+    elsif tipo == 'B'
+      assign img = product.media[1].preview_image
+    else
+      assign img = product.media[0].preview_image
+    endif
+  endif
+-%}
+{%- render 'tavola', tipo: tipo, width: width, citta: citta, dati: dati, image: img, asset: asset_t, motivo: motivo, loading: loading -%}

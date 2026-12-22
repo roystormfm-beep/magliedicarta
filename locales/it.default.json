@@ -43,7 +43,13 @@
       "vuota": "Questa collezione non ha ancora tavole.",
       "dittico_n": "Tavola N.",
       "scheda": "Scheda",
-      "nascosta": "Collezioni è nascosta finché nessuna collezione ha prodotti."
+      "nascosta": "Collezioni è nascosta finché nessuna collezione ha prodotti.",
+      "scegli_formato": "Scegli il formato",
+      "vedi_set": "Vedi il set",
+      "articoli": {
+        "one": "{{ count }} articolo",
+        "other": "{{ count }} articoli"
+      }
     },
     "prodotto": {
       "da": "Da",
@@ -62,7 +68,11 @@
       "spedizione": "Spedizione prevista: {{ data }}",
       "preordine_nota": "Articolo in preordine: lo stampiamo e lo spediamo dopo la chiusura dei preordini.",
       "piazze": "Piazze",
-      "provenienza": "Provenienza"
+      "provenienza": "Provenienza",
+      "dittico": "Dittico A + B",
+      "tavole_set": "Le due tavole",
+      "esempio_set": "Esempio di set completo",
+      "separati": "Acquistati separatamente"
     },
     "carrello": {
       "vuoto": "Il carrello è vuoto.",

@@ -1,0 +1,19 @@
+{%- comment -%}
+  Scrive che cosa rappresenta una variante: A (maglia), B (stadio), D (dittico), C (cartolina), S (set o cofanetto).
+  Vuoto se il titolo non lo dice. Da usare con capture. Parametri: product, variant.
+{%- endcomment -%}
+{%- liquid
+  assign tp = product.type | downcase
+  assign vt = variant.title | downcase
+  if tp contains 'set' or tp contains 'cofanetto' or product.tags contains 'bundle' or product.tags contains 'cofanetto'
+    echo 'S'
+  elsif tp contains 'cartolina' or vt contains 'cartolina'
+    echo 'C'
+  elsif vt contains 'dittico'
+    echo 'D'
+  elsif vt contains 'tavola b' or vt contains 'stadio'
+    echo 'B'
+  elsif vt contains 'tavola a' or vt contains 'maglia'
+    echo 'A'
+  endif
+-%}

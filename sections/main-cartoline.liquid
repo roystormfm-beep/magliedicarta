@@ -15,7 +15,18 @@
   assign stampa = product.metafields.custom.stampa.value | default: section.settings.stampa
   assign provenienza = product.metafields.custom.provenienza.value | default: section.settings.provenienza
   assign form_id = 'acm-cartoline-' | append: section.id
-  assign alt_set = section.settings.didascalia_set | default: product.title
+  assign didascalia_set = section.settings.didascalia_set
+  assign didascalia_piazze = section.settings.didascalia_piazze
+  assign didascalia_macro = section.settings.didascalia_macro
+  # Le didascalie descrivono le cartoline singole: nella scheda del cofanetto non valgono.
+  if product.tags contains 'cofanetto'
+    assign didascalia_set = blank
+    assign didascalia_piazze = blank
+    assign didascalia_macro = blank
+  endif
+  assign alt_set = didascalia_set | default: product.title
+  assign alt_piazze = didascalia_piazze | default: product.title
+  assign alt_macro = didascalia_macro | default: product.title
 -%}
 
 <div data-acm-prodotto>
@@ -33,13 +44,13 @@
         <div class="acm-mockup__frame" style="aspect-ratio:1/1">
           {%- render 'foto', image: section.settings.foto_set, media: product.media[0], asset: section.settings.asset_set, alt: alt_set, loading: 'eager', sizes: '(min-width: 1000px) 560px, 92vw' -%}
         </div>
-        {%- if section.settings.didascalia_set != blank -%}<figcaption>{{ section.settings.didascalia_set }}</figcaption>{%- endif -%}
+        {%- if didascalia_set != blank -%}<figcaption>{{ didascalia_set }}</figcaption>{%- endif -%}
       </figure>
       <figure class="acm-mockup">
         <div class="acm-mockup__frame" style="aspect-ratio:1/1">
-          {%- render 'foto', image: section.settings.foto_piazze, media: product.media[1], asset: section.settings.asset_piazze, alt: section.settings.didascalia_piazze, sizes: '(min-width: 1000px) 560px, 92vw' -%}
+          {%- render 'foto', image: section.settings.foto_piazze, media: product.media[1], asset: section.settings.asset_piazze, alt: alt_piazze, sizes: '(min-width: 1000px) 560px, 92vw' -%}
         </div>
-        {%- if section.settings.didascalia_piazze != blank -%}<figcaption>{{ section.settings.didascalia_piazze }}</figcaption>{%- endif -%}
+        {%- if didascalia_piazze != blank -%}<figcaption>{{ didascalia_piazze }}</figcaption>{%- endif -%}
       </figure>
     </div>
 
@@ -116,9 +127,9 @@
   <section class="acm-a6__carta">
     <figure class="acm-mockup">
       <div class="acm-mockup__frame" style="aspect-ratio:1/1">
-        {%- render 'foto', image: section.settings.foto_macro, media: product.media[2], asset: section.settings.asset_macro, alt: section.settings.didascalia_macro, sizes: '(min-width: 1000px) 520px, 92vw' -%}
+        {%- render 'foto', image: section.settings.foto_macro, media: product.media[2], asset: section.settings.asset_macro, alt: alt_macro, sizes: '(min-width: 1000px) 520px, 92vw' -%}
       </div>
-      {%- if section.settings.didascalia_macro != blank -%}<figcaption>{{ section.settings.didascalia_macro }}</figcaption>{%- endif -%}
+      {%- if didascalia_macro != blank -%}<figcaption>{{ didascalia_macro }}</figcaption>{%- endif -%}
     </figure>
     <div class="acm-a6__carta-testo">
       <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.prodotto.carta' | t }}</span>

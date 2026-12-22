@@ -12,17 +12,24 @@
       {%- for item in cart.items -%}
         {%- liquid
           assign p = item.product
+          capture ruolo
+            render 'ruolo-variante', product: p, variant: item.variant
+          endcapture
+          assign ruolo = ruolo | strip
+          # Città: metafield → collezione della città → titolo del prodotto. Set e cartoline portano il nome del prodotto.
           assign citta = p.metafields.custom.citta.value
-          if citta == blank
-            for c in p.collections
-              if c.handle != 'frontpage' and c.handle != 'all'
-                assign citta = c.title
-                break
-              endif
-            endfor
+          assign col_c = blank
+          for c in p.collections
+            if c.metafields.custom.annata.value != blank
+              assign col_c = c
+              break
+            endif
+          endfor
+          if citta == blank and col_c != blank
+            assign citta = col_c.metafields.custom.citta.value | default: col_c.title | split: ' · ' | first
           endif
-          if citta == blank
-            assign citta = item.product_title
+          if citta == blank or ruolo == 'S' or ruolo == 'C'
+            assign citta = item.product_title | split: ' · ' | first
           endif
           assign dati = p.metafields.custom.annata.value
           assign serie = p.metafields.custom.serie.value
@@ -40,11 +47,36 @@
               assign dati = item.variant.title
             endif
           endunless
-          assign vt = item.variant.title | downcase
-          assign tipo = p.type | downcase
-          assign thumb = p.metafields.custom.tavola_a.value
-          if tipo contains 'cartolina' or vt contains 'cartolina'
+          # Foto: metafield → foto della variante → asset del tema per città → foto del prodotto.
+          assign thumb = blank
+          if ruolo == 'A'
+            assign thumb = p.metafields.custom.tavola_a.value
+          elsif ruolo == 'B'
+            assign thumb = p.metafields.custom.tavola_b.value
+          elsif ruolo == 'C'
             assign thumb = p.metafields.custom.fronte.value
+          endif
+          if thumb == blank
+            assign thumb = item.variant.featured_image
+          endif
+          assign asset_r = blank
+          if thumb == blank
+            assign elenco = section.settings.citta_asset | downcase | remove: ' ' | split: ','
+            assign citta_h = citta | handleize
+            assign prefisso = 'tavola-a-'
+            if ruolo == 'B'
+              assign prefisso = 'tavola-b-'
+            elsif ruolo == 'D'
+              assign prefisso = 'tavola-a-b-'
+            elsif ruolo == 'S'
+              assign prefisso = 'tavola-a-b-'
+              assign citta_h = item.variant.option1 | handleize
+            endif
+            if elenco contains citta_h and ruolo != 'C'
+              assign asset_r = prefisso | append: citta_h | append: '.jpg'
+            else
+              assign thumb = item.image
+            endif
           endif
           assign meno = item.quantity | minus: 1
           assign piu = item.quantity | plus: 1
@@ -53,6 +85,8 @@
           <a class="acm-riga__thumb" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
             {%- if thumb != blank -%}
               {{ thumb | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+            {%- elsif asset_r != blank -%}
+              <img src="{{ asset_r | asset_url }}" alt="" width="160" height="213" loading="lazy">
             {%- else -%}
               {%- render 'trama', passo: 12, motivo: p.metafields.custom.motivo.value -%}
             {%- endif -%}
@@ -118,7 +152,8 @@
   "name": "Carrello",
   "settings": [
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Carrello" },
-    { "type": "text", "id": "spedizione", "label": "Voce spedizione", "default": "Spedizione in tubo rigido" },
+    { "type": "text", "id": "spedizione", "label": "Voce spedizione", "default": "Spedizione" },
+    { "type": "text", "id": "citta_asset", "label": "Città con tavole negli asset del tema", "default": "catania,foggia,matera,taranto", "info": "Usate per la miniatura quando la variante non ha una foto." },
     { "type": "text", "id": "spedizione_valore", "label": "Valore spedizione", "default": "Al pagamento", "info": "Shopify calcola le spedizioni nel checkout: qui va un testo, non un importo." },
     { "type": "checkbox", "id": "mostra_note", "label": "Campo note per l'ordine", "default": false },
     { "type": "text", "id": "nota", "label": "Nota sotto il pulsante", "default": "Riceverai la conferma e il numero di spedizione via email." }

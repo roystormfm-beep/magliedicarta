@@ -46,6 +46,10 @@ Per il set A6 «Maglie di Carta» c'è il modello prodotto **`cartoline`** (*Pro
 - **Foto**, nell'ordine: 1 scatto principale del set, 2 flat-lay delle quattro piazze, 3 macro della carta. Se il prodotto non ha immagini, il tema usa quelle negli asset (`cartoline-set.jpg`, `cartoline-piazze.jpg`, `cartoline-macro.jpg`). Il macro va nella fascia «220 g».
 - **Cofanetto:** sotto la scheda c'è la sezione «Cofanetto cartoline». Scegli nell'editor il prodotto cofanetto (4 cartoline, una per piazza): compaiono prezzo e pulsante. Foto: packaging (`cofanetto.jpg`, oppure l'immagine principale del prodotto cofanetto), flat-lay delle cartoline e dettaglio della busta (`cofanetto-dettaglio.jpg`; c'è anche `cofanetto-busta.jpg`).
 
+## Foto delle varianti
+
+Nella scheda prodotto la variante scelta comanda la foto (Tavola A, Tavola B, dittico; per i set la piazza). Ordine di ricerca: metafield → foto assegnata alla variante in Shopify → file negli asset del tema per città (`tavola-a-<città>.jpg`, `tavola-b-…`, `tavola-a-b-…`). Il ruolo si ricava dal titolo della variante (`snippets/ruolo-variante.liquid`), quindi l'ordine delle foto non conta. Le foto d'ambiente senza immagine non compaiono.
+
 ## Preordini
 
 Shopify non ha un preordine nativo: il tema lo gestisce così.

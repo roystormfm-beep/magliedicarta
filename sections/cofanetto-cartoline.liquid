@@ -1,10 +1,18 @@
 {%- comment -%}
   Cross-selling del cofanetto da 4 cartoline (una per piazza): flat-lay delle cartoline + foto del packaging.
-  Con un prodotto scelto mostra prezzo e pulsante d'acquisto; senza, mostra «In arrivo».
+  Con un prodotto (scelto o trovato per handle) mostra prezzo e pulsante d'acquisto; senza, mostra «In arrivo».
   Foto: packaging (grande), cartoline, dettaglio. Senza packaging compare il segnaposto Mockup «Packaging».
 {%- endcomment -%}
 {%- liquid
   assign cof = section.settings.prodotto
+  if cof == blank and section.settings.prodotto_handle != blank
+    assign cof = all_products[section.settings.prodotto_handle]
+  endif
+  # Nella scheda del cofanetto stesso la proposta sarebbe un doppione.
+  assign mostra = true
+  if product and cof and product.id == cof.id
+    assign mostra = false
+  endif
   assign v = cof.selected_or_first_available_variant
   assign form_id = 'acm-cofanetto-' | append: section.id
   assign preordine = false
@@ -13,6 +21,7 @@
   endif
   assign spedizione = cof.metafields.custom.spedizione_prevista.value | default: settings.preordine_spedizione
 -%}
+{%- if mostra -%}
 <section class="acm-cofanetto">
   <div class="acm-collezioni__testa">
     {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: 'm' -%}
@@ -75,12 +84,14 @@
     </div>
   </div>
 </section>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "Cofanetto cartoline",
   "settings": [
-    { "type": "product", "id": "prodotto", "label": "Prodotto cofanetto", "info": "Vuoto: la sezione mostra «In arrivo» senza pulsante." },
+    { "type": "product", "id": "prodotto", "label": "Prodotto cofanetto", "info": "Vuoto: si usa il prodotto con l'handle qui sotto." },
+    { "type": "text", "id": "prodotto_handle", "label": "Oppure: handle del prodotto", "default": "cofanetto-cartoline-calcio-collezione", "info": "Se il prodotto non esiste, la sezione mostra «In arrivo»." },
     { "type": "text", "id": "numero", "label": "Numero", "default": "02" },
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Il cofanetto" },
     { "type": "text", "id": "occhiello", "label": "Nota a destra", "default": "Per cominciare la collezione" },

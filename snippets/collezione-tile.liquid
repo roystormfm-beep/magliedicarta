@@ -1,6 +1,6 @@
 {%- comment -%}
   Riquadro di una collezione cittadina nella griglia «Collezioni».
-  Parametri: collection, n (numero d'ordine, da 1), citta_asset (facoltativo: handle con dittico negli asset, separati da virgola).
+  Parametri: collection, n (numero d'ordine, da 1), raccolta (true per le collezioni che non sono città), citta_asset (facoltativo: handle con dittico negli asset, separati da virgola).
 {%- endcomment -%}
 {%- liquid
   assign motivi = 'righe,bande,gessato,quadri' | split: ','
@@ -11,7 +11,9 @@
   assign prima_stampa = nil
   for p in collection.products
     assign tipo = p.type | downcase
-    if tipo contains 'cartolina'
+    if p.tags contains 'cofanetto'
+      continue
+    elsif tipo contains 'cartolina'
       assign cartoline = cartoline | plus: 1
     elsif tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto'
       continue
@@ -38,6 +40,8 @@
       assign asset_img = 'tavola-a-b-' | append: collection.handle | append: '.jpg'
     elsif prima_stampa
       assign img = prima_stampa.featured_media.preview_image
+    else
+      assign img = collection.products.first.featured_media.preview_image
     endif
   endif
 -%}
@@ -51,10 +55,10 @@
       {%- render 'trama', motivo: motivo -%}
     {%- endif -%}
   </span>
-  <span class="acm-mono acm-mono--s acm-rosso">N. {% if n < 10 %}0{% endif %}{{ n }}</span>
+  {%- unless raccolta -%}<span class="acm-mono acm-mono--s acm-rosso">N. {% if n < 10 %}0{% endif %}{{ n }}</span>{%- endunless -%}
   <span class="acm-tile__citta">{{ nome }}</span>
   <span class="acm-mono acm-mono--s acm-tile__meta">
     {%- if annata != blank -%}{{ annata }} · {% endif -%}
-    {{ 'acm.collezione.conteggio' | t: dittici: dittici, cartoline: cartoline }}
+    {%- if raccolta -%}{{ 'acm.collezione.articoli' | t: count: collection.products_count }}{%- else -%}{{ 'acm.collezione.conteggio' | t: dittici: dittici, cartoline: cartoline }}{%- endif -%}
   </span>
 </a>

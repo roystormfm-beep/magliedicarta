@@ -9,27 +9,56 @@
   endif
   assign spedizione = product.metafields.custom.spedizione_prevista.value | default: settings.preordine_spedizione
 
+  # Set e cofanetti: non appartengono a una sola città, quindi niente dati presi dalla prima collezione.
+  assign is_set = false
+  if tipo_prodotto contains 'set' or tipo_prodotto contains 'cofanetto' or product.tags contains 'bundle' or product.tags contains 'cofanetto'
+    assign is_set = true
+  endif
+
+  # Collezione del percorso: per le stampe quella della città (metafield annata), per i set una raccolta generale.
   assign col = blank
+  assign col_riserva = blank
   for c in product.collections
-    if c.handle != 'frontpage' and c.handle != 'all'
+    if c.handle == 'frontpage' or c.handle == 'all'
+      continue
+    endif
+    assign ha_annata = false
+    if c.metafields.custom.annata.value != blank
+      assign ha_annata = true
+    endif
+    if is_set == false and col_riserva == blank
+      assign col_riserva = c
+    endif
+    if is_set and ha_annata
+      continue
+    endif
+    if is_set or ha_annata
       assign col = c
       break
     endif
   endfor
-  if collection
-    assign col = collection
+  if col == blank
+    assign col = col_riserva
   endif
+  assign col_nome = col.metafields.custom.citta.value | default: col.title | split: ' · ' | first
 
   assign citta = product.metafields.custom.citta.value
-  if citta == blank and col != blank
-    assign citta = col.metafields.custom.citta.value | default: col.title | split: ' · ' | first
+  if is_set
+    assign citta = product.title | split: ' · ' | first
+  elsif citta == blank and col != blank
+    assign citta = col_nome
   endif
   if citta == blank
     assign citta = product.title
   endif
-  assign annata = product.metafields.custom.annata.value | default: col.metafields.custom.annata.value
-  assign serie = product.metafields.custom.serie.value | default: col.metafields.custom.serie.value
-  assign motto = product.metafields.custom.motto.value | default: col.metafields.custom.motto.value
+  assign annata = product.metafields.custom.annata.value
+  assign serie = product.metafields.custom.serie.value
+  assign motto = product.metafields.custom.motto.value
+  unless is_set
+    assign annata = annata | default: col.metafields.custom.annata.value
+    assign serie = serie | default: col.metafields.custom.serie.value
+    assign motto = motto | default: col.metafields.custom.motto.value
+  endunless
   assign numero = product.metafields.custom.numero.value | default: '01'
   assign motivo = product.metafields.custom.motivo.value | default: col.metafields.custom.motivo.value
   assign carta = product.metafields.custom.carta.value | default: section.settings.carta
@@ -47,44 +76,61 @@
   assign dati_a = dati | append: ' · Tavola A'
   assign dati_b = dati | append: ' · Tavola B'
 
-  # Immagini: metafield → foto del prodotto (ordine: Tavola A, Tavola B, dittico, mockup) → asset del tema per città.
-  assign img_a = product.metafields.custom.tavola_a.value | default: product.media[0].preview_image
-  assign img_b = product.metafields.custom.tavola_b.value | default: product.media[1].preview_image
+  # Foto: la variante scelta decide che cosa si vede (Tavola A, Tavola B, dittico, cartolina, piazza del set).
+  # Tavole A e B: snippet tavola-prodotto. Dittico: foto della variante, poi asset del tema per città.
   assign img_fronte = product.metafields.custom.fronte.value | default: variant.featured_image | default: product.featured_media.preview_image
   assign img_parete = product.metafields.custom.mockup_parete.value | default: product.media[3].preview_image
   assign img_tavolo = product.metafields.custom.mockup_tavolo.value | default: product.media[4].preview_image
   assign img_dettaglio = product.metafields.custom.mockup_dettaglio.value | default: product.media[5].preview_image
   assign citta_h = citta | handleize
   assign citta_asset = section.settings.citta_asset | downcase | remove: ' ' | split: ','
-  assign asset_a = blank
-  assign asset_b = blank
-  if citta_asset contains citta_h
-    assign asset_a = 'tavola-a-' | append: citta_h | append: '.jpg'
-    assign asset_b = 'tavola-b-' | append: citta_h | append: '.jpg'
-  endif
 
-  assign titolo_v = variant.title | downcase
-  assign is_cartolina = false
-  if tipo_prodotto contains 'cartolina' or titolo_v contains 'cartolina'
-    assign is_cartolina = true
+  capture ruolo
+    render 'ruolo-variante', product: product, variant: variant
+  endcapture
+  assign ruolo = ruolo | strip
+  if ruolo == blank
+    assign ruolo = 'A'
+  endif
+  assign ha_dittico = false
+  assign ha_cartolina = false
+  assign img_dittico = blank
+  assign asset_dittico = blank
+  for v in product.variants
+    capture rv
+      render 'ruolo-variante', product: product, variant: v
+    endcapture
+    assign rv = rv | strip
+    if rv == 'D'
+      assign ha_dittico = true
+      if v.featured_image and img_dittico == blank
+        assign img_dittico = v.featured_image
+      endif
+    elsif rv == 'C'
+      assign ha_cartolina = true
+    endif
+  endfor
+  if ha_dittico and img_dittico == blank
+    if citta_asset contains citta_h
+      assign asset_dittico = 'tavola-a-b-' | append: citta_h | append: '.jpg'
+    else
+      assign ha_dittico = false
+    endif
+  endif
+  assign solo_cartolina = false
+  if tipo_prodotto contains 'cartolina' and is_set == false
+    assign solo_cartolina = true
   endif
   assign form_id = 'acm-prodotto-' | append: section.id
 
-  # Solo l'anteprima visibile si carica subito (immagine principale per la velocità).
-  assign ld_tavola = 'eager'
-  assign ld_cartolina = 'lazy'
-  if is_cartolina
-    assign ld_tavola = 'lazy'
-    assign ld_cartolina = 'eager'
-  endif
 -%}
 
-<div style="{% render 'piazza-style', product: product %}" data-acm-prodotto>
+<div style="{% unless is_set %}{% render 'piazza-style', product: product %}{% endunless %}" data-acm-prodotto>
   <nav class="acm-breadcrumb acm-mono acm-mono--s" aria-label="{{ 'acm.generale.percorso' | t }}">
     <a href="{{ routes.collections_url }}">{{ 'acm.collezione.collezioni' | t }}</a>
     {%- if col != blank -%}
       <span aria-hidden="true">·</span>
-      <a href="{{ col.url }}">{{ col.title }}</a>
+      <a href="{{ col.url }}">{{ col_nome }}</a>
     {%- endif -%}
     <span aria-hidden="true">·</span>
     <span aria-current="page" data-acm-label>{% unless product.has_only_default_variant %}{{ variant.title }}{% else %}{{ product.title }}{% endunless %}</span>
@@ -93,41 +139,131 @@
   <section class="acm-prodotto">
     {%- comment -%} Anteprima su fondo «scrivania» {%- endcomment -%}
     <div class="acm-prodotto__scrivania">
-      <div class="acm-prodotto__anteprima" data-acm-anteprima="tavola"{% if is_cartolina %} hidden{% endif %}>
-        <div data-acm-tavola="A">
-          {%- render 'tavola', tipo: 'A', width: 320, citta: citta, dati: dati_a, image: img_a, asset: asset_a, motivo: motivo, loading: ld_tavola -%}
-        </div>
-        <div data-acm-tavola="B" hidden>
-          {%- render 'tavola', tipo: 'B', width: 320, citta: citta, dati: dati_b, image: img_b, asset: asset_b -%}
-        </div>
-      </div>
-      <div class="acm-prodotto__toggle acm-mono acm-mono--s" data-acm-anteprima="tavola"{% if is_cartolina %} hidden{% endif %} role="group" aria-label="{{ 'acm.prodotto.tavola' | t }}">
-        <button type="button" aria-pressed="true" data-acm-tav="A">{{ 'acm.prodotto.tavola' | t }} A</button>
-        <button type="button" aria-pressed="false" data-acm-tav="B">{{ 'acm.prodotto.tavola' | t }} B</button>
-      </div>
-      <div class="acm-prodotto__anteprima" data-acm-anteprima="cartolina"{% unless is_cartolina %} hidden{% endunless %}>
-        {%- render 'cartolina', width: 300, numero: numero, citta: citta, dati: dati, image: img_fronte, motivo: motivo, loading: ld_cartolina -%}
-      </div>
+      {%- if is_set -%}
+        {%- comment -%} Set: una foto per piazza (foto della variante, poi dittico della città negli asset), con la foto generale del set sotto. {%- endcomment -%}
+        {%- assign viste = ',' -%}
+        {%- assign n_viste = 0 -%}
+        {%- unless product.has_only_default_variant -%}
+          {%- for v in product.variants -%}
+            {%- liquid
+              assign p_h = v.option1 | handleize
+              assign chiave = ',' | append: p_h | append: ','
+              if viste contains chiave
+                continue
+              endif
+              assign asset_p = blank
+              if v.featured_image == blank
+                if citta_asset contains p_h
+                  assign asset_p = 'tavola-a-b-' | append: p_h | append: '.jpg'
+                else
+                  continue
+                endif
+              endif
+              assign viste = viste | append: p_h | append: ','
+              assign n_viste = n_viste | plus: 1
+              assign attiva = false
+              if v.option1 == variant.option1
+                assign attiva = true
+              endif
+              assign ld = 'lazy'
+              if attiva
+                assign ld = 'eager'
+              endif
+              assign alt_p = v.option1 | append: ' · ' | append: citta
+            -%}
+            <figure class="acm-mockup acm-prodotto__larga" data-acm-pane="{{ p_h }}"{% unless attiva %} hidden{% endunless %}>
+              <div class="acm-mockup__frame" style="aspect-ratio:4/3">
+                {%- render 'foto', image: v.featured_image, asset: asset_p, alt: alt_p, width: 1200, height: 900, loading: ld -%}
+              </div>
+              <figcaption>{{ v.option1 }} · {{ 'acm.prodotto.tavole_set' | t }}</figcaption>
+            </figure>
+          {%- endfor -%}
+        {%- endunless -%}
+        {%- if product.featured_media -%}
+          <figure class="acm-mockup acm-prodotto__larga">
+            <div class="acm-mockup__frame" style="aspect-ratio:4/3">
+              {%- assign ld = 'lazy' -%}
+              {%- if n_viste == 0 -%}{%- assign ld = 'eager' -%}{%- endif -%}
+              {%- render 'foto', media: product.featured_media, alt: product.title, width: 1200, loading: ld -%}
+            </div>
+            {%- if n_viste > 0 -%}<figcaption>{{ 'acm.prodotto.esempio_set' | t }}</figcaption>{%- endif -%}
+          </figure>
+        {%- endif -%}
+      {%- else -%}
+        {%- unless solo_cartolina -%}
+          {%- liquid
+            assign ld_a = 'lazy'
+            assign ld_b = 'lazy'
+            assign ld_d = 'lazy'
+            case ruolo
+              when 'A'
+                assign ld_a = 'eager'
+              when 'B'
+                assign ld_b = 'eager'
+              when 'D'
+                assign ld_d = 'eager'
+            endcase
+          -%}
+          <div class="acm-prodotto__anteprima" data-acm-pane="A"{% unless ruolo == 'A' %} hidden{% endunless %}>
+            {%- render 'tavola-prodotto', product: product, tipo: 'A', width: 320, citta: citta, dati: dati_a, motivo: motivo, loading: ld_a, citta_asset: section.settings.citta_asset -%}
+          </div>
+          <div class="acm-prodotto__anteprima" data-acm-pane="B"{% unless ruolo == 'B' %} hidden{% endunless %}>
+            {%- render 'tavola-prodotto', product: product, tipo: 'B', width: 320, citta: citta, dati: dati_b, motivo: motivo, loading: ld_b, citta_asset: section.settings.citta_asset -%}
+          </div>
+          {%- if ha_dittico -%}
+            <figure class="acm-mockup acm-prodotto__larga" data-acm-pane="D"{% unless ruolo == 'D' %} hidden{% endunless %}>
+              <div class="acm-mockup__frame" style="aspect-ratio:4/3">
+                {%- assign alt_d = 'acm.prossimamente.alt_mockup' | t: citta: citta -%}
+                {%- render 'foto', image: img_dittico, asset: asset_dittico, alt: alt_d, width: 1200, height: 900, loading: ld_d -%}
+              </div>
+              <figcaption>{{ citta }} · {{ 'acm.prodotto.dittico' | t }}</figcaption>
+            </figure>
+          {%- endif -%}
+        {%- endunless -%}
+        {%- if ha_cartolina or solo_cartolina -%}
+          <div class="acm-prodotto__anteprima" data-acm-pane="C"{% unless ruolo == 'C' %} hidden{% endunless %}>
+            {%- assign ld_c = 'lazy' -%}
+            {%- if ruolo == 'C' -%}{%- assign ld_c = 'eager' -%}{%- endif -%}
+            {%- render 'cartolina', width: 300, numero: numero, citta: citta, dati: dati, image: img_fronte, motivo: motivo, loading: ld_c -%}
+          </div>
+        {%- endif -%}
+        {%- unless solo_cartolina -%}
+          {%- comment -%} I pulsanti scelgono anche la variante corrispondente (acm.js). {%- endcomment -%}
+          <div class="acm-prodotto__toggle acm-mono acm-mono--s" role="group" aria-label="{{ 'acm.prodotto.tavola' | t }}">
+            <button type="button" aria-pressed="{% if ruolo == 'A' %}true{% else %}false{% endif %}" data-acm-tav="A">{{ 'acm.prodotto.tavola' | t }} A</button>
+            <button type="button" aria-pressed="{% if ruolo == 'B' %}true{% else %}false{% endif %}" data-acm-tav="B">{{ 'acm.prodotto.tavola' | t }} B</button>
+            {%- if ha_dittico -%}<button type="button" aria-pressed="{% if ruolo == 'D' %}true{% else %}false{% endif %}" data-acm-tav="D">{{ 'acm.prodotto.dittico' | t }}</button>{%- endif -%}
+          </div>
+        {%- endunless -%}
+      {%- endif -%}
 
-      <div class="acm-prodotto__mockups">
-        <div data-acm-anteprima="tavola"{% if is_cartolina %} hidden{% endif %}>
-          {%- render 'mockup', image: img_parete, scena: 'parete', ratio: '1/1', sizes: '210px' -%}
+      {%- comment -%} Foto d'ambiente: solo quelle caricate, mai riquadri segnaposto. {%- endcomment -%}
+      {%- if img_parete != blank or img_tavolo != blank or img_dettaglio != blank -%}
+        <div class="acm-prodotto__mockups">
+          {%- if img_parete != blank -%}{%- render 'mockup', image: img_parete, scena: 'parete', ratio: '1/1', sizes: '210px' -%}{%- endif -%}
+          {%- if img_tavolo != blank -%}{%- render 'mockup', image: img_tavolo, scena: 'tavolo', ratio: '1/1', sizes: '210px' -%}{%- endif -%}
+          {%- if img_dettaglio != blank -%}{%- render 'mockup', image: img_dettaglio, scena: 'dettaglio', ratio: '1/1', sizes: '210px' -%}{%- endif -%}
         </div>
-        <div data-acm-anteprima="cartolina"{% unless is_cartolina %} hidden{% endunless %}>
-          {%- render 'mockup', image: img_tavolo, scena: 'tavolo', ratio: '1/1', sizes: '210px' -%}
-        </div>
-        {%- render 'mockup', image: img_dettaglio, scena: 'dettaglio', ratio: '1/1', sizes: '210px' -%}
-      </div>
+      {%- endif -%}
     </div>
 
     {%- comment -%} Informazioni e acquisto {%- endcomment -%}
     <div class="acm-prodotto__info">
       <div class="acm-tags">
-        <span class="acm-tag acm-tag--rosso">N. {{ numero }}</span>
+        {%- if is_set -%}
+          <span class="acm-tag acm-tag--rosso">{{ product.type | default: 'Set' }}</span>
+        {%- else -%}
+          <span class="acm-tag acm-tag--rosso">N. {{ numero }}</span>
+        {%- endif -%}
         {%- if annata != blank -%}<span class="acm-tag">{{ annata }}</span>{%- endif -%}
         {%- if serie != blank -%}<span class="acm-tag">{{ serie }}</span>{%- endif -%}
       </div>
       <h1 class="acm-prodotto__titolo">{{ citta }}</h1>
+      {%- if is_set -%}
+        {%- assign resto = product.title | remove_first: citta | remove_first: ' · ' | strip -%}
+        {%- if resto != blank -%}<p class="acm-mono acm-prodotto__sotto">{{ resto }}</p>{%- endif -%}
+        {%- if product.description != blank -%}<div class="acm-rte acm-card__body">{{ product.description }}</div>{%- endif -%}
+      {%- endif -%}
       {%- if motto != blank -%}<p class="acm-motto">«{{ motto }}»</p>{%- endif -%}
 
       {%- form 'product', product, id: form_id, class: 'acm-prodotto__form' -%}
@@ -162,10 +298,14 @@
                     assign misura = '30 × 40 cm'
                   endif
                 endif
-                assign v_cart = false
-                if tipo_prodotto contains 'cartolina' or vt contains 'cartolina'
-                  assign v_cart = true
-                endif
+                capture pane
+                  if is_set
+                    echo v.option1 | handleize
+                  else
+                    render 'ruolo-variante', product: product, variant: v
+                  endif
+                endcapture
+                assign pane = pane | strip
               -%}
               <label class="acm-formato">
                 <input type="radio" name="id" value="{{ v.id }}"
@@ -174,7 +314,10 @@
                   data-label="{{ v.title | escape }}"
                   data-misura="{{ misura | escape }}"
                   data-prezzo="{{ v.price | money | escape }}"
-                  data-cartolina="{{ v_cart }}">
+                  data-confronto="{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | escape }}{% endif %}"
+                  data-formato="{{ v.option2 | escape }}"
+                  data-piazza="{{ v.option1 | escape }}"
+                  data-pane="{{ pane }}">
                 <span class="acm-formato__nome">{{ v.title }} {% if misura != blank %}<span class="acm-mono acm-mono--xs acm-fg-2">{{ misura }}</span>{% endif %}{% unless v.available %} <span class="acm-mono acm-mono--xs acm-rosso">{{ 'acm.prodotto.esaurito' | t }}</span>{% endunless %}</span>
                 <span class="acm-mono">{{ v.price | money }}</span>
               </label>
@@ -195,6 +338,7 @@
             {%- render 'icon', name: 'heart', size: 20 -%}
           </button>
         </div>
+        <p class="acm-mono acm-mono--s acm-fg-2 acm-confronto" data-acm-confronto{% unless variant.compare_at_price > variant.price %} hidden{% endunless %}>{{ 'acm.prodotto.separati' | t }} <s>{{ variant.compare_at_price | money }}</s></p>
         {%- if preordine -%}
           <div class="acm-preordine">
             <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.prodotto.preordine' | t }}{% if spedizione != blank %} · {{ 'acm.prodotto.spedizione' | t: data: spedizione }}{% endif %}</span>
@@ -228,7 +372,11 @@
         endif
       -%}
       <dl class="acm-dati">
-        <dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.citta' | t }}</dt><dd>{{ citta }}</dd>
+        {%- if is_set == false -%}
+          <dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.citta' | t }}</dt><dd>{{ citta }}</dd>
+        {%- elsif product.has_only_default_variant == false -%}
+          <dt class="acm-mono acm-mono--s">{{ product.options.first }}</dt><dd data-acm-piazza>{{ variant.option1 }}</dd>
+        {%- endif -%}
         {%- if annata != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.annata' | t }}</dt><dd>{{ annata }}</dd>{%- endif -%}
         {%- if serie != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.categoria' | t }}</dt><dd>{{ serie }}</dd>{%- endif -%}
         {%- if misura_corrente != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.formato' | t }}</dt><dd data-acm-misura>{{ misura_corrente }}</dd>{%- endif -%}
@@ -237,7 +385,7 @@
         {%- if provenienza != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.provenienza' | t }}</dt><dd>{{ provenienza }}</dd>{%- endif -%}
       </dl>
 
-      {%- if product.description != blank -%}
+      {%- if product.description != blank and is_set == false -%}
         <div class="acm-rte acm-card__body">{{ product.description }}</div>
       {%- endif -%}
 

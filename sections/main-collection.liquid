@@ -11,7 +11,7 @@
   <nav class="acm-breadcrumb acm-mono acm-mono--s" aria-label="{{ 'acm.generale.percorso' | t }}">
     <a href="{{ routes.collections_url }}">{{ 'acm.collezione.collezioni' | t }}</a>
     <span aria-hidden="true">·</span>
-    <span aria-current="page">{{ collection.title }}</span>
+    <span aria-current="page">{{ nome_col }}</span>
   </nav>
 
   {%- paginate collection.products by 48 -%}
@@ -23,7 +23,10 @@
       assign citta_asset = section.settings.citta_asset | downcase | remove: ' ' | split: ','
       for p in collection.products
         assign tipo = p.type | downcase
-        if tipo contains 'cartolina'
+        # Il cofanetto può avere tipo «Cartolina»: vale il tag.
+        if p.tags contains 'cofanetto'
+          assign n_set = n_set | plus: 1
+        elsif tipo contains 'cartolina'
           assign n_cartoline = n_cartoline | plus: 1
         elsif tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto'
           assign n_set = n_set | plus: 1
@@ -92,24 +95,13 @@
             assign dati_a = base | append: ' · Tavola A'
             assign dati_b = base | append: ' · Tavola B'
             assign p_motivo = p.metafields.custom.motivo.value | default: motivo
-            # Senza metafield tavola_a/tavola_b si usano le prime due foto del prodotto.
-            assign img_a = p.metafields.custom.tavola_a.value | default: p.media[0].preview_image
-            assign img_b = p.metafields.custom.tavola_b.value | default: p.media[1].preview_image
-            # Senza foto: le tavole negli asset del tema (tavola-a-<città>.jpg), per le città elencate nelle impostazioni.
-            assign citta_h = citta | handleize
-            assign asset_a = blank
-            assign asset_b = blank
-            if citta_asset contains citta_h
-              assign asset_a = 'tavola-a-' | append: citta_h | append: '.jpg'
-              assign asset_b = 'tavola-b-' | append: citta_h | append: '.jpg'
-            endif
           -%}
           <div class="acm-dittico" style="{% render 'piazza-style', product: p %}">
             <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-              {%- render 'tavola', tipo: 'A', width: 250, citta: citta, dati: dati_a, image: img_a, asset: asset_a, motivo: p_motivo -%}
+              {%- render 'tavola-prodotto', product: p, tipo: 'A', width: 250, citta: citta, dati: dati_a, motivo: p_motivo, citta_asset: section.settings.citta_asset -%}
             </a>
             <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-              {%- render 'tavola', tipo: 'B', width: 250, citta: citta, dati: dati_b, image: img_b, asset: asset_b -%}
+              {%- render 'tavola-prodotto', product: p, tipo: 'B', width: 250, citta: citta, dati: dati_b, motivo: p_motivo, citta_asset: section.settings.citta_asset -%}
             </a>
             <div class="acm-dittico__info">
               <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.collezione.dittico_n' | t }} {% if i < 10 %}0{% endif %}{{ i }}</span>
@@ -140,7 +132,7 @@
                 {%- if varia -%}{{ 'acm.prodotto.da' | t }} {% endif -%}
                 {{ da | money }}
               </span>
-              <a class="acm-btn acm-btn--secondary" href="{{ p.url }}">{{ 'acm.collezione.scheda' | t }}<span class="visually-hidden"> {{ p.title }}</span></a>
+              <a class="acm-btn acm-btn--secondary" href="{{ p.url }}">{{ 'acm.collezione.scegli_formato' | t }}<span class="visually-hidden"> {{ p.title }}</span></a>
             </div>
           </div>
         {%- endfor -%}
@@ -163,6 +155,7 @@
           {%- for p in collection.products -%}
             {%- assign tipo = p.type | downcase -%}
             {%- unless tipo contains 'cartolina' -%}{%- continue -%}{%- endunless -%}
+            {%- if p.tags contains 'cofanetto' -%}{%- continue -%}{%- endif -%}
             {%- assign j = j | plus: 1 -%}
             {%- capture num %}{% if j < 10 %}0{% endif %}{{ j }}{% endcapture -%}
             {%- liquid
@@ -204,7 +197,7 @@
         <div class="acm-coll-set__fila">
           {%- for p in collection.products -%}
             {%- assign tipo = p.type | downcase -%}
-            {%- if tipo contains 'cartolina' -%}{%- continue -%}{%- endif -%}
+            {%- unless p.tags contains 'cofanetto' -%}{%- if tipo contains 'cartolina' -%}{%- continue -%}{%- endif -%}{%- endunless -%}
             {%- unless tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto' -%}{%- continue -%}{%- endunless -%}
             {%- liquid
               assign nome_h = nome_col | handleize
@@ -223,7 +216,7 @@
                 {{ p.price_min | money }}
                 {%- if p.compare_at_price_min > p.price_min %} <s>{{ p.compare_at_price_min | money }}</s>{% endif -%}
               </span>
-              <span class="acm-btn acm-btn--secondary">{{ 'acm.collezione.scheda' | t }}</span>
+              <span class="acm-btn acm-btn--secondary">{{ 'acm.collezione.vedi_set' | t }}</span>
             </a>
           {%- endfor -%}
         </div>

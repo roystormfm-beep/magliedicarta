@@ -16,31 +16,33 @@
 
   // Scheda prodotto
   document.querySelectorAll('[data-acm-prodotto]').forEach(function (root) {
-    // Tavola A / B
-    var tavBtns = root.querySelectorAll('[data-acm-tav]');
-    tavBtns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var t = b.getAttribute('data-acm-tav');
-        tavBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        root.querySelectorAll('[data-acm-tavola]').forEach(function (el) {
-          el.hidden = el.getAttribute('data-acm-tavola') !== t;
-        });
-      });
-    });
-
-    // Formato: prezzo, misura, etichetta, anteprima tavola/cartolina
+    // La variante scelta comanda foto, prezzo, misura ed etichetta.
     var radios = root.querySelectorAll('input[type="radio"][name="id"]');
+    var tavBtns = root.querySelectorAll('[data-acm-tav]');
+    var panes = root.querySelectorAll('[data-acm-pane]');
     var prezzo = root.querySelector('[data-acm-prezzo]');
+    var confronto = root.querySelector('[data-acm-confronto]');
     var misura = root.querySelector('[data-acm-misura]');
+    var piazza = root.querySelector('[data-acm-piazza]');
     var label = root.querySelector('[data-acm-label]');
+
+    function mostra(pane) {
+      var esiste = Array.prototype.some.call(panes, function (el) { return el.getAttribute('data-acm-pane') === pane; });
+      if (!esiste) return;
+      panes.forEach(function (el) { el.hidden = el.getAttribute('data-acm-pane') !== pane; });
+      tavBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-acm-tav') === pane)); });
+    }
+
     function aggiorna(r) {
       if (prezzo) prezzo.textContent = r.dataset.prezzo;
+      if (confronto) {
+        confronto.hidden = !r.dataset.confronto;
+        if (r.dataset.confronto) confronto.querySelector('s').textContent = r.dataset.confronto;
+      }
       if (misura && r.dataset.misura) misura.textContent = r.dataset.misura;
+      if (piazza && r.dataset.piazza) piazza.textContent = r.dataset.piazza;
       if (label) label.textContent = r.dataset.label;
-      var cart = r.dataset.cartolina === 'true';
-      root.querySelectorAll('[data-acm-anteprima]').forEach(function (el) {
-        el.hidden = (el.getAttribute('data-acm-anteprima') === 'cartolina') !== cart;
-      });
+      if (r.dataset.pane) mostra(r.dataset.pane);
       if (window.history && window.history.replaceState) {
         var url = new URL(window.location.href);
         url.searchParams.set('variant', r.value);
@@ -49,6 +51,25 @@
     }
     radios.forEach(function (r) {
       r.addEventListener('change', function () { if (r.checked) aggiorna(r); });
+    });
+    // Tornando indietro il browser può ripristinare una scelta diversa da quella scritta nella pagina.
+    window.addEventListener('pageshow', function () {
+      var scelta = root.querySelector('input[type="radio"][name="id"]:checked');
+      if (scelta && !scelta.defaultChecked) aggiorna(scelta);
+    });
+
+    // Pulsanti Tavola A / Tavola B / Dittico: scelgono la variante, nello stesso formato se esiste.
+    tavBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-acm-tav');
+        var attuale = root.querySelector('input[type="radio"][name="id"]:checked');
+        var adatte = Array.prototype.filter.call(radios, function (r) { return r.dataset.pane === t && !r.disabled; });
+        if (!adatte.length) { mostra(t); return; }
+        if (attuale && attuale.dataset.pane === t) return;
+        var scelta = adatte.filter(function (r) { return attuale && r.dataset.formato === attuale.dataset.formato; })[0] || adatte[0];
+        scelta.checked = true;
+        aggiorna(scelta);
+      });
     });
 
     // Preferiti: solo nel browser del visitatore

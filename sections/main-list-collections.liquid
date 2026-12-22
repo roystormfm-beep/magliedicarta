@@ -3,29 +3,47 @@
     <span aria-current="page">{{ 'acm.collezione.collezioni' | t }}</span>
   </nav>
   {%- liquid
+    # Città = collezioni con il metafield custom.annata; le altre (cartoline, stampe, regali) vanno in un gruppo a parte.
     assign totale = 0
+    assign altre = 0
     for c in collections
       if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0
         continue
       endif
-      assign totale = totale | plus: 1
+      if c.metafields.custom.annata.value != blank
+        assign totale = totale | plus: 1
+      else
+        assign altre = altre | plus: 1
+      endif
     endfor
     assign n = 0
+    assign m = 0
   -%}
   <section class="acm-collezioni" style="padding-top:var(--space-5)">
     <div class="acm-collezioni__testa">
       {%- render 'titolo-sezione', testo: section.settings.titolo, size: 'l', heading: 'h1' -%}
-      <span class="acm-mono acm-mono--s">{{ 'acm.collezione.citta' | t: count: totale }}</span>
+      {%- if totale > 0 -%}<span class="acm-mono acm-mono--s">{{ 'acm.collezione.citta' | t: count: totale }}</span>{%- endif -%}
     </div>
-    <div class="acm-collezioni__griglia">
-      {%- for c in collections -%}
-        {%- if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
-        {%- assign n = n | plus: 1 -%}
-        {%- render 'collezione-tile', collection: c, n: n -%}
-      {%- else -%}
-        <p class="acm-vuoto">{{ 'acm.collezione.nessuna' | t }}</p>
-      {%- endfor -%}
-    </div>
+    {%- if totale > 0 -%}
+      <div class="acm-collezioni__griglia">
+        {%- for c in collections -%}
+          {%- if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0 or c.metafields.custom.annata.value == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign n = n | plus: 1 -%}
+          {%- render 'collezione-tile', collection: c, n: n -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+    {%- if altre > 0 -%}
+      {%- if totale > 0 -%}{%- render 'titolo-sezione', testo: section.settings.titolo_altre, size: 'm' -%}{%- endif -%}
+      <div class="acm-collezioni__griglia">
+        {%- for c in collections -%}
+          {%- if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0 or c.metafields.custom.annata.value != blank -%}{%- continue -%}{%- endif -%}
+          {%- assign m = m | plus: 1 -%}
+          {%- render 'collezione-tile', collection: c, n: m, raccolta: true -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+    {%- if totale == 0 and altre == 0 -%}<p class="acm-vuoto">{{ 'acm.collezione.nessuna' | t }}</p>{%- endif -%}
   </section>
 </div>
 

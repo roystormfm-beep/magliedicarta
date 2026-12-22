@@ -16,6 +16,19 @@
   if prima_motivo == 'auto'
     assign prima_motivo = 'righe'
   endif
+  # Preordini già aperti: almeno una città ha una collezione con prodotti.
+  assign preordini_aperti = false
+  for b in blocchi_citta
+    if b.settings.collection != blank and b.settings.collection.products_count > 0
+      assign preordini_aperti = true
+      break
+    endif
+  endfor
+  assign occhiello = section.settings.occhiello
+  if preordini_aperti and section.settings.occhiello_aperto != blank
+    assign occhiello = section.settings.occhiello_aperto
+  endif
+  assign citta_id = 'acm-citta-' | append: section.id
   assign formati = section.settings.formati | split: ','
   assign form_id = 'acm-newsletter-' | append: section.id
   assign motivi = 'righe,bande,gessato,quadri' | split: ','
@@ -28,8 +41,8 @@
 <section class="acm-prox">
   <div class="acm-prox__apertura">
     <div class="acm-prox__testo">
-      {%- if section.settings.occhiello != blank -%}
-        <span class="acm-mono acm-mono--s acm-rosso">{{ section.settings.occhiello }}</span>
+      {%- if occhiello != blank -%}
+        <span class="acm-mono acm-mono--s acm-rosso">{{ occhiello }}</span>
       {%- endif -%}
       {%- render 'titolo-sezione', testo: section.settings.titolo, size: 'l', heading: 'h1' -%}
       {%- if section.settings.manifesto != blank -%}
@@ -47,7 +60,12 @@
         <p class="acm-prox__spedizione acm-mono acm-mono--s">{{ section.settings.nota_spedizione }}</p>
       {%- endif -%}
       <div class="acm-hero__azioni">
-        <a class="acm-btn acm-btn--primary" href="#{{ form_id }}">{{ section.settings.cta }}</a>
+        {%- if preordini_aperti and section.settings.cta_aperto != blank -%}
+          <a class="acm-btn acm-btn--primary" href="#{{ citta_id }}">{{ section.settings.cta_aperto }}</a>
+          <a class="acm-btn acm-btn--secondary" href="#{{ form_id }}">{{ section.settings.cta }}</a>
+        {%- else -%}
+          <a class="acm-btn acm-btn--primary" href="#{{ form_id }}">{{ section.settings.cta }}</a>
+        {%- endif -%}
       </div>
     </div>
     <div class="acm-prox__visuale">
@@ -69,10 +87,10 @@
   </div>
 
   {%- if blocchi_citta.size > 0 -%}
-    <div class="acm-collezioni acm-prox__citta">
+    <div class="acm-collezioni acm-prox__citta" id="{{ citta_id }}">
       <div class="acm-collezioni__testa">
         {%- render 'titolo-sezione', numero: '01', testo: section.settings.titolo_citta, size: 'm' -%}
-        <span class="acm-mono acm-mono--s">{{ 'acm.prossimamente.in_preparazione' | t: count: blocchi_citta.size }}</span>
+        <span class="acm-mono acm-mono--s">{% if preordini_aperti %}{{ 'acm.collezione.citta' | t: count: blocchi_citta.size }}{% else %}{{ 'acm.prossimamente.in_preparazione' | t: count: blocchi_citta.size }}{% endif %}</span>
       </div>
       <div class="acm-prox__schede">
         {%- for block in blocchi_citta -%}
@@ -222,11 +240,13 @@
     { "type": "paragraph", "content": "Visibile solo con Impostazioni tema → Prossimamente → «Negozio in arrivo» attivo. Togli la spunta per tornare alla home normale." },
     { "type": "header", "content": "Manifesto" },
     { "type": "text", "id": "occhiello", "label": "Occhiello", "default": "Prossimamente" },
+    { "type": "text", "id": "occhiello_aperto", "label": "Occhiello con preordini aperti", "default": "Preordini aperti", "info": "Compare al posto dell'occhiello quando almeno una città ha prodotti." },
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Il calcio di provincia, in archivio" },
     { "type": "richtext", "id": "manifesto", "label": "Manifesto", "default": "<p>La passione cittadina in tavole illustrate di design.</p><p>Per ogni città due tavole: la Tavola A con la maglia di una stagione da ricordare, la Tavola B con lo stadio dove è stata vissuta. Stampate su carta avorio.</p>" },
     { "type": "text", "id": "formati", "label": "Formati", "default": "Cartolina, Stampa A4, Stampa A3", "info": "Separati da virgola. Compaiono come etichette sotto il manifesto." },
-    { "type": "text", "id": "nota_spedizione", "label": "Nota di spedizione", "default": "Preordini con spedizione entro fine dicembre" },
+    { "type": "text", "id": "nota_spedizione", "label": "Nota di spedizione", "default": "La data di spedizione è indicata su ogni scheda" },
     { "type": "text", "id": "cta", "label": "Pulsante", "default": "Avvisami all'apertura" },
+    { "type": "text", "id": "cta_aperto", "label": "Pulsante con preordini aperti", "default": "Scegli la tua città", "info": "Porta alle città e diventa il pulsante principale." },
     { "type": "image_picker", "id": "immagine", "label": "Foto (3:4)", "info": "Ha la precedenza sul file del tema qui sotto." },
     { "type": "text", "id": "immagine_tema", "label": "Oppure: file negli asset del tema", "default": "stampa-tavola-b-taranto.jpg", "info": "Vuoto e senza foto: compare la cartolina della prima città." },
     { "type": "text", "id": "didascalia", "label": "Didascalia della foto" },
