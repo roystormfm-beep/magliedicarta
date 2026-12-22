@@ -29,21 +29,21 @@
   </div>
   <div class="acm-maglie__cartoline">
     {%- if section.settings.products != blank -%}
-      {%- for p in section.settings.products limit: 3 -%}
+      {%- for p in section.settings.products limit: 4 -%}
         {%- capture num %}{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}{% endcapture -%}
         <a href="{{ p.url }}" aria-label="{{ p.title | escape }}">
           {%- render 'cartolina-prodotto', product: p, width: 190, numero: num -%}
         </a>
       {%- endfor -%}
     {%- elsif col_cart.products_count > 0 -%}
-      {%- comment -%} Senza prodotti scelti: le prime tre piazze (varianti) delle cartoline, con la foto della variante. {%- endcomment -%}
+      {%- comment -%} Senza prodotti scelti: le prime quattro piazze (varianti) delle cartoline, con la foto della variante. {%- endcomment -%}
       {%- assign n = 0 -%}
       {%- for p in col_cart.products -%}
         {%- assign tipo = p.type | downcase -%}
         {%- unless tipo contains 'cartolina' -%}{%- continue -%}{%- endunless -%}
         {%- if p.tags contains 'cofanetto' -%}{%- continue -%}{%- endif -%}
         {%- for v in p.variants -%}
-          {%- if n >= 3 -%}{%- break -%}{%- endif -%}
+          {%- if n >= 4 -%}{%- break -%}{%- endif -%}
           {%- assign n = n | plus: 1 -%}
           {%- assign num = n | prepend: '0' -%}
           {%- liquid
@@ -57,15 +57,15 @@
             {%- render 'cartolina-prodotto', product: p, width: 190, numero: num, citta_forzata: citta_v, immagine: img_v -%}
           </a>
         {%- endfor -%}
-        {%- if n >= 3 -%}{%- break -%}{%- endif -%}
+        {%- if n >= 4 -%}{%- break -%}{%- endif -%}
       {%- endfor -%}
     {%- else -%}
-      {%- comment -%} Senza cartoline: una cartolina per ciascuna delle prime tre collezioni. {%- endcomment -%}
+      {%- comment -%} Senza cartoline: una cartolina per ciascuna delle prime quattro collezioni. {%- endcomment -%}
       {%- assign n = 0 -%}
       {%- for c in collections -%}
         {%- if c.handle == 'frontpage' or c.handle == 'all' or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
         {%- assign n = n | plus: 1 -%}
-        {%- if n > 3 -%}{%- break -%}{%- endif -%}
+        {%- if n > 4 -%}{%- break -%}{%- endif -%}
         {%- assign num = n | prepend: '0' -%}
         {%- liquid
           assign dati = c.metafields.custom.annata.value
@@ -99,7 +99,7 @@
     { "type": "textarea", "id": "testo", "label": "Testo", "default": "Cartoline A6 dedicate a colletti, polsini e trame delle maglie d'epoca. Con retro da spedire." },
     { "type": "text", "id": "link_label", "label": "Link", "default": "Vedi la serie" },
     { "type": "url", "id": "link_url", "label": "Destinazione del link" },
-    { "type": "product_list", "id": "products", "label": "Cartoline in vetrina", "limit": 3, "info": "Vuoto: le prime tre piazze della collezione cartoline qui sotto." },
+    { "type": "product_list", "id": "products", "label": "Cartoline in vetrina", "limit": 4, "info": "Vuoto: le prime quattro piazze della collezione cartoline qui sotto." },
     { "type": "text", "id": "collezione_cartoline", "label": "Handle della collezione cartoline", "default": "cartoline-a6-maglie-di-carta" },
     { "type": "checkbox", "id": "nascondi_prossimamente", "label": "Nascondi con «Negozio in arrivo» attivo", "default": true }
   ],
