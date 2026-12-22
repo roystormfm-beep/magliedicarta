@@ -102,7 +102,9 @@
     },
     "apertura": {
       "type": "hero-dittico",
-      "settings": {}
+      "settings": {
+        "nota_preordini": "Preordini fino al 31 gennaio, spedizione entro fine febbraio"
+      }
     },
     "collezioni": {
       "type": "collezioni-griglia",
@@ -130,9 +132,9 @@
   },
   "order": [
     "prossimamente",
-    "archivio",
     "apertura",
     "collezioni",
-    "maglie"
+    "maglie",
+    "archivio"
   ]
 }

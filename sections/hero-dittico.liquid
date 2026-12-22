@@ -42,12 +42,14 @@
     {%- if kicker != blank -%}<span class="acm-mono acm-mono--s acm-rosso">{{ kicker }}</span>{%- endif -%}
     {%- render 'titolo-sezione', testo: section.settings.titolo, size: 'l', heading: 'h1' -%}
     {%- if section.settings.testo != blank -%}<p class="acm-hero__lead">{{ section.settings.testo }}</p>{%- endif -%}
+    {%- if section.settings.nota_preordini != blank -%}<p class="acm-prox__spedizione acm-mono acm-mono--s">{{ section.settings.nota_preordini }}</p>{%- endif -%}
     <div class="acm-hero__azioni">
       <a class="acm-btn acm-btn--primary" href="{{ url_primario }}">{{ section.settings.cta_primaria }}</a>
       {%- if section.settings.cta_secondaria != blank -%}
         <a class="acm-btn acm-btn--secondary" href="{{ section.settings.cta_secondaria_url | default: '/collections/cartoline-a6-maglie-di-carta' }}">{{ section.settings.cta_secondaria }}</a>
       {%- endif -%}
     </div>
+    {%- if section.settings.nota_immagini != blank -%}<p class="acm-prodotto__nota-img">{{ section.settings.nota_immagini }}</p>{%- endif -%}
   </div>
   {%- render 'mockup', image: section.settings.mockup, asset: asset_mockup, scena: 'parete', ratio: '4/5', didascalia: didascalia, class: 'acm-hero__mockup' -%}
 </section>
@@ -61,6 +63,8 @@
     { "type": "text", "id": "kicker", "label": "Occhiello", "default": "Collezione 01", "info": "Città e annata della collezione vengono aggiunte in automatico." },
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Dittici del calcio minore" },
     { "type": "textarea", "id": "testo", "label": "Testo", "default": "Trame di maglie storiche e gradinate di provincia, stampate su carta avorio. Una collezione per città, una tavola per annata." },
+    { "type": "text", "id": "nota_preordini", "label": "Nota sui preordini", "info": "Per esempio «Preordini fino al 31 gennaio». Vuota: non compare." },
+    { "type": "text", "id": "nota_immagini", "label": "Nota sulle immagini", "default": "Le immagini sono rendering a scopo illustrativo. La cornice non è inclusa." },
     { "type": "text", "id": "cta_primaria", "label": "Pulsante principale", "default": "Scopri la collezione" },
     { "type": "text", "id": "cta_secondaria", "label": "Pulsante secondario", "default": "Maglie di Carta" },
     { "type": "url", "id": "cta_secondaria_url", "label": "Link pulsante secondario" },

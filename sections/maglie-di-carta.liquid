@@ -41,6 +41,7 @@
       {%- for p in col_cart.products -%}
         {%- assign tipo = p.type | downcase -%}
         {%- unless tipo contains 'cartolina' -%}{%- continue -%}{%- endunless -%}
+        {%- if p.tags contains 'cofanetto' -%}{%- continue -%}{%- endif -%}
         {%- for v in p.variants -%}
           {%- if n >= 3 -%}{%- break -%}{%- endif -%}
           {%- assign n = n | plus: 1 -%}
@@ -95,7 +96,7 @@
   "settings": [
     { "type": "text", "id": "numero", "label": "Numero", "default": "02" },
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Maglie di Carta" },
-    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Cartoline A6 dedicate a colletti, polsini e trame delle maglie d'epoca. Numerate, con retro da spedire." },
+    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Cartoline A6 dedicate a colletti, polsini e trame delle maglie d'epoca. Con retro da spedire." },
     { "type": "text", "id": "link_label", "label": "Link", "default": "Vedi la serie" },
     { "type": "url", "id": "link_url", "label": "Destinazione del link" },
     { "type": "product_list", "id": "products", "label": "Cartoline in vetrina", "limit": 3, "info": "Vuoto: le prime tre piazze della collezione cartoline qui sotto." },
