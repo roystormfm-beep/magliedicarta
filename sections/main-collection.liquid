@@ -205,10 +205,24 @@
               if citta_asset contains nome_h
                 assign asset_s = 'tavola-a-b-' | append: nome_h | append: '.jpg'
               endif
+              # Set con opzione «Piazza»: nella pagina di una città si apre e si mostra quella città.
+              assign url_s = p.url
+              assign media_s = p.featured_media
+              assign img_s = nil
+              for v in p.variants
+                if v.option1 == nome_col
+                  assign url_s = v.url
+                  assign img_s = v.featured_image
+                  if asset_s != blank
+                    assign media_s = nil
+                  endif
+                  break
+                endif
+              endfor
             -%}
-            <a class="acm-coll-set__card" href="{{ p.url }}">
+            <a class="acm-coll-set__card" href="{{ url_s }}">
               <span class="acm-coll-set__foto">
-                {%- render 'foto', media: p.featured_media, asset: asset_s, alt: p.title, width: 800, height: 600, sizes: '(min-width: 760px) 320px, 90vw' -%}
+                {%- render 'foto', image: img_s, media: media_s, asset: asset_s, alt: p.title, width: 800, height: 600, sizes: '(min-width: 760px) 320px, 90vw' -%}
               </span>
               <span class="acm-coll-set__titolo">{{ p.title }}</span>
               <span class="acm-mono acm-mono--s">
