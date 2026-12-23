@@ -1,0 +1,18 @@
+{%- comment -%}
+  Un articolo acquistabile: foto di ciò che si riceve, nome, contenuto, prezzo, pulsante.
+  Parametri: foto (HTML dell'immagine), intera (true: foto verticale mostrata tutta), titolo, testo, url, da (prezzo minimo),
+  varia (true: scrive «Da»), confronto (prezzo barrato), disponibile.
+{%- endcomment -%}
+<li class="acm-art">
+  <a class="acm-art__link" href="{{ url }}">
+    <span class="acm-art__foto{% if intera %} acm-art__foto--intera{% endif %}">{{ foto }}</span>
+    <span class="acm-art__titolo">{{ titolo }}</span>
+    <span class="acm-art__testo">{{ testo }}</span>
+    <span class="acm-art__prezzo acm-mono">
+      {%- if disponibile == false -%}{{ 'acm.prodotto.esaurito' | t }}{%- else -%}
+      {%- if varia -%}{{ 'acm.prodotto.da' | t }} {% endif -%}{{ da | money }}{%- if confronto > da %} <s>{{ confronto | money }}</s>{%- endif -%}
+      {%- endif -%}
+    </span>
+    <span class="acm-art__vai acm-mono acm-mono--s">{{ 'acm.articoli.vedi' | t }}</span>
+  </a>
+</li>

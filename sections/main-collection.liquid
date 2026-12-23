@@ -1,272 +1,205 @@
+{%- comment -%}
+  Collezione, in tre forme:
+  - città (metafield custom.annata): un fascicolo con racconto e articoli elencati uno per uno;
+  - cartoline (solo prodotti di tipo «Cartolina» e cofanetti): una cartolina per riquadro, poi il cofanetto;
+  - tutte le altre, «Catalogo» (/collections/all) compreso: gli articoli raggruppati per città.
+{%- endcomment -%}
 {%- liquid
   assign serie = collection.metafields.custom.serie.value
+  assign annata = collection.metafields.custom.annata.value
   assign motto = collection.metafields.custom.motto.value | default: collection.description | strip_html | strip
-  assign motivo = collection.metafields.custom.motivo.value
   assign nome_col = collection.metafields.custom.citta.value
   if nome_col == blank
     assign nome_col = collection.title | split: ' · ' | first | split: ' - ' | first
   endif
+  assign forma = 'catalogo'
+  if annata != blank
+    assign forma = 'citta'
+  elsif collection.products_count > 0
+    assign forma = 'cartoline'
+    for p in collection.products
+      assign tipo = p.type | downcase
+      unless tipo contains 'cartolina' or p.tags contains 'cofanetto'
+        assign forma = 'catalogo'
+        break
+      endunless
+    endfor
+  endif
+  assign solo_stampe = false
+  if collection.handle contains 'stampe'
+    assign solo_stampe = true
+  endif
+  assign racconto = collection.metafields.custom.racconto.value
+  for b in section.blocks
+    if racconto == blank and b.settings.citta == collection.handle
+      assign racconto = b.settings.testo
+    endif
+  endfor
 -%}
 <div style="{% render 'piazza-style', collection: collection %}">
   <nav class="acm-breadcrumb acm-mono acm-mono--s" aria-label="{{ 'acm.generale.percorso' | t }}">
     <a href="{{ routes.collections_url }}">{{ 'acm.collezione.collezioni' | t }}</a>
     <span aria-hidden="true">·</span>
-    <span aria-current="page">{{ nome_col }}</span>
+    <span aria-current="page">{% if collection.handle == 'all' %}{{ section.settings.titolo_catalogo }}{% else %}{{ nome_col }}{% endif %}</span>
   </nav>
 
-  {%- paginate collection.products by 48 -%}
+  {%- if forma == 'citta' -%}
+    {%- comment -%} Fascicolo della città: articolo del blog scelto con il tag fondo-<handle della collezione>. {%- endcomment -%}
     {%- liquid
-      # Tre gruppi: cartoline (tipo «Cartolina»), set e cofanetti (tipo «Set»/«Cofanetto» o tag bundle/cofanetto), stampe (tutto il resto).
-      assign n_dittici = 0
-      assign n_cartoline = 0
-      assign n_set = 0
-      assign citta_asset = section.settings.citta_asset | downcase | remove: ' ' | split: ','
-      for p in collection.products
-        assign tipo = p.type | downcase
-        # Il cofanetto può avere tipo «Cartolina»: vale il tag.
-        if p.tags contains 'cofanetto'
-          assign n_set = n_set | plus: 1
-        elsif tipo contains 'cartolina'
-          assign n_cartoline = n_cartoline | plus: 1
-        elsif tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto'
-          assign n_set = n_set | plus: 1
-        else
-          assign n_dittici = n_dittici | plus: 1
+      assign tag_fondo = 'fondo-' | append: collection.handle
+      assign fascicolo = nil
+      assign blog_fascicoli = blogs[section.settings.blog_fascicoli]
+      for a in blog_fascicoli.articles limit: 50
+        for t in a.tags
+          assign tl = t | downcase | strip
+          if tl == tag_fondo
+            assign fascicolo = a
+            break
+          endif
+        endfor
+        if fascicolo != blank
+          break
         endif
       endfor
-    -%}
-    <section class="acm-coll-testa">
-      <div class="acm-coll-testa__a">
-        <div class="acm-tags">
-          <span class="acm-tag acm-tag--rosso">{{ 'acm.collezione.collezione' | t }}</span>
-          {%- if serie != blank -%}<span class="acm-tag">{{ serie }}</span>{%- endif -%}
-          <span class="acm-tag acm-tag--piazza">{{ 'acm.collezione.colore_piazza' | t }}</span>
-        </div>
-        {%- render 'titolo-sezione', testo: nome_col, size: 'l', heading: 'h1' -%}
-      </div>
-      <div class="acm-coll-testa__b">
-        {%- if motto != blank -%}<p class="acm-motto">«{{ motto }}»</p>{%- endif -%}
-        <span class="acm-mono acm-mono--s">{{ 'acm.collezione.conteggio' | t: dittici: n_dittici, cartoline: n_cartoline }} · {{ section.settings.nota_stampa }}</span>
-        {%- comment -%} Fascicolo della città: articolo del blog scelto con il tag fondo-<handle della collezione>. {%- endcomment -%}
-        {%- liquid
-          assign tag_fondo = 'fondo-' | append: collection.handle
-          assign fascicolo = nil
-          assign blog_fascicoli = blogs[section.settings.blog_fascicoli]
-          for a in blog_fascicoli.articles limit: 50
-            for t in a.tags
-              assign tl = t | downcase | strip
-              if tl == tag_fondo
-                assign fascicolo = a
-                break
-              endif
-            endfor
-            if fascicolo != blank
-              break
-            endif
-          endfor
-        -%}
-        {%- if fascicolo != blank -%}
-          <a class="acm-fascicolo-link" href="{{ fascicolo.url }}">
-            <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.fascicoli.leggi' | t }}</span>
-            <span class="acm-fascicolo-link__titolo">{{ fascicolo.title }}</span>
-            <span class="acm-mono acm-mono--s">{{ 'acm.fascicoli.leggi_testo' | t }}</span>
-          </a>
-        {%- endif -%}
-      </div>
-    </section>
-
-    {%- if n_dittici > 0 -%}
-      <section class="acm-dittici">
-        {%- render 'titolo-sezione', numero: '01', testo: section.settings.titolo_dittici, size: 'm' -%}
-        {%- assign i = 0 -%}
-        {%- for p in collection.products -%}
-          {%- assign tipo = p.type | downcase -%}
-          {%- if tipo contains 'cartolina' -%}{%- continue -%}{%- endif -%}
-          {%- if tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto' -%}{%- continue -%}{%- endif -%}
-          {%- liquid
-            assign i = i | plus: 1
-            assign annata = p.metafields.custom.annata.value | default: p.title
-            assign p_serie = p.metafields.custom.serie.value | default: serie
-            assign citta = p.metafields.custom.citta.value | default: nome_col
-            assign base = annata
-            if p_serie != blank
-              assign base = base | append: ' · ' | append: p_serie
-            endif
-            assign dati_a = base | append: ' · Tavola A'
-            assign dati_b = base | append: ' · Tavola B'
-            assign p_motivo = p.metafields.custom.motivo.value | default: motivo
-          -%}
-          <div class="acm-dittico" style="{% render 'piazza-style', product: p %}">
-            <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-              {%- render 'tavola-prodotto', product: p, tipo: 'A', width: 250, citta: citta, dati: dati_a, motivo: p_motivo, citta_asset: section.settings.citta_asset -%}
-            </a>
-            <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-              {%- render 'tavola-prodotto', product: p, tipo: 'B', width: 250, citta: citta, dati: dati_b, motivo: p_motivo, citta_asset: section.settings.citta_asset -%}
-            </a>
-            <div class="acm-dittico__info">
-              <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.collezione.dittico_n' | t }} {% if i < 10 %}0{% endif %}{{ i }}</span>
-              <span class="acm-dittico__annata">{{ annata }}</span>
-              {%- liquid
-                # «Da» parte dal formato tavola più economico: le varianti cartolina sono escluse.
-                assign da = nil
-                assign varia = false
-                for v in p.variants
-                  assign vt = v.title | downcase
-                  if vt contains 'cartolina'
-                    continue
-                  endif
-                  if da == nil
-                    assign da = v.price
-                  elsif v.price != da
-                    assign varia = true
-                    if v.price < da
-                      assign da = v.price
-                    endif
-                  endif
-                endfor
-                if da == nil
-                  assign da = p.price_min
-                endif
-              -%}
-              <span class="acm-mono acm-mono--s">
-                {%- if varia -%}{{ 'acm.prodotto.da' | t }} {% endif -%}
-                {{ da | money }}
-              </span>
-              <a class="acm-btn acm-btn--secondary" href="{{ p.url }}">{{ 'acm.collezione.scegli_formato' | t }}<span class="visually-hidden"> {{ p.title }}</span></a>
-            </div>
-          </div>
-        {%- endfor -%}
-      </section>
-    {%- endif -%}
-
-    {%- liquid
-      assign num_sez = 0
-      if n_dittici > 0
-        assign num_sez = num_sez | plus: 1
+      assign citta_asset = section.settings.citta_asset | downcase | remove: ' ' | split: ','
+      assign asset_testa = blank
+      if citta_asset contains collection.handle
+        assign asset_testa = 'tavola-a-b-' | append: collection.handle | append: '.jpg'
       endif
     -%}
-    {%- if n_cartoline > 0 -%}
-      {%- assign num_sez = num_sez | plus: 1 -%}
-      <section class="acm-coll-maglie">
-        {%- capture num_maglie %}0{{ num_sez }}{% endcapture -%}
-        {%- render 'titolo-sezione', numero: num_maglie, testo: section.settings.titolo_maglie, size: 'm' -%}
-        <div class="acm-coll-maglie__fila">
-          {%- assign j = 0 -%}
-          {%- for p in collection.products -%}
-            {%- assign tipo = p.type | downcase -%}
-            {%- unless tipo contains 'cartolina' -%}{%- continue -%}{%- endunless -%}
-            {%- if p.tags contains 'cofanetto' -%}{%- continue -%}{%- endif -%}
-            {%- assign j = j | plus: 1 -%}
-            {%- capture num %}{% if j < 10 %}0{% endif %}{{ j }}{% endcapture -%}
+    <section class="acm-coll-testa acm-coll-testa--citta">
+      <div class="acm-coll-testa__a">
+        <div class="acm-tags">
+          {%- if annata != blank -%}<span class="acm-tag acm-tag--rosso">{{ annata }}</span>{%- endif -%}
+          {%- if serie != blank -%}<span class="acm-tag">{{ serie }}</span>{%- endif -%}
+        </div>
+        {%- render 'titolo-sezione', testo: nome_col, size: 'l', heading: 'h1' -%}
+        {%- if motto != blank -%}<p class="acm-motto">«{{ motto }}»</p>{%- endif -%}
+        {%- if racconto != blank -%}<p class="acm-coll-testa__racconto">{{ racconto }}</p>{%- endif -%}
+        {%- if fascicolo != blank -%}<div><a class="acm-btn acm-btn--ghost" href="{{ fascicolo.url }}">{{ 'acm.fascicoli.leggi' | t }}</a></div>{%- endif -%}
+      </div>
+      {%- if collection.image or asset_testa != blank -%}
+        <div class="acm-mockup__frame acm-coll-testa__foto">
+          {%- assign alt_t = nome_col | append: ' · ' | append: annata -%}
+          {%- render 'foto', image: collection.image, asset: asset_testa, alt: alt_t, width: 1600, height: 900, loading: 'eager' -%}
+        </div>
+      {%- endif -%}
+    </section>
+    <section class="acm-coll-articoli">
+      {%- assign titolo_art = 'acm.articoli.cosa_scegliere' | t: citta: nome_col -%}
+      {%- render 'titolo-sezione', testo: titolo_art, size: 'm' -%}
+      {%- render 'articoli-citta', collection: collection, nome: nome_col -%}
+      <p class="acm-prodotto__nota-img">{{ section.settings.nota_stampa }}</p>
+    </section>
+
+  {%- elsif forma == 'cartoline' -%}
+    <section class="acm-coll-testa">
+      <div class="acm-coll-testa__a">
+        {%- render 'titolo-sezione', testo: section.settings.titolo_maglie, size: 'l', heading: 'h1' -%}
+        <p class="acm-coll-testa__racconto">{{ section.settings.testo_maglie }}</p>
+      </div>
+    </section>
+    <section class="acm-coll-articoli">
+      <ul class="acm-articoli">
+        {%- for p in collection.products -%}
+          {%- if p.tags contains 'cofanetto' -%}{%- continue -%}{%- endif -%}
+          {%- for v in p.variants -%}
             {%- liquid
-              # Prodotto unico con variante «Piazza»: nella pagina di una città si mostra la variante di quella città.
-              assign v_citta = nil
-              for v in p.variants
-                for o in v.options
-                  if o == nome_col
-                    assign v_citta = v
-                    break
-                  endif
-                endfor
-                if v_citta
-                  break
-                endif
-              endfor
-              assign url_c = p.url
-              assign img_c = nil
-              assign citta_c = nil
-              if v_citta
-                assign url_c = v_citta.url
-                assign img_c = v_citta.featured_image
-                assign citta_c = nome_col
+              assign nome_v = v.option1
+              if p.has_only_default_variant
+                assign nome_v = p.title
               endif
+              assign testo_v = 'acm.articoli.c_testo' | t
             -%}
-            <a href="{{ url_c }}" aria-label="{{ p.title | escape }}">
-              {%- render 'cartolina-prodotto', product: p, width: 200, numero: num, citta_forzata: citta_c, immagine: img_c -%}
-            </a>
+            {%- capture foto -%}{%- render 'foto', image: v.featured_image, media: p.featured_media, alt: nome_v, width: 900, sizes: '(min-width: 860px) 340px, 46vw' -%}{%- endcapture -%}
+            {%- render 'articolo-card', foto: foto, intera: true, titolo: nome_v, testo: testo_v, url: v.url, da: v.price, confronto: v.compare_at_price, disponibile: v.available -%}
           {%- endfor -%}
-        </div>
-      </section>
-    {%- endif -%}
+        {%- endfor -%}
+        {%- for p in collection.products -%}
+          {%- unless p.tags contains 'cofanetto' -%}{%- continue -%}{%- endunless -%}
+          {%- assign tit_cof = 'acm.articoli.cof_titolo' | t -%}
+          {%- assign txt_cof = 'acm.articoli.cof_testo' | t -%}
+          {%- capture foto -%}{%- render 'foto', media: p.featured_media, asset: 'cofanetto.jpg', alt: tit_cof, width: 900, sizes: '(min-width: 860px) 340px, 46vw' -%}{%- endcapture -%}
+          {%- render 'articolo-card', foto: foto, titolo: tit_cof, testo: txt_cof, url: p.url, da: p.price_min, confronto: p.compare_at_price_min, disponibile: p.available -%}
+        {%- endfor -%}
+      </ul>
+    </section>
 
-    {%- if n_set > 0 -%}
-      {%- assign num_sez = num_sez | plus: 1 -%}
-      <section class="acm-coll-set">
-        {%- capture num_set %}0{{ num_sez }}{% endcapture -%}
-        {%- render 'titolo-sezione', numero: num_set, testo: section.settings.titolo_set, size: 'm' -%}
-        <div class="acm-coll-set__fila">
-          {%- for p in collection.products -%}
-            {%- assign tipo = p.type | downcase -%}
-            {%- unless p.tags contains 'cofanetto' -%}{%- if tipo contains 'cartolina' -%}{%- continue -%}{%- endif -%}{%- endunless -%}
-            {%- unless tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto' -%}{%- continue -%}{%- endunless -%}
-            {%- liquid
-              # Set con opzione «Piazza»: nella pagina di una città si apre e si mostra quella città.
-              assign url_s = p.url
-              assign v_set = nil
-              for v in p.variants
-                if v.option1 == nome_col
-                  assign url_s = v.url
-                  assign v_set = v
-                  break
-                endif
-              endfor
-            -%}
-            <a class="acm-coll-set__card" href="{{ url_s }}">
-              <span class="acm-coll-set__foto">
-                {%- if v_set -%}
-                  {%- render 'foto-set', product: p, variant: v_set, citta_asset: section.settings.citta_asset, alt: p.title, width: 1600, height: 900, sizes: '(min-width: 760px) 420px, 90vw' -%}
-                {%- else -%}
-                  {%- comment -%} Set di una città senza foto: il set completo dagli asset. {%- endcomment -%}
-                  {%- liquid
-                    assign asset_set = blank
-                    assign p_citta = p.title | split: ' · ' | first | handleize
-                    if citta_asset contains p_citta
-                      assign asset_set = 'tris-' | append: p_citta | append: '.jpg'
-                    endif
-                  -%}
-                  {%- render 'foto', media: p.featured_media, asset: asset_set, alt: p.title, width: 800, height: 600, sizes: '(min-width: 760px) 420px, 90vw' -%}
-                {%- endif -%}
-              </span>
-              <span class="acm-coll-set__titolo">{{ p.title }}</span>
-              <span class="acm-mono acm-mono--s">
-                {%- if p.price_varies -%}{{ 'acm.prodotto.da' | t }} {% endif -%}
-                {{ p.price_min | money }}
-                {%- if p.compare_at_price_min > p.price_min %} <s>{{ p.compare_at_price_min | money }}</s>{% endif -%}
-              </span>
-              <span class="acm-btn acm-btn--secondary">{{ 'acm.collezione.vedi_set' | t }}</span>
-            </a>
+  {%- else -%}
+    {%- assign n_citta = 0 -%}
+    <section class="acm-coll-testa">
+      <div class="acm-coll-testa__a">
+        {%- assign titolo_c = nome_col -%}
+        {%- if collection.handle == 'all' -%}{%- assign titolo_c = section.settings.titolo_catalogo -%}{%- endif -%}
+        {%- render 'titolo-sezione', testo: titolo_c, size: 'l', heading: 'h1' -%}
+        <p class="acm-coll-testa__racconto">{{ section.settings.testo_catalogo }}</p>
+        <nav class="acm-coll-salti acm-mono acm-mono--s" aria-label="{{ 'acm.collezione.collezioni' | t }}">
+          {%- for c in collections -%}
+            {%- if c.metafields.custom.annata.value == blank or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
+            {%- assign n_citta = n_citta | plus: 1 -%}
+            <a href="#citta-{{ c.handle }}">{{ c.metafields.custom.citta.value | default: c.title | split: ' · ' | first | split: ' - ' | first }}</a>
           {%- endfor -%}
+        </nav>
+      </div>
+    </section>
+    {%- for c in collections -%}
+      {%- if c.metafields.custom.annata.value == blank or c.products_count == 0 -%}{%- continue -%}{%- endif -%}
+      {%- assign nome_c = c.metafields.custom.citta.value | default: c.title | split: ' · ' | first | split: ' - ' | first -%}
+      <section class="acm-coll-articoli" id="citta-{{ c.handle }}" style="{% render 'piazza-style', collection: c %}">
+        <div class="acm-collezioni__testa">
+          {%- render 'titolo-sezione', testo: nome_c, size: 'm' -%}
+          <a class="acm-mono acm-mono--s" href="{{ c.url }}">{{ 'acm.articoli.apri_citta' | t: citta: nome_c }}</a>
         </div>
+        {%- render 'articoli-citta', collection: c, nome: nome_c, solo_stampe: solo_stampe, striscia: true -%}
       </section>
-    {%- endif -%}
-
-    {%- if collection.products_count == 0 -%}
+    {%- endfor -%}
+    {%- comment -%} Articoli che non appartengono a una città: il cofanetto. Senza città, tutti i prodotti. {%- endcomment -%}
+    {%- capture altri -%}
+      {%- for p in collection.products -%}
+        {%- if n_citta > 0 -%}{%- unless p.tags contains 'cofanetto' -%}{%- continue -%}{%- endunless -%}{%- endif -%}
+        {%- capture foto -%}{%- render 'foto', media: p.featured_media, alt: p.title, width: 900, sizes: '(min-width: 860px) 340px, 46vw' -%}{%- endcapture -%}
+        {%- assign txt_p = '' -%}
+        {%- if p.tags contains 'cofanetto' -%}{%- assign txt_p = 'acm.articoli.cof_testo' | t -%}{%- endif -%}
+        {%- render 'articolo-card', foto: foto, titolo: p.title, testo: txt_p, url: p.url, da: p.price_min, varia: p.price_varies, confronto: p.compare_at_price_min, disponibile: p.available -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- assign altri_s = altri | strip -%}
+    {%- if altri_s != blank -%}
+      <section class="acm-coll-articoli">
+        {%- if n_citta > 0 -%}{%- render 'titolo-sezione', testo: section.settings.titolo_altri, size: 'm' -%}{%- endif -%}
+        <ul class="acm-articoli">{{ altri }}</ul>
+      </section>
+    {%- elsif n_citta == 0 -%}
       <p class="acm-vuoto">{{ 'acm.collezione.vuota' | t }} <a href="{{ routes.collections_url }}">{{ 'acm.carrello.torna' | t }}</a></p>
     {%- endif -%}
-
-    {%- if paginate.pages > 1 -%}
-      <nav class="acm-paginazione acm-mono acm-mono--s" aria-label="{{ 'acm.generale.paginazione' | t }}">
-        {%- for part in paginate.parts -%}
-          {%- if part.is_link -%}<a href="{{ part.url }}">{{ part.title }}</a>
-          {%- elsif part.title == paginate.current_page -%}<span class="current" aria-current="page">{{ part.title }}</span>
-          {%- else -%}<span>{{ part.title }}</span>{%- endif -%}
-        {%- endfor -%}
-      </nav>
-    {%- endif -%}
-  {%- endpaginate -%}
+  {%- endif -%}
 </div>
 
 {% schema %}
 {
   "name": "Collezione",
   "settings": [
-    { "type": "text", "id": "titolo_dittici", "label": "Titolo stampe", "default": "Tavole" },
-    { "type": "text", "id": "titolo_maglie", "label": "Titolo cartoline", "default": "Maglie di Carta" },
-    { "type": "text", "id": "titolo_set", "label": "Titolo set e cofanetti", "default": "Set e cofanetti" },
-    { "type": "text", "id": "citta_asset", "label": "Città con tavole negli asset del tema", "default": "catania,foggia,matera,taranto", "info": "Separate da virgola. Per queste città, se il prodotto non ha foto, si usano tavola-a-<città>.jpg e tavola-b-<città>.jpg." },
-    { "type": "text", "id": "nota_stampa", "label": "Nota sulla stampa", "default": "Stampa su carta avorio, cornice non inclusa · Immagini: rendering" },
+    { "type": "header", "content": "Pagine delle città" },
+    { "type": "text", "id": "citta_asset", "label": "Città con tavole negli asset del tema", "default": "catania,foggia,matera,taranto", "info": "Separate da virgola. Per queste città, senza immagine della collezione, si usa tavola-a-b-<città>.jpg." },
+    { "type": "text", "id": "nota_stampa", "label": "Nota sulla stampa", "default": "Stampe su carta avorio. Le immagini sono rendering a scopo illustrativo, la cornice non è inclusa." },
     { "type": "text", "id": "blog_fascicoli", "label": "Handle del blog Fascicoli", "default": "fascicoli", "info": "L'articolo con il tag fondo-<handle della collezione> compare come «Leggi il fascicolo»." },
-    { "type": "paragraph", "content": "Tipo «Cartolina»: Maglie di Carta. Tipo «Set» o «Cofanetto» (o tag bundle/cofanetto): Set e cofanetti. Tutti gli altri: Tavole." }
+    { "type": "header", "content": "Cartoline" },
+    { "type": "text", "id": "titolo_maglie", "label": "Titolo", "default": "Maglie di Carta" },
+    { "type": "textarea", "id": "testo_maglie", "label": "Testo", "default": "Le maglie delle quattro città in formato cartolina, con il retro da spedire. Una per volta, oppure tutte insieme nel cofanetto." },
+    { "type": "header", "content": "Catalogo e altre raccolte" },
+    { "type": "text", "id": "titolo_catalogo", "label": "Titolo del catalogo", "default": "Catalogo" },
+    { "type": "textarea", "id": "testo_catalogo", "label": "Testo", "default": "Un fascicolo per città. Scegli la tua e guarda che cosa puoi avere: la maglia, lo stadio, o tutti e due." },
+    { "type": "text", "id": "titolo_altri", "label": "Titolo articoli di tutte le città", "default": "Tutte le città insieme" }
+  ],
+  "blocks": [
+    {
+      "type": "racconto",
+      "name": "Racconto di una città",
+      "settings": [
+        { "type": "text", "id": "citta", "label": "Handle della collezione", "info": "Per esempio catania." },
+        { "type": "textarea", "id": "testo", "label": "Testo sotto il nome della città", "info": "Se la collezione ha il metafield custom.racconto, vale quello." }
+      ]
+    }
   ]
 }
 {% endschema %}

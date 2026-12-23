@@ -51,6 +51,29 @@
         "other": "{{ count }} articoli"
       }
     },
+    "articoli": {
+      "cosa_scegliere": "Che cosa puoi avere di {{ citta }}",
+      "apri_citta": "Apri {{ citta }}",
+      "vedi": "Vedi e scegli",
+      "ricevi": "Che cosa ricevi, in scala",
+      "maglia": "Maglia",
+      "stadio": "Stadio",
+      "cartolina": "Cartolina",
+      "a_titolo": "La maglia",
+      "a_testo": "Una stampa, Tavola A, in A4 o in A3.",
+      "b_titolo": "Lo stadio",
+      "b_testo": "Una stampa, Tavola B, in A4 o in A3.",
+      "d_titolo": "Il dittico",
+      "d_testo": "Maglia e stadio, due stampe A3 separate.",
+      "s3_titolo": "Set A3 + A4 + cartolina",
+      "s3_testo": "Maglia e stadio, uno in A3 e uno in A4: scegli tu quale. Con la cartolina A6.",
+      "s4_titolo": "Set due A4 + cartolina",
+      "s4_testo": "Maglia e stadio, tutti e due in A4. Con la cartolina A6.",
+      "c_titolo": "La cartolina",
+      "c_testo": "La maglia in formato A6, con il retro da spedire.",
+      "cof_titolo": "Il cofanetto",
+      "cof_testo": "Le cartoline di tutte le città, insieme nel loro cofanetto."
+    },
     "prodotto": {
       "da": "Da",
       "tavola": "Tavola",

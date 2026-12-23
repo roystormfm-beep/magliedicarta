@@ -1,1 +1,47 @@
-{ "sections": { "main": { "type": "main-collection", "settings": {} } }, "order": ["main"] }
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "blocks": {
+        "catania": {
+          "type": "racconto",
+          "settings": {
+            "citta": "catania",
+            "testo": "Il 28 maggio 2006 Catania torna in Serie A dopo ventidue anni. Dodici anni prima giocava in Eccellenza. In questo fascicolo ci sono la maglia rossazzurra di quella risalita e la curva, con il vulcano sullo sfondo: due tavole da appendere, o da regalare a chi quel giorno c'era."
+          }
+        },
+        "foggia": {
+          "type": "racconto",
+          "settings": {
+            "citta": "foggia",
+            "testo": "Nel 1991 Foggia torna in Serie A dopo tredici anni e segna 58 gol: più di tutte, tranne la squadra campione. In questo fascicolo ci sono la maglia rossonera di quella stagione e la gradinata storica, ancora vuota, un attimo prima che la gente arrivi."
+          }
+        },
+        "matera": {
+          "type": "racconto",
+          "settings": {
+            "citta": "matera",
+            "testo": "Nella storia di Matera la Serie B dura una stagione sola, il 1979-80. Per viverla, la città rimise a nuovo lo stadio. In questo fascicolo ci sono la maglia di casa, blu con tre righe bianche, e una gradinata disegnata ai piedi dei Sassi."
+          }
+        },
+        "taranto": {
+          "type": "racconto",
+          "settings": {
+            "citta": "taranto",
+            "testo": "Trentuno stagioni di Serie B, e una in cui la A sembrò davvero vicina: il 1977-78. In questo fascicolo ci sono la maglia rossoblù di quell'anno e la gradinata storica, disegnata con il mare alle spalle."
+          }
+        }
+      },
+      "block_order": [
+        "catania",
+        "foggia",
+        "matera",
+        "taranto"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

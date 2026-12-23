@@ -31,7 +31,11 @@
 
 {%- if fondo != blank and fondo.products_count > 0 -%}
   <section class="acm-fascicolo__tavole" style="{% render 'piazza-style', collection: fondo %}">
-    {%- render 'titolo-sezione', numero: '01', testo: section.settings.titolo_tavole, size: 'm' -%}
+    {%- render 'titolo-sezione', testo: section.settings.titolo_tavole, size: 'm' -%}
+    {%- assign nome_f = fondo.metafields.custom.citta.value | default: fondo.title | split: ' · ' | first | split: ' - ' | first -%}
+    {%- if fondo.metafields.custom.annata.value != blank -%}
+      {%- render 'articoli-citta', collection: fondo, nome: nome_f, striscia: true -%}
+    {%- else -%}
     <ul class="acm-fascicolo__prodotti">
       {%- for p in fondo.products limit: 4 -%}
         <li>
@@ -43,13 +47,14 @@
         </li>
       {%- endfor -%}
     </ul>
-    <a class="acm-btn acm-btn--ghost" href="{{ fondo.url }}">{{ 'acm.fascicoli.vai_fondo' | t: fondo: fondo.title }}</a>
+    {%- endif -%}
+    <a class="acm-btn acm-btn--ghost" href="{{ fondo.url }}">{{ 'acm.fascicoli.vai_fondo' | t: fondo: nome_f }}</a>
   </section>
 {%- endif -%}
 
 {%- if blog.articles_count > 1 -%}
   <nav class="acm-fascicolo__altri" aria-label="{{ section.settings.titolo_altri | escape }}">
-    {%- render 'titolo-sezione', numero: '02', testo: section.settings.titolo_altri, size: 'm' -%}
+    {%- render 'titolo-sezione', testo: section.settings.titolo_altri, size: 'm' -%}
     <ul class="acm-risultati">
       {%- for a in blog.articles limit: 6 -%}
         {%- if a.id == article.id -%}{%- continue -%}{%- endif -%}

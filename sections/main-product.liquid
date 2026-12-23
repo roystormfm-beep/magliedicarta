@@ -73,7 +73,7 @@
     assign serie = serie | default: col.metafields.custom.serie.value
     assign motto = motto | default: col.metafields.custom.motto.value
   endunless
-  assign numero = product.metafields.custom.numero.value | default: '01'
+  assign numero = product.metafields.custom.numero.value
   assign motivo = product.metafields.custom.motivo.value | default: col.metafields.custom.motivo.value
   assign carta = product.metafields.custom.carta.value | default: section.settings.carta
   assign stampa = product.metafields.custom.stampa.value | default: section.settings.stampa
@@ -186,13 +186,11 @@
     <div class="acm-prodotto__scrivania">
       {%- if is_set -%}
         {%- comment -%} Set: il set completo per la variante scelta (snippet foto-set). Senza varianti: la foto generale. {%- endcomment -%}
-        {%- assign viste = ',' -%}
         {%- assign n_viste = 0 -%}
         {%- unless product.has_only_default_variant -%}
           {%- for v in product.variants -%}
             {%- liquid
-              assign p_h = v.option1 | handleize
-              assign c_h = p_h
+              assign c_h = v.option1 | handleize
               assign c_nome = v.option1
               assign riserva = nil
               if set_citta
@@ -200,19 +198,14 @@
                 assign c_nome = citta
                 assign riserva = product.featured_media.preview_image
               endif
-              assign chiave = ',' | append: p_h | append: ','
-              if viste contains chiave
-                continue
-              endif
               if v.featured_image == blank
                 unless citta_asset contains c_h
                   continue
                 endunless
               endif
-              assign viste = viste | append: p_h | append: ','
               assign n_viste = n_viste | plus: 1
               assign attiva = false
-              if v.option1 == variant.option1
+              if v.id == variant.id
                 assign attiva = true
               endif
               assign ld = 'lazy'
@@ -221,16 +214,21 @@
               endif
               assign alt_p = v.option1 | append: ' · ' | append: citta
             -%}
-            <figure class="acm-mockup acm-prodotto__larga" data-acm-pane="{{ p_h }}"{% unless attiva %} hidden{% endunless %}>
+            <div class="acm-prodotto__larga" data-acm-pane="{{ v.id }}"{% unless attiva %} hidden{% endunless %}>
+              {%- if citta_asset contains c_h -%}
+                {%- render 'composizione-set', product: product, variant: v, citta_h: c_h, nome: c_nome -%}
+              {%- endif -%}
+              <figure class="acm-mockup">
               <div class="acm-mockup__frame" style="aspect-ratio:4/3">
                 {%- render 'foto-set', product: product, variant: v, citta_h: c_h, riserva: riserva, citta_asset: section.settings.citta_asset, alt: alt_p, width: 1600, height: 900, loading: ld -%}
               </div>
               {%- assign opz_set = v.title | downcase -%}
-              <figcaption>{{ c_nome }} · {{ 'acm.prodotto.tavole_set' | t }}{% if opz_set contains 'a3' %} · {{ 'acm.prodotto.set_in_foto' | t }}{% endif %}</figcaption>
+              <figcaption>{{ c_nome }} · {{ 'acm.prodotto.tavole_set' | t }}{% if opz_set contains 'stadio in a3' %} · {{ 'acm.prodotto.set_in_foto' | t }}{% endif %}</figcaption>
+              </figure>
               {%- if set_generico and citta_asset contains c_h -%}
                 {%- render 'galleria-citta', citta_h: c_h, nome: c_nome, completa: true -%}
               {%- endif -%}
-            </figure>
+            </div>
           {%- endfor -%}
         {%- endunless -%}
         {%- if n_viste == 0 and product.featured_media -%}
@@ -320,7 +318,7 @@
       <div class="acm-tags">
         {%- if is_set -%}
           <span class="acm-tag acm-tag--rosso">{{ product.type | default: 'Set' }}</span>
-        {%- else -%}
+        {%- elsif numero != blank -%}
           <span class="acm-tag acm-tag--rosso">N. {{ numero }}</span>
         {%- endif -%}
         {%- if annata != blank -%}<span class="acm-tag">{{ annata }}</span>{%- endif -%}
@@ -351,7 +349,7 @@
                 assign misura = misura | strip
                 capture pane
                   if is_set
-                    echo v.option1 | handleize
+                    echo v.id
                   else
                     render 'ruolo-variante', product: product, variant: v
                   endif

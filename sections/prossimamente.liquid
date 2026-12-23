@@ -89,7 +89,7 @@
   {%- if blocchi_citta.size > 0 -%}
     <div class="acm-collezioni acm-prox__citta" id="{{ citta_id }}">
       <div class="acm-collezioni__testa">
-        {%- render 'titolo-sezione', numero: '01', testo: section.settings.titolo_citta, size: 'm' -%}
+        {%- render 'titolo-sezione', testo: section.settings.titolo_citta, size: 'm' -%}
         <span class="acm-mono acm-mono--s">{% if preordini_aperti %}{{ 'acm.collezione.citta' | t: count: blocchi_citta.size }}{% else %}{{ 'acm.prossimamente.in_preparazione' | t: count: blocchi_citta.size }}{% endif %}</span>
       </div>
       {%- if section.settings.nota_immagini != blank -%}<p class="acm-prodotto__nota-img">{{ section.settings.nota_immagini }}</p>{%- endif -%}
@@ -182,7 +182,7 @@
   {%- if blocchi_dettaglio.size > 0 -%}
     <div class="acm-collezioni acm-prox__dettagli">
       <div class="acm-collezioni__testa">
-        {%- render 'titolo-sezione', numero: '02', testo: section.settings.titolo_dettagli, size: 'm' -%}
+        {%- render 'titolo-sezione', testo: section.settings.titolo_dettagli, size: 'm' -%}
         {%- if section.settings.sottotitolo_dettagli != blank -%}<span class="acm-mono acm-mono--s">{{ section.settings.sottotitolo_dettagli }}</span>{%- endif -%}
       </div>
       <div class="acm-prox__dettagli-griglia">
@@ -204,7 +204,7 @@
 
   <div class="acm-prox__newsletter" id="{{ form_id }}">
     <div class="acm-prox__newsletter-testo">
-      {%- render 'titolo-sezione', numero: num_newsletter, testo: section.settings.titolo_newsletter, size: 'm' -%}
+      {%- render 'titolo-sezione', testo: section.settings.titolo_newsletter, size: 'm' -%}
       {%- if section.settings.testo_newsletter != blank -%}<p>{{ section.settings.testo_newsletter }}</p>{%- endif -%}
     </div>
     {%- form 'customer', id: form_id, class: 'acm-prox__form' -%}

@@ -22,11 +22,6 @@
   endif
   assign annata = col.metafields.custom.annata.value
   assign kicker = section.settings.kicker
-  if col != blank and annata != blank
-    assign kicker = kicker | append: ' · ' | append: citta | append: ' · ' | append: annata
-  elsif col != blank
-    assign kicker = kicker | append: ' · ' | append: citta
-  endif
   assign didascalia = section.settings.didascalia
   if didascalia == blank and col != blank
     assign didascalia = citta
@@ -35,7 +30,8 @@
     endif
     assign didascalia = didascalia | append: ' · Dittico'
   endif
-  assign url_primario = col.url | default: routes.collections_url
+  # Il pulsante porta alla scelta della città, più sotto nella pagina.
+  assign url_primario = section.settings.cta_primaria_url | default: '#citta'
 -%}
 <section class="acm-hero" style="{% render 'piazza-style', collection: col %}">
   <div class="acm-hero__testo">
@@ -60,12 +56,13 @@
   "name": "Apertura · dittico",
   "settings": [
     { "type": "collection", "id": "collection", "label": "Collezione in evidenza" },
-    { "type": "text", "id": "kicker", "label": "Occhiello", "default": "Collezione 01", "info": "Città e annata della collezione vengono aggiunte in automatico." },
+    { "type": "text", "id": "kicker", "label": "Occhiello", "default": "Stampe e cartoline di calcio" },
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Dittici del calcio minore" },
-    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Trame di maglie storiche e gradinate di provincia, stampate su carta avorio. Una collezione per città, una tavola per annata." },
+    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Trame di maglie storiche e gradinate di provincia, stampate su carta avorio. Un fascicolo per città: la maglia, lo stadio, la cartolina." },
     { "type": "text", "id": "nota_preordini", "label": "Nota sui preordini", "info": "Per esempio «Preordini fino al 31 gennaio». Vuota: non compare." },
     { "type": "text", "id": "nota_immagini", "label": "Nota sulle immagini", "default": "Le immagini sono rendering a scopo illustrativo. La cornice non è inclusa." },
-    { "type": "text", "id": "cta_primaria", "label": "Pulsante principale", "default": "Scopri la collezione" },
+    { "type": "text", "id": "cta_primaria", "label": "Pulsante principale", "default": "Scegli la città" },
+    { "type": "url", "id": "cta_primaria_url", "label": "Link pulsante principale", "info": "Vuoto: le città, più sotto nella pagina." },
     { "type": "text", "id": "cta_secondaria", "label": "Pulsante secondario", "default": "Maglie di Carta" },
     { "type": "url", "id": "cta_secondaria_url", "label": "Link pulsante secondario" },
     { "type": "header", "content": "Mockup" },

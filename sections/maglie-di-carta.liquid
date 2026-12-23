@@ -24,7 +24,7 @@
     {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: 'm' -%}
     {%- if section.settings.testo != blank -%}<p>{{ section.settings.testo }}</p>{%- endif -%}
     {%- if section.settings.link_label != blank -%}
-      <div><a class="acm-btn acm-btn--ghost" href="{{ section.settings.link_url | default: routes.all_products_collection_url }}">{{ section.settings.link_label }}</a></div>
+      <div><a class="acm-btn acm-btn--ghost" href="{{ section.settings.link_url | default: col_cart.url | default: routes.collections_url }}">{{ section.settings.link_label }}</a></div>
     {%- endif -%}
   </div>
   <div class="acm-maglie__cartoline">
@@ -94,11 +94,11 @@
 {
   "name": "Maglie di Carta",
   "settings": [
-    { "type": "text", "id": "numero", "label": "Numero", "default": "02" },
+    { "type": "text", "id": "numero", "label": "Numero", "info": "Vuoto: nessun numero." },
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Maglie di Carta" },
-    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Cartoline A6 dedicate a colletti, polsini e trame delle maglie d'epoca. Con retro da spedire." },
-    { "type": "text", "id": "link_label", "label": "Link", "default": "Vedi la serie" },
-    { "type": "url", "id": "link_url", "label": "Destinazione del link" },
+    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Le maglie delle quattro città in formato cartolina A6, con il retro da spedire." },
+    { "type": "text", "id": "link_label", "label": "Link", "default": "Vedi le cartoline" },
+    { "type": "url", "id": "link_url", "label": "Destinazione del link", "info": "Vuota: la collezione cartoline." },
     { "type": "product_list", "id": "products", "label": "Cartoline in vetrina", "limit": 4, "info": "Vuoto: le prime quattro piazze della collezione cartoline qui sotto." },
     { "type": "text", "id": "collezione_cartoline", "label": "Handle della collezione cartoline", "default": "cartoline-a6-maglie-di-carta" },
     { "type": "checkbox", "id": "nascondi_prossimamente", "label": "Nascondi con «Negozio in arrivo» attivo", "default": true }

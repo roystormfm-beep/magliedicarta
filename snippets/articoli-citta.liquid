@@ -1,0 +1,136 @@
+{%- comment -%}
+  Gli articoli di una sola città, uno per riquadro e sempre nello stesso ordine:
+  Tavola A, Tavola B, dittico, set con A3, set con due A4, cartolina. Il collegamento apre la scheda già sulla scelta giusta.
+  Funziona con i set divisi per città (opzione «Composizione») e con i set unici (opzione «Piazza»).
+  Parametri: collection, nome (città), solo_stampe (true: senza set e cartolina), striscia (true: su telefono una fila da scorrere).
+{%- endcomment -%}
+{%- liquid
+  assign citta_h = nome | handleize
+  assign elenco = 'catania,foggia,matera,taranto' | split: ','
+  assign ha_asset = false
+  if elenco contains citta_h
+    assign ha_asset = true
+  endif
+  assign ordine = 'A,B,D,S3,S4,C' | split: ','
+  if solo_stampe
+    assign ordine = 'A,B,D' | split: ','
+  endif
+-%}
+<ul class="acm-articoli{% if striscia %} acm-articoli--striscia{% endif %}">
+  {%- for voce in ordine -%}
+    {%- for p in collection.products -%}
+      {%- liquid
+        if p.tags contains 'cofanetto'
+          continue
+        endif
+        # Prima variante che corrisponde alla voce, prezzo minimo e se il prezzo varia.
+        assign scelta = nil
+        assign da = nil
+        assign varia = false
+        assign disponibile = false
+        assign opz1 = p.options.first | downcase
+        assign pt = p.title | downcase
+        assign p_citta = p.title | split: ' · ' | first
+        for v in p.variants
+          capture r
+            render 'ruolo-variante', product: p, variant: v
+          endcapture
+          assign r = r | strip
+          if r == '' and voce == 'A'
+            assign r = 'A'
+          endif
+          if r == 'S' or r == 'C'
+            # Set e cartoline di più piazze: vale solo la variante di questa città.
+            if opz1 == 'piazza' and v.option1 != nome
+              continue
+            endif
+          endif
+          if r == 'S'
+            if opz1 != 'piazza' and p_citta != nome
+              continue
+            endif
+            assign vt = v.title | downcase
+            if vt contains 'a3'
+              assign r = 'S3'
+            elsif vt contains 'a4'
+              assign r = 'S4'
+            elsif pt contains 'a3'
+              assign r = 'S3'
+            else
+              assign r = 'S4'
+            endif
+          endif
+          if r != voce
+            continue
+          endif
+          if scelta == nil
+            assign scelta = v
+            assign da = v.price
+          elsif v.price != da
+            assign varia = true
+            if v.price < da
+              assign da = v.price
+            endif
+          endif
+          if v.available
+            assign disponibile = true
+          endif
+        endfor
+        if scelta == nil
+          continue
+        endif
+        assign k_t = 'acm.articoli.' | append: voce | append: '_titolo' | downcase
+        assign k_x = 'acm.articoli.' | append: voce | append: '_testo' | downcase
+        assign titolo = k_t | t
+        assign testo = k_x | t
+        assign alt = nome | append: ' · ' | append: titolo
+        assign img = scelta.featured_image
+        assign ar = img.aspect_ratio | default: 0
+        assign asset_v = blank
+        assign intera = false
+        case voce
+          when 'A'
+            assign asset_v = 'tavola-a-' | append: citta_h | append: '.jpg'
+            assign intera = true
+          when 'B'
+            assign asset_v = 'tavola-b-' | append: citta_h | append: '.jpg'
+            assign intera = true
+          when 'D'
+            assign asset_v = 'tavola-a-b-' | append: citta_h | append: '.jpg'
+          when 'C'
+            assign asset_v = 'cartolina-' | append: citta_h | append: '.jpg'
+            if ha_asset
+              assign img = nil
+            endif
+        endcase
+        if ha_asset == false
+          assign asset_v = blank
+        endif
+        if img != blank and ar > 0 and ar < 0.95
+          assign intera = true
+        endif
+        # Nei set una tavola verticale assegnata alla variante viene sostituita dalla scena del set completo.
+        if voce == 'S3' or voce == 'S4'
+          assign intera = false
+        endif
+      -%}
+      {%- capture foto -%}
+        {%- if voce == 'S3' or voce == 'S4' -%}
+          {%- liquid
+            assign c_h = nil
+            assign riserva = nil
+            if opz1 != 'piazza'
+              assign c_h = citta_h
+              assign riserva = p.featured_media.preview_image
+            endif
+          -%}
+          {%- render 'foto-set', product: p, variant: scelta, citta_h: c_h, riserva: riserva, alt: alt, width: 900, height: 900, sizes: '(min-width: 860px) 340px, 46vw' -%}
+        {%- else -%}
+          {%- render 'foto', image: img, media: nil, asset: asset_v, alt: alt, width: 900, height: 900, sizes: '(min-width: 860px) 340px, 46vw' -%}
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- render 'articolo-card', foto: foto, intera: intera, titolo: titolo, testo: testo, url: scelta.url, da: da, varia: varia, confronto: scelta.compare_at_price, disponibile: disponibile -%}
+      {%- break -%}
+    {%- endfor -%}
+  {%- endfor -%}
+</ul>

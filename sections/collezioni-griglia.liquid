@@ -24,7 +24,7 @@
   assign n = 0
 -%}
 {%- if totale > 0 and nascondi == false -%}
-<section class="acm-collezioni">
+<section class="acm-collezioni" id="citta">
   <div class="acm-collezioni__testa">
     {%- render 'titolo-sezione', numero: section.settings.numero, testo: section.settings.titolo, size: 'm' -%}
     <span class="acm-mono acm-mono--s">{{ 'acm.collezione.citta' | t: count: totale }}</span>
@@ -46,8 +46,8 @@
 {
   "name": "Collezioni",
   "settings": [
-    { "type": "text", "id": "numero", "label": "Numero", "default": "01" },
-    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Collezioni" },
+    { "type": "text", "id": "numero", "label": "Numero", "info": "Vuoto: nessun numero." },
+    { "type": "text", "id": "titolo", "label": "Titolo", "default": "Scegli la città" },
     { "type": "collection_list", "id": "collections", "label": "Collezioni cittadine", "info": "Vuoto: le collezioni del negozio (vedi sotto)." },
     { "type": "checkbox", "id": "solo_citta", "label": "Solo collezioni delle città", "default": true, "info": "Con la lista vuota mostra solo le collezioni con il metafield custom.annata (le città), non Regali, Stampe, Cartoline." },
     { "type": "checkbox", "id": "nascondi_prossimamente", "label": "Nascondi con «Negozio in arrivo» attivo", "default": true, "info": "La sezione Prossimamente mostra già le città." }

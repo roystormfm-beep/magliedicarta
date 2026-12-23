@@ -1,0 +1,44 @@
+{%- comment -%}
+  Che cosa contiene un set, disegnato in scala: le due tavole e la cartolina nelle misure della variante scelta.
+  A3 29,7 × 42, A4 21 × 29,7, A6 10,5 × 14,8 cm: le larghezze in CSS sono proporzionali.
+  File: tavola-a|b-<città>.jpg e cartolina-fronte-<città>.jpg negli asset del tema.
+  Parametri: product, variant, citta_h (handle), nome (città).
+{%- endcomment -%}
+{%- liquid
+  assign vt = variant.title | downcase
+  assign pt = product.title | downcase
+  assign fa = 'a4'
+  assign fb = 'a4'
+  if vt contains 'stadio in a3'
+    assign fb = 'a3'
+  elsif vt contains 'a3'
+    assign fa = 'a3'
+  elsif vt contains 'a4'
+    assign fa = 'a4'
+  elsif pt contains 'a3'
+    assign fa = 'a3'
+  endif
+  assign file_a = 'tavola-a-' | append: citta_h | append: '.jpg'
+  assign file_b = 'tavola-b-' | append: citta_h | append: '.jpg'
+  assign file_c = 'cartolina-fronte-' | append: citta_h | append: '.jpg'
+  assign n_a = 'acm.articoli.maglia' | t
+  assign n_b = 'acm.articoli.stadio' | t
+  assign n_c = 'acm.prodotto.cartolina_a6' | t
+-%}
+<div class="acm-compo">
+  <p class="acm-mono acm-mono--s acm-compo__titolo">{{ 'acm.articoli.ricevi' | t }} · {{ nome }}</p>
+  <div class="acm-compo__fogli">
+    <figure class="acm-compo__foglio acm-compo__foglio--{{ fa }}">
+      <img src="{{ file_a | asset_url }}" alt="{{ nome | escape }} · {{ n_a }}, {{ fa | upcase }}" loading="lazy">
+      <figcaption>{{ n_a }}<br><strong>{{ fa | upcase }}</strong></figcaption>
+    </figure>
+    <figure class="acm-compo__foglio acm-compo__foglio--{{ fb }}">
+      <img src="{{ file_b | asset_url }}" alt="{{ nome | escape }} · {{ n_b }}, {{ fb | upcase }}" loading="lazy">
+      <figcaption>{{ n_b }}<br><strong>{{ fb | upcase }}</strong></figcaption>
+    </figure>
+    <figure class="acm-compo__foglio acm-compo__foglio--a6">
+      <img src="{{ file_c | asset_url }}" alt="{{ nome | escape }} · {{ n_c }}" loading="lazy">
+      <figcaption>{{ 'acm.articoli.cartolina' | t }}<br><strong>A6</strong></figcaption>
+    </figure>
+  </div>
+</div>

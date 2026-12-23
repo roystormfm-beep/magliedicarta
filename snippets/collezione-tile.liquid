@@ -25,6 +25,7 @@
     endif
   endfor
   assign annata = collection.metafields.custom.annata.value
+  assign serie_t = collection.metafields.custom.serie.value
   # Nome breve: metafield custom.citta, altrimenti il titolo fino a « · » o « - ».
   assign nome = collection.metafields.custom.citta.value
   if nome == blank
@@ -55,10 +56,8 @@
       {%- render 'trama', motivo: motivo -%}
     {%- endif -%}
   </span>
-  {%- unless raccolta -%}<span class="acm-mono acm-mono--s acm-rosso">N. {% if n < 10 %}0{% endif %}{{ n }}</span>{%- endunless -%}
   <span class="acm-tile__citta">{{ nome }}</span>
   <span class="acm-mono acm-mono--s acm-tile__meta">
-    {%- if annata != blank -%}{{ annata }} · {% endif -%}
-    {%- if raccolta -%}{{ 'acm.collezione.articoli' | t: count: collection.products_count }}{%- else -%}{{ 'acm.collezione.conteggio' | t: dittici: dittici, cartoline: cartoline }}{%- endif -%}
+    {%- if raccolta -%}{{ 'acm.collezione.articoli' | t: count: collection.products_count }}{%- else -%}{{ annata }}{%- if serie_t != blank %} · {{ serie_t }}{%- endif -%}{%- endif -%}
   </span>
 </a>

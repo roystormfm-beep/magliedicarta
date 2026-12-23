@@ -29,12 +29,23 @@ shopify theme push --unpublished                     # carica come tema non pubb
 5. **Prodotti:**
    - un prodotto per dittico (città + annata), **tipo prodotto `Dittico`**, opzione **Formato** con le varianti `Dittico A + B` (due stampe A3 separate), `Tavola singola`, `Cartolina A6`;
    - le cartoline della serie Maglie di Carta come prodotti a sé, **tipo prodotto `Cartolina`**.
-   Nella pagina collezione i prodotti `Cartolina` vanno sotto «Maglie di Carta», tutti gli altri sotto «Dittici».
+   Vedi «Pagine delle collezioni» per come vengono mostrati.
+
+### Pagine delle collezioni
+
+`sections/main-collection.liquid` ha tre forme, scelte da sola:
+
+- **Città** (metafield `custom.annata`): racconto della città, poi un riquadro per ogni articolo, sempre nello stesso ordine (maglia, stadio, dittico, set con A3, set con due A4, cartolina). Ogni riquadro apre la scheda già sulla variante giusta (`snippets/articoli-citta.liquid`). Il racconto si modifica nell'editor (blocchi «Racconto di una città») o con il metafield `custom.racconto`.
+- **Cartoline** (solo prodotti `Cartolina` e cofanetti): una cartolina per riquadro, poi il cofanetto.
+- **Tutte le altre**, `/collections/all` compresa: gli articoli raggruppati per città. Se l'handle contiene `stampe`, solo le stampe.
+
+Le sezioni non hanno più un numero: i numeri restano a fascicoli e cartoline.
 
 ### Set di una città e galleria
 
 - **Set di una città:** un prodotto per città, titolo che comincia con la città (`Catania · Set tavole e cartolina`), tipo `Set`, opzione **Composizione** (`Maglia in A3, stadio in A4`, `Stadio in A3, maglia in A4`, `Due A4`). La scheda prende annata, serie, motto e colore dalla collezione della città.
 - **Foto grande:** la foto orizzontale assegnata alla variante; se manca, `tris-<città>.jpg` o `tris-a4-<città>.jpg` dagli asset.
+- **Che cosa ricevi:** sopra la foto, le due tavole e la cartolina in scala, nelle misure della variante (`snippets/composizione-set.liquid`).
 - **Galleria:** tutte le altre foto caricate nel prodotto, senza limite, nell'ordine di Shopify; il testo alternativo fa da didascalia. Nelle stampe si parte dalla terza foto. Se non ce ne sono: `dettaglio-a|b-<città>.jpg` e, nei set, anche `tavola-a|b-` e `cartolina-<città>.jpg`.
 - I set con l'opzione **Piazza** (un prodotto per tutte le città) continuano a funzionare, con le foto della piazza scelta dagli asset.
 
