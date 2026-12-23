@@ -217,7 +217,7 @@
                 {%- assign alt_d = 'acm.prossimamente.alt_mockup' | t: citta: citta -%}
                 {%- render 'foto', image: img_dittico, asset: asset_dittico, alt: alt_d, width: 1200, height: 900, loading: ld_d -%}
               </div>
-              <figcaption>{{ citta }} · {{ 'acm.prodotto.dittico' | t }}</figcaption>
+              <figcaption>{{ citta }} · {{ 'acm.prodotto.dittico' | t }} · {{ 'acm.prodotto.dittico_foglio' | t }}</figcaption>
             </figure>
           {%- endif -%}
         {%- endunless -%}
