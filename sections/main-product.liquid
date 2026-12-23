@@ -82,6 +82,12 @@
   assign img_parete = product.metafields.custom.mockup_parete.value | default: product.media[3].preview_image
   assign img_tavolo = product.metafields.custom.mockup_tavolo.value | default: product.media[4].preview_image
   assign img_dettaglio = product.metafields.custom.mockup_dettaglio.value | default: product.media[5].preview_image
+  # Nei set le altre foto del prodotto sono tavole di altre città: niente galleria sotto.
+  if is_set
+    assign img_parete = product.metafields.custom.mockup_parete.value
+    assign img_tavolo = product.metafields.custom.mockup_tavolo.value
+    assign img_dettaglio = product.metafields.custom.mockup_dettaglio.value
+  endif
   assign citta_h = citta | handleize
   assign citta_asset = section.settings.citta_asset | downcase | remove: ' ' | split: ','
 
@@ -140,7 +146,7 @@
     {%- comment -%} Anteprima su fondo «scrivania» {%- endcomment -%}
     <div class="acm-prodotto__scrivania">
       {%- if is_set -%}
-        {%- comment -%} Set: una foto per piazza (foto della variante, poi dittico della città negli asset), con la foto generale del set sotto. {%- endcomment -%}
+        {%- comment -%} Set: una foto per piazza (snippet foto-set). Senza varianti: la foto generale del set. {%- endcomment -%}
         {%- assign viste = ',' -%}
         {%- assign n_viste = 0 -%}
         {%- unless product.has_only_default_variant -%}
@@ -151,13 +157,10 @@
               if viste contains chiave
                 continue
               endif
-              assign asset_p = blank
               if v.featured_image == blank
-                if citta_asset contains p_h
-                  assign asset_p = 'tavola-a-b-' | append: p_h | append: '.jpg'
-                else
+                unless citta_asset contains p_h
                   continue
-                endif
+                endunless
               endif
               assign viste = viste | append: p_h | append: ','
               assign n_viste = n_viste | plus: 1
@@ -173,20 +176,18 @@
             -%}
             <figure class="acm-mockup acm-prodotto__larga" data-acm-pane="{{ p_h }}"{% unless attiva %} hidden{% endunless %}>
               <div class="acm-mockup__frame" style="aspect-ratio:4/3">
-                {%- render 'foto', image: v.featured_image, asset: asset_p, alt: alt_p, width: 1200, height: 900, loading: ld -%}
+                {%- render 'foto-set', product: product, variant: v, citta_asset: section.settings.citta_asset, alt: alt_p, width: 1600, height: 900, loading: ld -%}
               </div>
-              <figcaption>{{ v.option1 }} · {{ 'acm.prodotto.tavole_set' | t }}</figcaption>
+              {%- assign opz_set = v.option2 | downcase -%}
+              <figcaption>{{ v.option1 }} · {{ 'acm.prodotto.tavole_set' | t }}{% if opz_set contains 'a3' %} · {{ 'acm.prodotto.set_in_foto' | t }}{% endif %}</figcaption>
             </figure>
           {%- endfor -%}
         {%- endunless -%}
-        {%- if product.featured_media -%}
+        {%- if n_viste == 0 and product.featured_media -%}
           <figure class="acm-mockup acm-prodotto__larga">
             <div class="acm-mockup__frame" style="aspect-ratio:4/3">
-              {%- assign ld = 'lazy' -%}
-              {%- if n_viste == 0 -%}{%- assign ld = 'eager' -%}{%- endif -%}
-              {%- render 'foto', media: product.featured_media, alt: product.title, width: 1200, loading: ld -%}
+              {%- render 'foto', media: product.featured_media, alt: product.title, width: 1200, loading: 'eager' -%}
             </div>
-            {%- if n_viste > 0 -%}<figcaption>{{ 'acm.prodotto.esempio_set' | t }}</figcaption>{%- endif -%}
           </figure>
         {%- endif -%}
       {%- else -%}

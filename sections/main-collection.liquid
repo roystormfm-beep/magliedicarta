@@ -200,29 +200,24 @@
             {%- unless p.tags contains 'cofanetto' -%}{%- if tipo contains 'cartolina' -%}{%- continue -%}{%- endif -%}{%- endunless -%}
             {%- unless tipo contains 'set' or tipo contains 'cofanetto' or p.tags contains 'bundle' or p.tags contains 'cofanetto' -%}{%- continue -%}{%- endunless -%}
             {%- liquid
-              assign nome_h = nome_col | handleize
-              assign asset_s = blank
-              if citta_asset contains nome_h
-                assign asset_s = 'tavola-a-b-' | append: nome_h | append: '.jpg'
-              endif
               # Set con opzione «Piazza»: nella pagina di una città si apre e si mostra quella città.
               assign url_s = p.url
-              assign media_s = p.featured_media
-              assign img_s = nil
+              assign v_set = nil
               for v in p.variants
                 if v.option1 == nome_col
                   assign url_s = v.url
-                  assign img_s = v.featured_image
-                  if asset_s != blank
-                    assign media_s = nil
-                  endif
+                  assign v_set = v
                   break
                 endif
               endfor
             -%}
             <a class="acm-coll-set__card" href="{{ url_s }}">
               <span class="acm-coll-set__foto">
-                {%- render 'foto', image: img_s, media: media_s, asset: asset_s, alt: p.title, width: 800, height: 600, sizes: '(min-width: 760px) 320px, 90vw' -%}
+                {%- if v_set -%}
+                  {%- render 'foto-set', product: p, variant: v_set, citta_asset: section.settings.citta_asset, alt: p.title, width: 1600, height: 900, sizes: '(min-width: 760px) 420px, 90vw' -%}
+                {%- else -%}
+                  {%- render 'foto', media: p.featured_media, alt: p.title, width: 800, height: 600, sizes: '(min-width: 760px) 420px, 90vw' -%}
+                {%- endif -%}
               </span>
               <span class="acm-coll-set__titolo">{{ p.title }}</span>
               <span class="acm-mono acm-mono--s">

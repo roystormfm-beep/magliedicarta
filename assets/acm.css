@@ -245,7 +245,7 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-hero__testo{display:flex;flex-direction:column;gap:var(--space-5);flex:1 1 380px;max-width:560px}
 .acm-hero__lead{margin:0;font-size:var(--fs-text-l);line-height:var(--lh-text);text-wrap:pretty}
 .acm-hero__azioni{display:flex;flex-wrap:wrap;gap:var(--space-3)}
-.acm-hero__mockup{flex:1 1 340px;max-width:460px}
+.acm-hero__mockup{flex:1 1 340px;max-width:520px}
 
 .acm-collezioni{padding:var(--space-8) 0;display:flex;flex-direction:column;gap:var(--space-6)}
 .acm-collezioni__testa{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-4);border-bottom:2px solid var(--acm-inchiostro);padding-bottom:var(--space-4)}
@@ -253,7 +253,7 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 
 .acm-tile{display:flex;flex-direction:column;gap:var(--space-3);color:var(--acm-inchiostro);text-decoration:none}
 .acm-tile:hover{color:var(--acm-inchiostro)}
-.acm-tile__frame{aspect-ratio:3/4;position:relative;overflow:hidden;border:1px solid var(--acm-inchiostro);outline:2px solid transparent;outline-offset:3px;transition:outline-color .12s}
+.acm-tile__frame{aspect-ratio:1/1;position:relative;overflow:hidden;border:1px solid var(--acm-inchiostro);outline:2px solid transparent;outline-offset:3px;transition:outline-color .12s}
 .acm-tile__frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .acm-tile:hover .acm-tile__frame{outline-color:var(--acm-rosso)}
 .acm-tile__citta{font-family:var(--font-display);font-size:var(--fs-display-s);line-height:var(--lh-display);text-transform:uppercase;transition:color .12s;overflow-wrap:anywhere}
@@ -496,8 +496,8 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-contatti__err{color:var(--acm-rosso)}
 .acm-coll-set{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-7) 0}
 .acm-coll-set__fila{display:flex;flex-wrap:wrap;gap:var(--space-6)}
-.acm-coll-set__card{display:flex;flex-direction:column;gap:var(--space-3);align-items:flex-start;width:min(320px,100%);text-decoration:none;color:inherit}
-.acm-coll-set__foto{display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--acm-inchiostro);background:var(--acm-avorio)}
+.acm-coll-set__card{display:flex;flex-direction:column;gap:var(--space-3);align-items:flex-start;width:min(420px,100%);text-decoration:none;color:inherit}
+.acm-coll-set__foto{display:block;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--acm-inchiostro);background:var(--acm-avorio)}
 .acm-coll-set__foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .acm-coll-set__titolo{font-family:var(--font-display);font-size:var(--fs-display-s,1.5rem);line-height:var(--lh-display)}
 
@@ -525,3 +525,9 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-prodotto__nota{margin:var(--space-3) 0 0}
 .acm-footer-newsletter{margin-top:var(--space-9)}
 .acm-footer-newsletter + .acm-footer{margin-top:0;border-top:0}
+/* Tavole e cartoline già complete di titolo e motto: si vedono intere, senza fascia del tema */
+.acm-tavola--intera{box-shadow:var(--shadow-plate);border:1px solid var(--border-hair)}
+.acm-cartolina--intera{border:1px solid var(--border-hair);box-shadow:var(--shadow-plate)}
+.acm-tavola--intera img,.acm-cartolina--intera img{display:block;width:100%;height:auto;aspect-ratio:var(--ar,3/4);object-fit:cover}
+.acm-a6__fronte{background:var(--bg-desk);padding:var(--space-6) var(--space-4);display:flex;justify-content:center}
+.acm-a6__fronte[hidden]{display:none}

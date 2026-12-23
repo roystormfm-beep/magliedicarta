@@ -1,0 +1,23 @@
+{%- comment -%}
+  Foto di un set per la città di una variante.
+  Ordine: foto della variante in Shopify, se è una scena orizzontale → asset del tema con il set completo
+  (tris-<città>.jpg per A3 + A4 + cartolina, tris-a4-<città>.jpg per due A4 + cartolina) → foto della variante così com'è.
+  Le foto verticali assegnate alle varianti sono singole tavole: non mostrano il set e valgono solo come ultima riserva.
+  Parametri: product, variant, citta_asset (handle separati da virgola), alt, width, height, sizes, loading.
+{%- endcomment -%}
+{%- liquid
+  assign citta_h = variant.option1 | handleize
+  assign elenco = citta_asset | default: 'catania,foggia,matera,taranto' | downcase | remove: ' ' | split: ','
+  assign img = variant.featured_image
+  assign asset_s = blank
+  assign ar = img.aspect_ratio | default: 0
+  if ar < 1.1 and elenco contains citta_h
+    assign img = nil
+    assign nomi = product.title | append: ' ' | append: variant.title | downcase
+    assign asset_s = 'tris-a4-' | append: citta_h | append: '.jpg'
+    if nomi contains 'a3'
+      assign asset_s = 'tris-' | append: citta_h | append: '.jpg'
+    endif
+  endif
+-%}
+{%- render 'foto', image: img, asset: asset_s, alt: alt, width: width, height: height, sizes: sizes, loading: loading -%}

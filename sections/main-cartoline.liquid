@@ -24,6 +24,20 @@
     assign didascalia_piazze = blank
     assign didascalia_macro = blank
   endif
+  # Una foto per variante (la cartolina di ogni piazza): in quel caso la scelta cambia la foto
+  # e le altre due immagini della pagina arrivano dall'editor o dagli asset, non dal prodotto.
+  assign foto_varianti = false
+  unless product.has_only_default_variant
+    if variant.featured_image != blank and section.settings.foto_set == blank
+      assign foto_varianti = true
+    endif
+  endunless
+  assign media_piazze = product.media[1]
+  assign media_macro = product.media[2]
+  if foto_varianti
+    assign media_piazze = nil
+    assign media_macro = nil
+  endif
   assign alt_set = didascalia_set | default: product.title
   assign alt_piazze = didascalia_piazze | default: product.title
   assign alt_macro = didascalia_macro | default: product.title
@@ -40,15 +54,27 @@
 
   <section class="acm-prodotto acm-a6">
     <div class="acm-a6__galleria">
+      {%- if foto_varianti -%}
+        {%- for v in product.variants -%}
+          {%- if v.featured_image == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign pane_h = v.title | handleize -%}
+          {%- assign ld = 'lazy' -%}
+          {%- if v.id == variant.id -%}{%- assign ld = 'eager' -%}{%- endif -%}
+          <div class="acm-a6__fronte" data-acm-pane="{{ pane_h }}"{% unless v.id == variant.id %} hidden{% endunless %}>
+            {%- render 'cartolina', width: 380, citta: v.title, image: v.featured_image, loading: ld -%}
+          </div>
+        {%- endfor -%}
+      {%- else -%}
       <figure class="acm-mockup acm-a6__principale">
         <div class="acm-mockup__frame" style="aspect-ratio:1/1">
           {%- render 'foto', image: section.settings.foto_set, media: product.media[0], asset: section.settings.asset_set, alt: alt_set, loading: 'eager', sizes: '(min-width: 1000px) 560px, 92vw' -%}
         </div>
         {%- if didascalia_set != blank -%}<figcaption>{{ didascalia_set }}</figcaption>{%- endif -%}
       </figure>
+      {%- endif -%}
       <figure class="acm-mockup">
         <div class="acm-mockup__frame" style="aspect-ratio:1/1">
-          {%- render 'foto', image: section.settings.foto_piazze, media: product.media[1], asset: section.settings.asset_piazze, alt: alt_piazze, sizes: '(min-width: 1000px) 560px, 92vw' -%}
+          {%- render 'foto', image: section.settings.foto_piazze, media: media_piazze, asset: section.settings.asset_piazze, alt: alt_piazze, sizes: '(min-width: 1000px) 560px, 92vw' -%}
         </div>
         {%- if didascalia_piazze != blank -%}<figcaption>{{ didascalia_piazze }}</figcaption>{%- endif -%}
       </figure>
@@ -83,6 +109,7 @@
                   {% if v.id == variant.id %}checked{% endif %}
                   {% unless v.available %}disabled{% endunless %}
                   data-label="{{ v.title | escape }}"
+                  {% if foto_varianti %}data-pane="{{ v.title | handleize }}"{% endif %}
                   data-prezzo="{{ v.price | money | escape }}">
                 <span class="acm-formato__nome">{{ v.title }}{% unless v.available %} <span class="acm-mono acm-mono--xs acm-rosso">{{ 'acm.prodotto.esaurito' | t }}</span>{% endunless %}</span>
                 <span class="acm-mono">{{ v.price | money }}</span>
@@ -128,7 +155,7 @@
   <section class="acm-a6__carta">
     <figure class="acm-mockup">
       <div class="acm-mockup__frame" style="aspect-ratio:1/1">
-        {%- render 'foto', image: section.settings.foto_macro, media: product.media[2], asset: section.settings.asset_macro, alt: alt_macro, sizes: '(min-width: 1000px) 520px, 92vw' -%}
+        {%- render 'foto', image: section.settings.foto_macro, media: media_macro, asset: section.settings.asset_macro, alt: alt_macro, sizes: '(min-width: 1000px) 520px, 92vw' -%}
       </div>
       {%- if didascalia_macro != blank -%}<figcaption>{{ didascalia_macro }}</figcaption>{%- endif -%}
     </figure>
@@ -144,7 +171,7 @@
 {
   "name": "Scheda cartoline A6",
   "settings": [
-    { "type": "paragraph", "content": "Foto: se non le scegli qui, il tema usa le immagini del prodotto nello stesso ordine (1 set, 2 piazze, 3 macro), poi i file negli asset del tema." },
+    { "type": "paragraph", "content": "Foto: se ogni variante ha la sua, la scheda mostra quella della piazza scelta. Altrimenti, se non le scegli qui, il tema usa le immagini del prodotto nello stesso ordine (1 set, 2 piazze, 3 macro), poi i file negli asset del tema." },
     { "type": "header", "content": "1 · Scatto principale" },
     { "type": "image_picker", "id": "foto_set", "label": "Foto (1:1)" },
     { "type": "text", "id": "asset_set", "label": "Oppure: file negli asset del tema", "default": "cartoline-set.jpg" },
@@ -152,7 +179,7 @@
     { "type": "header", "content": "2 · Le piazze" },
     { "type": "image_picker", "id": "foto_piazze", "label": "Foto (1:1)" },
     { "type": "text", "id": "asset_piazze", "label": "Oppure: file negli asset del tema", "default": "cartoline-piazze.jpg" },
-    { "type": "text", "id": "didascalia_piazze", "label": "Didascalia", "default": "Quattro piazze: Catania, Foggia, Taranto, Matera" },
+    { "type": "text", "id": "didascalia_piazze", "label": "Didascalia", "default": "Quattro piazze: Catania, Foggia, Matera, Taranto" },
     { "type": "header", "content": "3 · Macro della carta" },
     { "type": "image_picker", "id": "foto_macro", "label": "Foto (1:1)" },
     { "type": "text", "id": "asset_macro", "label": "Oppure: file negli asset del tema", "default": "cartoline-macro.jpg" },

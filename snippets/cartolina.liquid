@@ -1,12 +1,25 @@
 {%- comment -%}
   Cartolina A6 della serie «Maglie di Carta» (fronte).
   Parametri: width (px, default 300), numero ('01'), citta, dati, image (fronte illustrato, facoltativo), motivo, loading ('lazy' | 'eager').
+  Se l'immagine è già il fronte completo (foglio verticale) si vede intera, senza la fascia del tema.
 {%- endcomment -%}
 {%- liquid
   assign w = width | default: 300
   assign ld = loading | default: 'lazy'
   assign alt_c = 'acm.seo.cartolina_alt' | t: citta: citta
+  assign intera = false
+  if image != blank
+    assign ar = image.aspect_ratio | default: 1
+    if ar > 0.6 and ar < 0.85
+      assign intera = true
+    endif
+  endif
 -%}
+{%- if intera -%}
+<div class="acm-cartolina acm-cartolina--intera" style="--w:{{ w }}px;--ar:{{ ar }}">
+  {{ image | image_url: width: 900 | image_tag: loading: ld, sizes: '(min-width: 760px) 300px, 60vw', alt: alt_c }}
+</div>
+{%- else -%}
 <div class="acm-cartolina" style="--w:{{ w }}px">
   <div class="acm-cartolina__in">
     <div class="acm-cartolina__campo">
@@ -29,3 +42,4 @@
     </div>
   </div>
 </div>
+{%- endif -%}
