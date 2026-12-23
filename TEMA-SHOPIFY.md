@@ -27,7 +27,7 @@ shopify theme push --unpublished                     # carica come tema non pubb
 3. **Menu `main-menu`:** Collezioni (`/collections`), Maglie di Carta, Chi siamo.
 4. **Collezioni:** una per città (Taranto, Avellino…).
 5. **Prodotti:**
-   - un prodotto per dittico (città + annata), **tipo prodotto `Dittico`**, opzione **Formato** con le varianti `Dittico A + B`, `Tavola singola`, `Cartolina A6`;
+   - un prodotto per dittico (città + annata), **tipo prodotto `Dittico`**, opzione **Formato** con le varianti `Dittico A + B` (due stampe A3 separate), `Tavola singola`, `Cartolina A6`;
    - le cartoline della serie Maglie di Carta come prodotti a sé, **tipo prodotto `Cartolina`**.
    Nella pagina collezione i prodotti `Cartolina` vanno sotto «Maglie di Carta», tutti gli altri sotto «Dittici».
 
