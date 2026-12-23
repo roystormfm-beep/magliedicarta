@@ -72,6 +72,24 @@
       });
     });
 
+    // Foto della galleria: si ingrandiscono in una finestra; senza <dialog> resta il collegamento al file.
+    var zoom = root.querySelector('[data-acm-dialogo]');
+    if (zoom && typeof zoom.showModal === 'function') {
+      var zoomImg = zoom.querySelector('img');
+      root.querySelectorAll('[data-acm-zoom]').forEach(function (a) {
+        a.addEventListener('click', function (ev) {
+          if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+          ev.preventDefault();
+          var img = a.querySelector('img');
+          zoomImg.src = a.href;
+          zoomImg.alt = img ? img.alt : '';
+          zoom.showModal();
+        });
+      });
+      zoom.addEventListener('click', function () { zoom.close(); });
+      zoom.addEventListener('close', function () { zoomImg.removeAttribute('src'); });
+    }
+
     // Preferiti: solo nel browser del visitatore
     var KEY = 'acm-preferiti';
     function leggi() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }

@@ -15,6 +15,20 @@
     assign is_set = true
   endif
 
+  # Set di una sola città: il titolo comincia con la città («Catania · Set …») e l'opzione 1 non è la piazza.
+  # Prende dati, colore e collezione della città e mostra tutte le foto caricate nel prodotto.
+  assign citta_asset = section.settings.citta_asset | downcase | remove: ' ' | split: ','
+  assign set_citta = false
+  assign opz1 = product.options.first | downcase
+  assign titolo_h = product.title | split: ' · ' | first | handleize
+  if is_set and citta_asset contains titolo_h and opz1 != 'piazza'
+    assign set_citta = true
+  endif
+  assign set_generico = false
+  if is_set and set_citta == false
+    assign set_generico = true
+  endif
+
   # Collezione del percorso: per le stampe quella della città (metafield annata), per i set una raccolta generale.
   assign col = blank
   assign col_riserva = blank
@@ -26,13 +40,13 @@
     if c.metafields.custom.annata.value != blank
       assign ha_annata = true
     endif
-    if is_set == false and col_riserva == blank
+    if set_generico == false and col_riserva == blank
       assign col_riserva = c
     endif
-    if is_set and ha_annata
+    if set_generico and ha_annata
       continue
     endif
-    if is_set or ha_annata
+    if set_generico or ha_annata
       assign col = c
       break
     endif
@@ -54,7 +68,7 @@
   assign annata = product.metafields.custom.annata.value
   assign serie = product.metafields.custom.serie.value
   assign motto = product.metafields.custom.motto.value
-  unless is_set
+  unless set_generico
     assign annata = annata | default: col.metafields.custom.annata.value
     assign serie = serie | default: col.metafields.custom.serie.value
     assign motto = motto | default: col.metafields.custom.motto.value
@@ -79,17 +93,42 @@
   # Foto: la variante scelta decide che cosa si vede (Tavola A, Tavola B, dittico, cartolina, piazza del set).
   # Tavole A e B: snippet tavola-prodotto. Dittico: foto della variante, poi asset del tema per città.
   assign img_fronte = product.metafields.custom.fronte.value | default: variant.featured_image | default: product.featured_media.preview_image
-  assign img_parete = product.metafields.custom.mockup_parete.value | default: product.media[3].preview_image
-  assign img_tavolo = product.metafields.custom.mockup_tavolo.value | default: product.media[4].preview_image
-  assign img_dettaglio = product.metafields.custom.mockup_dettaglio.value | default: product.media[5].preview_image
-  # Nei set le altre foto del prodotto sono tavole di altre città: niente galleria sotto.
-  if is_set
-    assign img_parete = product.metafields.custom.mockup_parete.value
-    assign img_tavolo = product.metafields.custom.mockup_tavolo.value
-    assign img_dettaglio = product.metafields.custom.mockup_dettaglio.value
-  endif
+  assign img_parete = product.metafields.custom.mockup_parete.value
+  assign img_tavolo = product.metafields.custom.mockup_tavolo.value
+  assign img_dettaglio = product.metafields.custom.mockup_dettaglio.value
   assign citta_h = citta | handleize
-  assign citta_asset = section.settings.citta_asset | downcase | remove: ' ' | split: ','
+
+  # Galleria: tutte le foto del prodotto che non si vedono già nel riquadro grande.
+  # Nei set con più piazze le foto non dicono di quale città sono: lì la galleria viene dagli asset, piazza per piazza.
+  assign galleria = false
+  assign gia_viste = '|'
+  unless set_generico and product.has_only_default_variant == false
+    for v in product.variants
+      if v.featured_image
+        assign ar_v = v.featured_image.aspect_ratio | default: 0
+        if is_set == false or ar_v >= 1.1
+          assign gia_viste = gia_viste | append: v.featured_image.src | append: '|'
+        endif
+      endif
+    endfor
+    if is_set
+      assign ar_0 = product.featured_media.preview_image.aspect_ratio | default: 0
+      if ar_0 >= 1.1 or set_generico
+        assign gia_viste = gia_viste | append: product.featured_media.preview_image.src | append: '|'
+      endif
+    endif
+    for m in product.media
+      # Nelle stampe le prime due foto sono le tavole A e B, già mostrate intere.
+      if is_set == false and forloop.index0 < 2
+        continue
+      endif
+      assign chiave_m = '|' | append: m.preview_image.src | append: '|'
+      unless gia_viste contains chiave_m
+        assign galleria = true
+        break
+      endunless
+    endfor
+  endunless
 
   capture ruolo
     render 'ruolo-variante', product: product, variant: variant
@@ -131,7 +170,7 @@
 
 -%}
 
-<div style="{% unless is_set %}{% render 'piazza-style', product: product %}{% endunless %}" data-acm-prodotto>
+<div style="{% unless set_generico %}{% render 'piazza-style', product: product %}{% endunless %}" data-acm-prodotto>
   <nav class="acm-breadcrumb acm-mono acm-mono--s" aria-label="{{ 'acm.generale.percorso' | t }}">
     <a href="{{ routes.collections_url }}">{{ 'acm.collezione.collezioni' | t }}</a>
     {%- if col != blank -%}
@@ -146,19 +185,27 @@
     {%- comment -%} Anteprima su fondo «scrivania» {%- endcomment -%}
     <div class="acm-prodotto__scrivania">
       {%- if is_set -%}
-        {%- comment -%} Set: una foto per piazza (snippet foto-set). Senza varianti: la foto generale del set. {%- endcomment -%}
+        {%- comment -%} Set: il set completo per la variante scelta (snippet foto-set). Senza varianti: la foto generale. {%- endcomment -%}
         {%- assign viste = ',' -%}
         {%- assign n_viste = 0 -%}
         {%- unless product.has_only_default_variant -%}
           {%- for v in product.variants -%}
             {%- liquid
               assign p_h = v.option1 | handleize
+              assign c_h = p_h
+              assign c_nome = v.option1
+              assign riserva = nil
+              if set_citta
+                assign c_h = citta_h
+                assign c_nome = citta
+                assign riserva = product.featured_media.preview_image
+              endif
               assign chiave = ',' | append: p_h | append: ','
               if viste contains chiave
                 continue
               endif
               if v.featured_image == blank
-                unless citta_asset contains p_h
+                unless citta_asset contains c_h
                   continue
                 endunless
               endif
@@ -176,10 +223,13 @@
             -%}
             <figure class="acm-mockup acm-prodotto__larga" data-acm-pane="{{ p_h }}"{% unless attiva %} hidden{% endunless %}>
               <div class="acm-mockup__frame" style="aspect-ratio:4/3">
-                {%- render 'foto-set', product: product, variant: v, citta_asset: section.settings.citta_asset, alt: alt_p, width: 1600, height: 900, loading: ld -%}
+                {%- render 'foto-set', product: product, variant: v, citta_h: c_h, riserva: riserva, citta_asset: section.settings.citta_asset, alt: alt_p, width: 1600, height: 900, loading: ld -%}
               </div>
-              {%- assign opz_set = v.option2 | downcase -%}
-              <figcaption>{{ v.option1 }} · {{ 'acm.prodotto.tavole_set' | t }}{% if opz_set contains 'a3' %} · {{ 'acm.prodotto.set_in_foto' | t }}{% endif %}</figcaption>
+              {%- assign opz_set = v.title | downcase -%}
+              <figcaption>{{ c_nome }} · {{ 'acm.prodotto.tavole_set' | t }}{% if opz_set contains 'a3' %} · {{ 'acm.prodotto.set_in_foto' | t }}{% endif %}</figcaption>
+              {%- if set_generico and citta_asset contains c_h -%}
+                {%- render 'galleria-citta', citta_h: c_h, nome: c_nome, completa: true -%}
+              {%- endif -%}
             </figure>
           {%- endfor -%}
         {%- endunless -%}
@@ -238,6 +288,19 @@
         {%- endunless -%}
       {%- endif -%}
 
+      {%- if galleria -%}
+        <div class="acm-galleria">
+          {%- for m in product.media -%}
+            {%- if is_set == false and forloop.index0 < 2 -%}{%- continue -%}{%- endif -%}
+            {%- assign chiave_m = '|' | append: m.preview_image.src | append: '|' -%}
+            {%- if gia_viste contains chiave_m -%}{%- continue -%}{%- endif -%}
+            {%- render 'galleria-voce', image: m.preview_image, alt: product.title -%}
+          {%- endfor -%}
+        </div>
+      {%- elsif solo_cartolina == false and set_generico == false and citta_asset contains citta_h -%}
+        {%- render 'galleria-citta', citta_h: citta_h, nome: citta, completa: set_citta -%}
+      {%- endif -%}
+
       {%- if section.settings.nota_immagini != blank -%}
         <p class="acm-prodotto__nota-img">{{ section.settings.nota_immagini }}</p>
       {%- endif -%}
@@ -282,27 +345,10 @@
             <legend class="acm-mono acm-mono--s">{{ product.options.first | default: 'Formato' }}</legend>
             {%- for v in product.variants -%}
               {%- liquid
-                assign vt = v.title | downcase
-                assign misura = v.metafields.custom.misura.value
-                if misura == blank
-                  if vt contains 'a3'
-                    assign misura = '29,7 × 42 cm'
-                    if vt contains 'dittico'
-                      assign misura = '2 × 29,7 × 42 cm · due stampe A3'
-                    endif
-                  elsif vt contains 'a4'
-                    assign misura = '21 × 29,7 cm'
-                    if vt contains 'dittico'
-                      assign misura = '2 × 29,7 × 42 cm · due stampe A3'
-                    endif
-                  elsif vt contains 'dittico'
-                    assign misura = '2 × 29,7 × 42 cm · due stampe A3'
-                  elsif vt contains 'cartolina'
-                    assign misura = '10,5 × 14,8 cm'
-                  elsif vt contains 'tavola'
-                    assign misura = '30 × 40 cm'
-                  endif
-                endif
+                capture misura
+                  render 'misura-variante', variant: v, is_set: is_set
+                endcapture
+                assign misura = misura | strip
                 capture pane
                   if is_set
                     echo v.option1 | handleize
@@ -356,33 +402,13 @@
         {%- endif -%}
       {%- endform -%}
 
-      {%- liquid
-        assign vt = variant.title | downcase
-        assign misura_corrente = variant.metafields.custom.misura.value
-        if misura_corrente == blank
-          if vt contains 'a3'
-            assign misura_corrente = '29,7 × 42 cm'
-            if vt contains 'dittico'
-              assign misura_corrente = '2 × 29,7 × 42 cm · due stampe A3'
-            endif
-          elsif vt contains 'a4'
-            assign misura_corrente = '21 × 29,7 cm'
-            if vt contains 'dittico'
-              assign misura_corrente = '2 × 29,7 × 42 cm · due stampe A3'
-            endif
-          elsif vt contains 'dittico'
-            assign misura_corrente = '2 × 29,7 × 42 cm · due stampe A3'
-          elsif vt contains 'cartolina'
-            assign misura_corrente = '10,5 × 14,8 cm'
-          elsif vt contains 'tavola'
-            assign misura_corrente = '30 × 40 cm'
-          endif
-        endif
-      -%}
+      {%- capture misura_corrente -%}{%- render 'misura-variante', variant: variant, is_set: is_set -%}{%- endcapture -%}
+      {%- assign misura_corrente = misura_corrente | strip -%}
       <dl class="acm-dati">
-        {%- if is_set == false -%}
+        {%- if set_generico == false -%}
           <dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.citta' | t }}</dt><dd>{{ citta }}</dd>
-        {%- elsif product.has_only_default_variant == false -%}
+        {%- endif -%}
+        {%- if is_set and product.has_only_default_variant == false -%}
           <dt class="acm-mono acm-mono--s">{{ product.options.first }}</dt><dd data-acm-piazza>{{ variant.option1 }}</dd>
         {%- endif -%}
         {%- if annata != blank -%}<dt class="acm-mono acm-mono--s">{{ 'acm.prodotto.annata' | t }}</dt><dd>{{ annata }}</dd>{%- endif -%}
@@ -402,6 +428,10 @@
       {%- render 'dicitura', estesa: true -%}
     </div>
   </section>
+  <dialog class="acm-zoom" data-acm-dialogo aria-label="{{ 'acm.prodotto.ingrandisci' | t }}">
+    <button type="button" class="acm-btn acm-btn--secondary">{{ 'acm.prodotto.chiudi' | t }}</button>
+    <img alt="">
+  </dialog>
 </div>
 
 {% schema %}

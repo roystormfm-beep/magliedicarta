@@ -531,3 +531,19 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-tavola--intera img,.acm-cartolina--intera img{display:block;width:100%;height:auto;aspect-ratio:var(--ar,3/4);object-fit:cover}
 .acm-a6__fronte{background:var(--bg-desk);padding:var(--space-6) var(--space-4);display:flex;justify-content:center}
 .acm-a6__fronte[hidden]{display:none}
+
+/* Galleria della scheda: su telefono una striscia da scorrere, da 860px una griglia a due colonne. */
+.acm-prodotto__larga,.acm-galleria{width:100%;max-width:560px}
+.acm-galleria{display:flex;gap:var(--space-3);overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:var(--space-2)}
+.acm-prodotto__larga .acm-galleria{margin-top:var(--space-3)}
+.acm-galleria__voce{margin:0;flex:0 0 44%;scroll-snap-align:start;display:flex;flex-direction:column;gap:var(--space-2)}
+.acm-galleria__voce a{display:block;border:1px solid var(--acm-inchiostro);cursor:zoom-in}
+.acm-galleria__voce img{display:block;width:100%;height:auto}
+.acm-galleria__voce figcaption{font-family:var(--font-mono);font-size:var(--fs-mono-s);letter-spacing:var(--tracking-mono);text-transform:uppercase}
+@media (min-width:860px){
+  .acm-galleria{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;overflow:visible;padding-bottom:0}
+  .acm-galleria__voce:last-child:nth-child(odd){grid-column:1/-1}
+}
+.acm-zoom{max-width:96vw;max-height:96vh;padding:var(--space-3);border:1px solid var(--acm-inchiostro);background:var(--acm-avorio);cursor:zoom-out}
+.acm-zoom::backdrop{background:rgba(20,20,20,.7)}
+.acm-zoom img{display:block;max-width:100%;max-height:calc(96vh - 90px);margin:var(--space-3) auto 0}

@@ -1,0 +1,33 @@
+{%- comment -%}
+  Foto di una città dagli asset del tema, quando nel prodotto non ce ne sono altre caricate.
+  File: tavola-a|b-<città>.jpg, dettaglio-a|b-<città>.jpg, cartolina-<città>.jpg.
+  Parametri: citta_h (handle), nome (città), completa (true: anche tavole intere e cartolina, per i set).
+{%- endcomment -%}
+{%- liquid
+  assign t_a = 'acm.prodotto.tavola' | t | append: ' A'
+  assign t_b = 'acm.prodotto.tavola' | t | append: ' B'
+  assign f_a = 'tavola-a-' | append: citta_h | append: '.jpg'
+  assign f_b = 'tavola-b-' | append: citta_h | append: '.jpg'
+  assign f_da = 'dettaglio-a-' | append: citta_h | append: '.jpg'
+  assign f_db = 'dettaglio-b-' | append: citta_h | append: '.jpg'
+  assign f_c = 'cartolina-' | append: citta_h | append: '.jpg'
+  assign d_a = 'acm.prodotto.dettaglio_a' | t
+  assign d_b = 'acm.prodotto.dettaglio_b' | t
+  assign d_c = 'acm.prodotto.cartolina_a6' | t
+-%}
+<div class="acm-galleria">
+  {%- if completa -%}
+    {%- assign alt = nome | append: ' · ' | append: t_a -%}
+    {%- render 'galleria-voce', asset: f_a, didascalia: t_a, alt: alt -%}
+    {%- assign alt = nome | append: ' · ' | append: t_b -%}
+    {%- render 'galleria-voce', asset: f_b, didascalia: t_b, alt: alt -%}
+  {%- endif -%}
+  {%- assign alt = nome | append: ' · ' | append: d_a -%}
+  {%- render 'galleria-voce', asset: f_da, didascalia: d_a, alt: alt -%}
+  {%- assign alt = nome | append: ' · ' | append: d_b -%}
+  {%- render 'galleria-voce', asset: f_db, didascalia: d_b, alt: alt -%}
+  {%- if completa -%}
+    {%- assign alt = nome | append: ' · ' | append: d_c -%}
+    {%- render 'galleria-voce', asset: f_c, didascalia: d_c, alt: alt -%}
+  {%- endif -%}
+</div>

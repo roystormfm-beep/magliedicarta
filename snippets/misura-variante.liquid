@@ -1,0 +1,28 @@
+{%- comment -%}
+  Scrive la misura di una variante: metafield custom.misura, altrimenti ricavata dal titolo. Da usare con capture.
+  Parametri: variant, is_set (true per i set: elenca i pezzi).
+{%- endcomment -%}
+{%- liquid
+  assign m = variant.metafields.custom.misura.value
+  assign vt = variant.title | downcase
+  if m == blank
+    if is_set
+      if vt contains 'a3'
+        assign m = 'A3 + A4 + cartolina A6'
+      elsif vt contains 'a4'
+        assign m = '2 × A4 + cartolina A6'
+      endif
+    elsif vt contains 'dittico'
+      assign m = '2 × 29,7 × 42 cm · due stampe A3'
+    elsif vt contains 'a3'
+      assign m = '29,7 × 42 cm'
+    elsif vt contains 'a4'
+      assign m = '21 × 29,7 cm'
+    elsif vt contains 'cartolina'
+      assign m = '10,5 × 14,8 cm'
+    elsif vt contains 'tavola'
+      assign m = '30 × 40 cm'
+    endif
+  endif
+  echo m
+-%}

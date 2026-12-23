@@ -216,7 +216,15 @@
                 {%- if v_set -%}
                   {%- render 'foto-set', product: p, variant: v_set, citta_asset: section.settings.citta_asset, alt: p.title, width: 1600, height: 900, sizes: '(min-width: 760px) 420px, 90vw' -%}
                 {%- else -%}
-                  {%- render 'foto', media: p.featured_media, alt: p.title, width: 800, height: 600, sizes: '(min-width: 760px) 420px, 90vw' -%}
+                  {%- comment -%} Set di una città senza foto: il set completo dagli asset. {%- endcomment -%}
+                  {%- liquid
+                    assign asset_set = blank
+                    assign p_citta = p.title | split: ' · ' | first | handleize
+                    if citta_asset contains p_citta
+                      assign asset_set = 'tris-' | append: p_citta | append: '.jpg'
+                    endif
+                  -%}
+                  {%- render 'foto', media: p.featured_media, asset: asset_set, alt: p.title, width: 800, height: 600, sizes: '(min-width: 760px) 420px, 90vw' -%}
                 {%- endif -%}
               </span>
               <span class="acm-coll-set__titolo">{{ p.title }}</span>

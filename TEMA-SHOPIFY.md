@@ -31,6 +31,13 @@ shopify theme push --unpublished                     # carica come tema non pubb
    - le cartoline della serie Maglie di Carta come prodotti a sé, **tipo prodotto `Cartolina`**.
    Nella pagina collezione i prodotti `Cartolina` vanno sotto «Maglie di Carta», tutti gli altri sotto «Dittici».
 
+### Set di una città e galleria
+
+- **Set di una città:** un prodotto per città, titolo che comincia con la città (`Catania · Set tavole e cartolina`), tipo `Set`, opzione **Composizione** (`Maglia in A3, stadio in A4`, `Stadio in A3, maglia in A4`, `Due A4`). La scheda prende annata, serie, motto e colore dalla collezione della città.
+- **Foto grande:** la foto orizzontale assegnata alla variante; se manca, `tris-<città>.jpg` o `tris-a4-<città>.jpg` dagli asset.
+- **Galleria:** tutte le altre foto caricate nel prodotto, senza limite, nell'ordine di Shopify; il testo alternativo fa da didascalia. Nelle stampe si parte dalla terza foto. Se non ce ne sono: `dettaglio-a|b-<città>.jpg` e, nei set, anche `tavola-a|b-` e `cartolina-<città>.jpg`.
+- I set con l'opzione **Piazza** (un prodotto per tutte le città) continuano a funzionare, con le foto della piazza scelta dagli asset.
+
 ## Home «Prossimamente» (pre-lancio)
 
 Finché il negozio non ha prodotti, la home mostra la sezione **Prossimamente**: manifesto, anteprima delle prime città, iscrizione alla newsletter.

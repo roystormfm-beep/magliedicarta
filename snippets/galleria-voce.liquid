@@ -1,0 +1,20 @@
+{%- comment -%}
+  Una foto della galleria: intera, con didascalia, si ingrandisce al tocco (acm.js; senza JavaScript apre il file).
+  Parametri: image (immagine Shopify) oppure asset (file del tema), didascalia, alt.
+{%- endcomment -%}
+{%- liquid
+  assign a = image.alt | default: alt | default: didascalia
+  assign d = didascalia | default: image.alt
+-%}
+{%- if image != blank or asset != blank -%}
+  <figure class="acm-galleria__voce">
+    <a href="{% if image != blank %}{{ image | image_url: width: 2400 }}{% else %}{{ asset | asset_url }}{% endif %}" data-acm-zoom aria-label="{{ 'acm.prodotto.ingrandisci' | t }}: {{ a | escape }}">
+      {%- if image != blank -%}
+        {{ image | image_url: width: 1000 | image_tag: loading: 'lazy', sizes: '(min-width: 860px) 280px, 46vw', alt: a }}
+      {%- else -%}
+        <img src="{{ asset | asset_url }}" alt="{{ a | escape }}" loading="lazy">
+      {%- endif -%}
+    </a>
+    {%- if d != blank -%}<figcaption>{{ d }}</figcaption>{%- endif -%}
+  </figure>
+{%- endif -%}
