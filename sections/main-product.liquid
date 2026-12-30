@@ -130,6 +130,11 @@
     endfor
   endunless
 
+  # Set di una città con le foto nel tema: anche la galleria viene da lì, salvo l'impostazione «Foto dei set».
+  if set_citta and settings.foto_set_shopify != true
+    assign galleria = false
+  endif
+
   capture ruolo
     render 'ruolo-variante', product: product, variant: variant
   endcapture

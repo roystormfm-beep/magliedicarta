@@ -91,5 +91,11 @@
         "info": "Link completo, per esempio https://www.instagram.com/nomeprofilo"
       }
     ]
+  },
+  {
+    "name": "Foto dei set",
+    "settings": [
+      { "type": "checkbox", "id": "foto_set_shopify", "label": "Usa le foto caricate nei prodotti", "default": false, "info": "Spenta: i set di Catania, Foggia, Matera e Taranto mostrano le foto del tema, sempre complete di cartolina. Accesa: mostrano le foto caricate in Shopify nel prodotto e nelle varianti." }
+    ]
   }
 ]

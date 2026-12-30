@@ -44,6 +44,7 @@ Le sezioni non hanno più un numero: i numeri restano a fascicoli e cartoline.
 ### Set di una città e galleria
 
 - **Set di una città:** un prodotto per città, titolo che comincia con la città (`Catania · Set tavole e cartolina`), tipo `Set`, opzione **Composizione** (`Maglia in A3, stadio in A4`, `Stadio in A3, maglia in A4`, `Due A4`). La scheda prende annata, serie, motto e colore dalla collezione della città.
+- **Da dove vengono le foto:** per le quattro città dal tema, sempre complete di cartolina. Con *Impostazioni tema → Foto dei set → Usa le foto caricate nei prodotti* valgono invece le regole qui sotto.
 - **Foto grande:** la foto orizzontale assegnata alla variante; se manca, `tris-<città>.jpg` o `tris-a4-<città>.jpg` dagli asset.
 - **Che cosa ricevi:** sopra la foto, le due tavole e la cartolina in scala, nelle misure della variante (`snippets/composizione-set.liquid`).
 - **Galleria:** tutte le altre foto caricate nel prodotto, senza limite, nell'ordine di Shopify; il testo alternativo fa da didascalia. Nelle stampe si parte dalla terza foto. Se non ce ne sono: `dettaglio-a|b-<città>.jpg` e, nei set, anche `tavola-a|b-` e `cartolina-<città>.jpg`.

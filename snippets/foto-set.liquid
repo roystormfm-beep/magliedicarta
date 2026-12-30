@@ -1,6 +1,6 @@
 {%- comment -%}
   Foto di un set completo per una variante.
-  Ordine: foto della variante in Shopify, se è una scena orizzontale → prima foto del prodotto, se è orizzontale (solo set di una città, varianti con A3)
+  Città con le foto nel tema: valgono gli asset, salvo l'impostazione «Foto dei set». Altrimenti, nell'ordine: foto della variante in Shopify, se è una scena orizzontale → prima foto del prodotto, se è orizzontale (solo set di una città, varianti con A3)
   → asset del tema con il set completo (tris-<città>.jpg per A3 + A4 + cartolina, tris-a4-<città>.jpg per due A4 + cartolina)
   → foto della variante così com'è.
   Le foto verticali assegnate alle varianti sono singole tavole: non mostrano il set e valgono solo come ultima riserva.
@@ -14,15 +14,22 @@
   assign img = variant.featured_image
   assign asset_s = blank
   assign ar = img.aspect_ratio | default: 0
+  # Di norma, per le città con le foto nel tema, valgono quelle: mostrano sempre il set completo di cartolina.
+  # Per usare le foto caricate nel prodotto: Impostazioni tema → Foto dei set.
+  assign ris = riserva
+  if settings.foto_set_shopify != true and elenco contains c_h
+    assign ar = 0
+    assign ris = nil
+  endif
   # Il formato lo dice la variante; se tace, il titolo del prodotto.
   assign nomi = variant.title | downcase
   unless nomi contains 'a3' or nomi contains 'a4'
     assign nomi = product.title | downcase
   endunless
   if ar < 1.1
-    assign ar_r = riserva.aspect_ratio | default: 0
+    assign ar_r = ris.aspect_ratio | default: 0
     if ar_r >= 1.1 and nomi contains 'a3'
-      assign img = riserva
+      assign img = ris
     elsif elenco contains c_h
       assign img = nil
       assign asset_s = 'tris-a4-' | append: c_h | append: '.jpg'
