@@ -580,7 +580,7 @@ textarea.acm-input__field{resize:vertical;min-height:72px}
 .acm-compo__foglio img{display:block;width:100%;height:auto;aspect-ratio:1/1.414;object-fit:cover;box-shadow:0 1px 5px rgba(20,20,20,.35)}
 .acm-compo__foglio--a3{flex:0 0 44.2%}
 .acm-compo__foglio--a4{flex:0 0 31.25%}
-.acm-compo__foglio--a6{flex:0 0 15.6%}
+.acm-compo__foglio--a6{flex:0 0 15.6%;min-width:0;align-items:center}
 /* Due A3: stessa scala, tutto un po' più piccolo per farli stare affiancati. */
 .acm-compo--grande .acm-compo__foglio--a3{flex-basis:35.5%}
 .acm-compo--grande .acm-compo__foglio--a6{flex-basis:19%;align-items:center}
