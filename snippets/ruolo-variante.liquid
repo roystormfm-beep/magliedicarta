@@ -1,5 +1,6 @@
 {%- comment -%}
   Scrive che cosa rappresenta una variante: A (maglia), B (stadio), D (dittico), C (cartolina), S (set o cofanetto).
+  «Tavola A · Maglia / A3 + cartolina» resta una A: conta la tavola, la cartolina è abbinata.
   Vuoto se il titolo non lo dice. Da usare con capture. Parametri: product, variant.
 {%- endcomment -%}
 {%- liquid
@@ -7,7 +8,7 @@
   assign vt = variant.title | downcase
   if tp contains 'set' or tp contains 'cofanetto' or product.tags contains 'bundle' or product.tags contains 'cofanetto'
     echo 'S'
-  elsif tp contains 'cartolina' or vt contains 'cartolina'
+  elsif tp contains 'cartolina'
     echo 'C'
   elsif vt contains 'dittico'
     echo 'D'
@@ -15,5 +16,7 @@
     echo 'B'
   elsif vt contains 'tavola a' or vt contains 'maglia'
     echo 'A'
+  elsif vt contains 'cartolina'
+    echo 'C'
   endif
 -%}

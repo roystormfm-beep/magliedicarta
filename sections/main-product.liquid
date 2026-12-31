@@ -154,6 +154,7 @@
   endif
   assign ha_dittico = false
   assign ha_cartolina = false
+  assign ha_abbinata = false
   assign img_dittico = blank
   assign asset_dittico = blank
   for v in product.variants
@@ -169,6 +170,10 @@
     elsif rv == 'C'
       assign ha_cartolina = true
     endif
+    assign vt_c = v.title | downcase
+    if is_set == false and rv != 'C' and vt_c contains 'cartolina'
+      assign ha_abbinata = true
+    endif
   endfor
   if ha_dittico and img_dittico == blank
     if citta_asset contains citta_h
@@ -176,6 +181,22 @@
     else
       assign ha_dittico = false
     endif
+  endif
+  # Stampe con la scelta «A3 + cartolina»: la cartolina parte in busta, come nei set.
+  if ha_abbinata
+    assign imballo = section.settings.imballo_abbinata
+    assign nota_cornice = section.settings.nota_cornice_abbinata
+  endif
+  # Dalle stampe si arriva al set della stessa città, dove la cartolina è in omaggio.
+  assign set_url = blank
+  if is_set == false and tipo_prodotto != 'cartolina'
+    for p in col.products
+      assign p_citta = p.title | split: ' · ' | first
+      if p.tags contains 'bundle' and p_citta == citta and p.available
+        assign set_url = p.url
+        break
+      endif
+    endfor
   endif
   assign solo_cartolina = false
   if tipo_prodotto contains 'cartolina' and is_set == false
@@ -311,7 +332,7 @@
           {%- endfor -%}
         </div>
       {%- elsif solo_cartolina == false and set_generico == false and citta_asset contains citta_h -%}
-        {%- render 'galleria-citta', citta_h: citta_h, nome: citta, completa: set_citta -%}
+        {%- render 'galleria-citta', citta_h: citta_h, nome: citta, completa: set_citta, cartolina: ha_abbinata -%}
       {%- endif -%}
 
       {%- if section.settings.nota_immagini != blank -%}
@@ -406,6 +427,9 @@
         {%- if nota_cornice != blank and solo_cartolina == false -%}
           <p class="acm-card__body acm-prodotto__nota">{{ nota_cornice }}</p>
         {%- endif -%}
+        {%- if set_url != blank -%}
+          <p class="acm-card__body acm-prodotto__nota">{{ 'acm.prodotto.verso_set' | t }} <a href="{{ set_url }}">{{ 'acm.prodotto.verso_set_link' | t: citta: citta }}</a></p>
+        {%- endif -%}
         {%- if preordine -%}
           <div class="acm-preordine">
             <span class="acm-mono acm-mono--s acm-rosso">{{ 'acm.prodotto.preordine' | t }}{% if spedizione != blank %} · {{ 'acm.prodotto.spedizione' | t: data: spedizione }}{% endif %}</span>
@@ -456,9 +480,11 @@
     { "type": "text", "id": "nota_immagini", "label": "Nota sotto le immagini", "default": "Le immagini sono rendering a scopo illustrativo. La cornice non è inclusa." },
     { "type": "text", "id": "nota_cornice", "label": "Nota sotto il pulsante (stampe)", "default": "Cornice non inclusa. Spedizione in tubo di cartone." },
     { "type": "text", "id": "nota_cornice_set", "label": "Nota sotto il pulsante (set)", "default": "Cornice non inclusa. Stampe in tubo di cartone, cartolina a parte in busta." },
+    { "type": "text", "id": "nota_cornice_abbinata", "label": "Nota sotto il pulsante (stampe con cartolina a scelta)", "default": "Cornice non inclusa. Stampa in tubo di cartone; la cartolina, se la scegli, a parte in busta." },
     { "type": "text", "id": "cornice", "label": "Cornice", "default": "Non inclusa" },
     { "type": "text", "id": "imballo", "label": "Imballo (stampe)", "default": "Tubo di cartone" },
     { "type": "text", "id": "imballo_set", "label": "Imballo (set)", "default": "Stampe in tubo di cartone, cartolina a parte in busta" },
+    { "type": "text", "id": "imballo_abbinata", "label": "Imballo (stampe con cartolina a scelta)", "default": "Tubo di cartone; cartolina a parte in busta" },
     { "type": "text", "id": "stampa", "label": "Stampa (predefinita)", "default": "Tinte piatte e retino", "info": "Metafield per prodotto: custom.stampa." },
     { "type": "text", "id": "provenienza", "label": "Provenienza (predefinita)", "default": "Digitale, revisione a mano", "info": "Come è nata la tavola. Metafield per prodotto: custom.provenienza (per esempio «Disegno di …»)." }
   ]

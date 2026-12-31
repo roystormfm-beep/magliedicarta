@@ -36,28 +36,24 @@
         </a>
       {%- endfor -%}
     {%- elsif col_cart.products_count > 0 -%}
-      {%- comment -%} Senza prodotti scelti: le prime quattro piazze (varianti) delle cartoline, con la foto della variante. {%- endcomment -%}
-      {%- assign n = 0 -%}
-      {%- for p in col_cart.products -%}
-        {%- assign tipo = p.type | downcase -%}
-        {%- unless tipo contains 'cartolina' -%}{%- continue -%}{%- endunless -%}
-        {%- if p.tags contains 'cofanetto' -%}{%- continue -%}{%- endif -%}
-        {%- for v in p.variants -%}
-          {%- if n >= 4 -%}{%- break -%}{%- endif -%}
-          {%- assign n = n | plus: 1 -%}
-          {%- assign num = n | prepend: '0' -%}
-          {%- liquid
-            assign citta_v = blank
-            assign img_v = v.featured_image
-            unless p.has_only_default_variant
-              assign citta_v = v.option1
-            endunless
-          -%}
-          <a href="{{ v.url }}" aria-label="{{ p.title | escape }}{% if citta_v != blank %} · {{ citta_v | escape }}{% endif %}">
-            {%- render 'cartolina-prodotto', product: p, width: 190, numero: num, citta_forzata: citta_v, immagine: img_v -%}
-          </a>
-        {%- endfor -%}
-        {%- if n >= 4 -%}{%- break -%}{%- endif -%}
+      {%- comment -%} Le cartoline si vendono solo insieme: le quattro fronti dagli asset (cartolina-fronte-<città>.jpg) portano al cofanetto. {%- endcomment -%}
+      {%- liquid
+        assign url_c = col_cart.url
+        for p in col_cart.products
+          if p.tags contains 'cofanetto'
+            assign url_c = p.url
+            break
+          endif
+        endfor
+        assign elenco = section.settings.citta_asset | downcase | remove: ' ' | split: ','
+      -%}
+      {%- for h in elenco limit: 4 -%}
+        {%- assign file_c = 'cartolina-fronte-' | append: h | append: '.jpg' -%}
+        {%- assign nome_c = h | capitalize -%}
+        {%- assign alt_c = 'acm.seo.cartolina_alt' | t: citta: nome_c -%}
+        <a href="{{ url_c }}">
+          <div class="acm-cartolina acm-cartolina--intera" style="--w:190px;--ar:3/4"><img src="{{ file_c | asset_url }}" alt="{{ alt_c | escape }}" loading="lazy"></div>
+        </a>
       {%- endfor -%}
     {%- else -%}
       {%- comment -%} Senza cartoline: una cartolina per ciascuna delle prime quattro collezioni. {%- endcomment -%}
@@ -96,11 +92,12 @@
   "settings": [
     { "type": "text", "id": "numero", "label": "Numero", "info": "Vuoto: nessun numero." },
     { "type": "text", "id": "titolo", "label": "Titolo", "default": "Maglie di Carta" },
-    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Le maglie delle quattro città in formato cartolina A6, con il retro da spedire." },
+    { "type": "textarea", "id": "testo", "label": "Testo", "default": "Le maglie delle quattro città in formato cartolina A6, con il retro da spedire. Si collezionano tutte insieme, nel cofanetto; quella della tua città è in omaggio con il suo set." },
     { "type": "text", "id": "link_label", "label": "Link", "default": "Vedi le cartoline" },
     { "type": "url", "id": "link_url", "label": "Destinazione del link", "info": "Vuota: la collezione cartoline." },
-    { "type": "product_list", "id": "products", "label": "Cartoline in vetrina", "limit": 4, "info": "Vuoto: le prime quattro piazze della collezione cartoline qui sotto." },
+    { "type": "product_list", "id": "products", "label": "Cartoline in vetrina", "limit": 4, "info": "Vuoto: le cartoline delle città qui sotto, con il link al cofanetto." },
     { "type": "text", "id": "collezione_cartoline", "label": "Handle della collezione cartoline", "default": "cartoline-a6-maglie-di-carta" },
+    { "type": "text", "id": "citta_asset", "label": "Città con la cartolina negli asset del tema", "default": "catania,foggia,matera,taranto", "info": "Separate da virgola: cartolina-fronte-<città>.jpg." },
     { "type": "checkbox", "id": "nascondi_prossimamente", "label": "Nascondi con «Negozio in arrivo» attivo", "default": true }
   ],
   "presets": [{ "name": "Maglie di Carta" }]

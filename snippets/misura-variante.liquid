@@ -5,6 +5,12 @@
 {%- liquid
   assign m = variant.metafields.custom.misura.value
   assign vt = variant.title | downcase
+  # Dittico A3 e tavola con cartolina: la misura segue sempre il titolo della variante.
+  if is_set and vt contains 'due a3'
+    assign m = '2 × A3 + cartolina A6'
+  elsif is_set != true and vt contains 'a3' and vt contains 'cartolina'
+    assign m = '29,7 × 42 cm + cartolina A6'
+  endif
   if m == blank
     if is_set
       if vt contains 'a3'

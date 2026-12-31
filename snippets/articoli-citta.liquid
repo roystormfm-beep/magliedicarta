@@ -1,23 +1,39 @@
 {%- comment -%}
   Gli articoli di una sola città, uno per riquadro e sempre nello stesso ordine:
-  Tavola A, Tavola B, dittico, set con A3, set con due A4, cartolina. Il collegamento apre la scheda già sulla scelta giusta.
+  dittico A3 con cartolina, dittico A4 con cartolina, Tavola A, Tavola B. La cartolina non si vende da sola, quindi non compare.
+  Riserve per cataloghi di prima: SM (set A3 + A4) e D (dittico senza cartolina), solo se manca il dittico A3 con cartolina. Il collegamento apre la scheda già sulla scelta giusta.
   Funziona con i set divisi per città (opzione «Composizione») e con i set unici (opzione «Piazza»).
-  Parametri: collection, nome (città), solo_stampe (true: senza set e cartolina), striscia (true: su telefono una fila da scorrere).
+  Parametri: collection, nome (città), solo_stampe (true: senza set), striscia (true: su telefono una fila da scorrere).
 {%- endcomment -%}
 {%- liquid
   assign citta_h = nome | handleize
   assign elenco = 'catania,foggia,matera,taranto' | split: ','
+  assign t_abbinata = 'acm.articoli.abbinata' | t
   assign ha_asset = false
   if elenco contains citta_h
     assign ha_asset = true
   endif
-  assign ordine = 'A,B,D,S3,S4,C' | split: ','
+  assign ordine = 'S3,SM,D,S4,A,B' | split: ','
   if solo_stampe
     assign ordine = 'A,B,D' | split: ','
   endif
+  # C'è già il dittico A3 con cartolina? Allora il dittico senza cartolina è un doppione.
+  assign ha_s3 = false
+  for p in collection.products
+    assign p_citta = p.title | split: ' · ' | first
+    if p_citta == nome and p.tags contains 'bundle'
+      for v in p.variants
+        assign vt = v.title | downcase
+        if vt contains 'due a3'
+          assign ha_s3 = true
+        endif
+      endfor
+    endif
+  endfor
 -%}
 <ul class="acm-articoli{% if striscia %} acm-articoli--striscia{% endif %}">
   {%- for voce in ordine -%}
+    {%- if ha_s3 -%}{%- if voce == 'D' or voce == 'SM' -%}{%- continue -%}{%- endif -%}{%- endif -%}
     {%- for p in collection.products -%}
       {%- liquid
         if p.tags contains 'cofanetto'
@@ -28,6 +44,7 @@
         assign da = nil
         assign varia = false
         assign disponibile = false
+        assign con_cartolina = false
         assign opz1 = p.options.first | downcase
         assign pt = p.title | downcase
         assign p_citta = p.title | split: ' · ' | first
@@ -50,12 +67,14 @@
               continue
             endif
             assign vt = v.title | downcase
-            if vt contains 'a3'
+            if vt contains 'due a3'
               assign r = 'S3'
+            elsif vt contains 'a3'
+              assign r = 'SM'
             elsif vt contains 'a4'
               assign r = 'S4'
             elsif pt contains 'a3'
-              assign r = 'S3'
+              assign r = 'SM'
             else
               assign r = 'S4'
             endif
@@ -75,6 +94,10 @@
           if v.available
             assign disponibile = true
           endif
+          assign vt = v.title | downcase
+          if vt contains 'cartolina'
+            assign con_cartolina = true
+          endif
         endfor
         if scelta == nil
           continue
@@ -83,6 +106,9 @@
         assign k_x = 'acm.articoli.' | append: voce | append: '_testo' | downcase
         assign titolo = k_t | t
         assign testo = k_x | t
+        if con_cartolina
+          assign testo = testo | append: ' ' | append: t_abbinata
+        endif
         assign alt = nome | append: ' · ' | append: titolo
         assign img = scelta.featured_image
         assign ar = img.aspect_ratio | default: 0
@@ -97,11 +123,6 @@
             assign intera = true
           when 'D'
             assign asset_v = 'tavola-a-b-' | append: citta_h | append: '.jpg'
-          when 'C'
-            assign asset_v = 'cartolina-' | append: citta_h | append: '.jpg'
-            if ha_asset
-              assign img = nil
-            endif
         endcase
         if ha_asset == false
           assign asset_v = blank
@@ -110,12 +131,12 @@
           assign intera = true
         endif
         # Nei set una tavola verticale assegnata alla variante viene sostituita dalla scena del set completo.
-        if voce == 'S3' or voce == 'S4'
+        if voce == 'S3' or voce == 'S4' or voce == 'SM'
           assign intera = false
         endif
       -%}
       {%- capture foto -%}
-        {%- if voce == 'S3' or voce == 'S4' -%}
+        {%- if voce == 'S3' or voce == 'S4' or voce == 'SM' -%}
           {%- liquid
             assign c_h = nil
             assign riserva = nil

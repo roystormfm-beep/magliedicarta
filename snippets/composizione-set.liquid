@@ -9,7 +9,10 @@
   assign pt = product.title | downcase
   assign fa = 'a4'
   assign fb = 'a4'
-  if vt contains 'stadio in a3'
+  if vt contains 'due a3'
+    assign fa = 'a3'
+    assign fb = 'a3'
+  elsif vt contains 'stadio in a3'
     assign fb = 'a3'
   elsif vt contains 'a3'
     assign fa = 'a3'
@@ -25,7 +28,7 @@
   assign n_b = 'acm.articoli.stadio' | t
   assign n_c = 'acm.prodotto.cartolina_a6' | t
 -%}
-<div class="acm-compo">
+<div class="acm-compo{% if fa == 'a3' and fb == 'a3' %} acm-compo--grande{% endif %}">
   <p class="acm-mono acm-mono--s acm-compo__titolo">{{ 'acm.articoli.ricevi' | t }} · {{ nome }}</p>
   <div class="acm-compo__fogli">
     <figure class="acm-compo__foglio acm-compo__foglio--{{ fa }}">
@@ -38,7 +41,7 @@
     </figure>
     <figure class="acm-compo__foglio acm-compo__foglio--a6">
       <img src="{{ file_c | asset_url }}" alt="{{ nome | escape }} · {{ n_c }}" loading="lazy">
-      <figcaption>{{ 'acm.articoli.cartolina' | t }}<br><strong>A6</strong></figcaption>
+      <figcaption>{{ 'acm.articoli.cartolina' | t }}<br><strong>A6</strong> · {{ 'acm.articoli.omaggio' | t }}</figcaption>
     </figure>
   </div>
 </div>

@@ -1,7 +1,7 @@
 {%- comment -%}
   Collezione, in tre forme:
   - città (metafield custom.annata): un fascicolo con racconto e articoli elencati uno per uno;
-  - cartoline (solo prodotti di tipo «Cartolina» e cofanetti): una cartolina per riquadro, poi il cofanetto;
+  - cartoline (solo prodotti di tipo «Cartolina» e cofanetti): il cofanetto, poi le quattro cartoline che contiene (non in vendita da sole);
   - tutte le altre, «Catalogo» (/collections/all) compreso: gli articoli raggruppati per città.
 {%- endcomment -%}
 {%- liquid
@@ -102,25 +102,27 @@
     <section class="acm-coll-articoli">
       <ul class="acm-articoli">
         {%- for p in collection.products -%}
-          {%- if p.tags contains 'cofanetto' -%}{%- continue -%}{%- endif -%}
-          {%- for v in p.variants -%}
-            {%- liquid
-              assign nome_v = v.option1
-              if p.has_only_default_variant
-                assign nome_v = p.title
-              endif
-              assign testo_v = 'acm.articoli.c_testo' | t
-            -%}
-            {%- capture foto -%}{%- render 'foto', image: v.featured_image, media: p.featured_media, alt: nome_v, width: 900, sizes: '(min-width: 860px) 340px, 46vw' -%}{%- endcapture -%}
-            {%- render 'articolo-card', foto: foto, intera: true, titolo: nome_v, testo: testo_v, url: v.url, da: v.price, confronto: v.compare_at_price, disponibile: v.available -%}
-          {%- endfor -%}
-        {%- endfor -%}
-        {%- for p in collection.products -%}
           {%- unless p.tags contains 'cofanetto' -%}{%- continue -%}{%- endunless -%}
           {%- assign tit_cof = 'acm.articoli.cof_titolo' | t -%}
           {%- assign txt_cof = 'acm.articoli.cof_testo' | t -%}
           {%- capture foto -%}{%- render 'foto', media: p.featured_media, asset: 'cofanetto.jpg', alt: tit_cof, width: 900, sizes: '(min-width: 860px) 340px, 46vw' -%}{%- endcapture -%}
           {%- render 'articolo-card', foto: foto, titolo: tit_cof, testo: txt_cof, url: p.url, da: p.price_min, confronto: p.compare_at_price_min, disponibile: p.available -%}
+        {%- endfor -%}
+        {%- comment -%} Le singole cartoline non si vendono da sole: si mostrano e portano alla città, dove sono abbinate alle tavole. {%- endcomment -%}
+        {%- assign citta_cart = section.settings.citta_asset | downcase | remove: ' ' | split: ',' -%}
+        {%- assign vai_c = 'acm.articoli.c_vai' | t -%}
+        {%- for h in citta_cart -%}
+          {%- liquid
+            assign c = collections[h]
+            if c == blank or c.products_count == 0
+              continue
+            endif
+            assign nome_c = c.metafields.custom.citta.value | default: c.title | split: ' · ' | first | split: ' - ' | first
+            assign file_c = 'cartolina-' | append: h | append: '.jpg'
+            assign testo_c = 'acm.articoli.c_testo' | t: citta: nome_c
+          -%}
+          {%- capture foto -%}{%- render 'foto', asset: file_c, alt: nome_c, width: 900, height: 900, sizes: '(min-width: 860px) 340px, 46vw' -%}{%- endcapture -%}
+          {%- render 'articolo-card', foto: foto, intera: true, titolo: nome_c, testo: testo_c, url: c.url, vai: vai_c -%}
         {%- endfor -%}
       </ul>
     </section>
@@ -185,10 +187,10 @@
     { "type": "text", "id": "blog_fascicoli", "label": "Handle del blog Fascicoli", "default": "fascicoli", "info": "L'articolo con il tag fondo-<handle della collezione> compare come «Leggi il fascicolo»." },
     { "type": "header", "content": "Cartoline" },
     { "type": "text", "id": "titolo_maglie", "label": "Titolo", "default": "Maglie di Carta" },
-    { "type": "textarea", "id": "testo_maglie", "label": "Testo", "default": "Le maglie delle quattro città in formato cartolina, con il retro da spedire. Una per volta, oppure tutte insieme nel cofanetto." },
+    { "type": "textarea", "id": "testo_maglie", "label": "Testo", "default": "Le maglie delle quattro città in formato cartolina, con il retro da spedire. Si collezionano tutte insieme, nel cofanetto. La cartolina della tua città è in omaggio con il suo set." },
     { "type": "header", "content": "Catalogo e altre raccolte" },
     { "type": "text", "id": "titolo_catalogo", "label": "Titolo del catalogo", "default": "Catalogo" },
-    { "type": "textarea", "id": "testo_catalogo", "label": "Testo", "default": "Un fascicolo per città. Scegli la tua e guarda che cosa puoi avere: la maglia, lo stadio, o tutti e due." },
+    { "type": "textarea", "id": "testo_catalogo", "label": "Testo", "default": "Un fascicolo per città. Scegli la tua e guarda che cosa puoi avere: la maglia e lo stadio insieme, con la cartolina in omaggio, oppure una tavola sola." },
     { "type": "text", "id": "titolo_altri", "label": "Titolo articoli di tutte le città", "default": "Tutte le città insieme" }
   ],
   "blocks": [

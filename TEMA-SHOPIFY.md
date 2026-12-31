@@ -35,15 +35,15 @@ shopify theme push --unpublished                     # carica come tema non pubb
 
 `sections/main-collection.liquid` ha tre forme, scelte da sola:
 
-- **Città** (metafield `custom.annata`): racconto della città, poi un riquadro per ogni articolo, sempre nello stesso ordine (maglia, stadio, dittico, set con A3, set con due A4, cartolina). Ogni riquadro apre la scheda già sulla variante giusta (`snippets/articoli-citta.liquid`). Il racconto si modifica nell'editor (blocchi «Racconto di una città») o con il metafield `custom.racconto`.
-- **Cartoline** (solo prodotti `Cartolina` e cofanetti): una cartolina per riquadro, poi il cofanetto.
+- **Città** (metafield `custom.annata`): racconto della città, poi un riquadro per ogni articolo, sempre nello stesso ordine (set con due A3, set con due A4, maglia, stadio). Ogni riquadro apre la scheda già sulla variante giusta (`snippets/articoli-citta.liquid`). Il racconto si modifica nell'editor (blocchi «Racconto di una città») o con il metafield `custom.racconto`.
+- **Cartoline** (solo prodotti `Cartolina` e cofanetti): il cofanetto, poi le quattro cartoline che contiene, senza prezzo: una cartolina non si vende mai da sola.
 - **Tutte le altre**, `/collections/all` compresa: gli articoli raggruppati per città. Se l'handle contiene `stampe`, solo le stampe.
 
 Le sezioni non hanno più un numero: i numeri restano a fascicoli e cartoline.
 
 ### Set di una città e galleria
 
-- **Set di una città:** un prodotto per città, titolo che comincia con la città (`Catania · Set tavole e cartolina`), tipo `Set`, opzione **Composizione** (`Maglia in A3, stadio in A4`, `Stadio in A3, maglia in A4`, `Due A4`). La scheda prende annata, serie, motto e colore dalla collezione della città.
+- **Set di una città:** un prodotto per città, titolo che comincia con la città (`Catania · Set tavole e cartolina`), tipo `Set`, opzione **Composizione** (`Due A3`, `Due A4`), cartolina sempre in omaggio. Nelle stampe la cartolina si aggiunge solo con il formato `A3 + cartolina`. La scheda prende annata, serie, motto e colore dalla collezione della città.
 - **Da dove vengono le foto:** per le quattro città dal tema, sempre complete di cartolina. Con *Impostazioni tema → Foto dei set → Usa le foto caricate nei prodotti* valgono invece le regole qui sotto.
 - **Foto grande:** la foto orizzontale assegnata alla variante; se manca, `tris-<città>.jpg` o `tris-a4-<città>.jpg` dagli asset.
 - **Che cosa ricevi:** sopra la foto, le due tavole e la cartolina in scala, nelle misure della variante (`snippets/composizione-set.liquid`).
